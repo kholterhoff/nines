@@ -1,0 +1,22 @@
+name: 'Reading Like a Victorian: Victorian Serial Novels'
+handle: reading_like_victorian
+corpora_archive_id: null
+category: Reference and Teaching
+collection: null
+homepage: https://readinglikeavictorian.osu.edu/
+search_url: null
+description: 'Robyn Warhol''s site at Ohio State for reading Victorian novels as they were serialized: timelines show which installments of which novels appeared together, with links to facsimiles and their illustrations.'
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+period: 1836–1901
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

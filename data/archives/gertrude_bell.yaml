@@ -1,0 +1,23 @@
+name: The Gertrude Bell Archive
+handle: gertrude_bell
+corpora_archive_id: null
+category: Reference and Teaching
+collection: null
+homepage: https://gertrudebell.ncl.ac.uk/
+search_url: https://gertrudebell.ncl.ac.uk/gsearch?gsearch={q}
+search_verified: 2026-12-18 taken from the site's own search form; a CAPTCHA comes first and then forwards to the results, so not result-tested
+description: 'Newcastle University''s archive of the traveller, archaeologist and writer Gertrude Bell: more than 10,000 items, including her letters, diaries, photographs and notebooks.'
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1868–1926
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

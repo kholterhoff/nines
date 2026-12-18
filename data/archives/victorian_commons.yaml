@@ -1,0 +1,23 @@
+name: The Victorian Commons
+handle: victorian_commons
+corpora_archive_id: null
+category: Reference and Teaching
+collection: null
+homepage: https://victoriancommons.wordpress.com/
+search_url: https://victoriancommons.wordpress.com/?s={q}
+search_verified: '2026-12-18 automated check: "reform" gave matching posts and none for a nonsense query'
+description: The blog of the History of Parliament's research on the House of Commons from 1832 to 1868, with articles on the members, elections and business of the Victorian Commons.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1832–1868
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

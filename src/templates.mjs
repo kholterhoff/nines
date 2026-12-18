@@ -89,7 +89,7 @@ export function directoryPage(ctx) {
     .map((a) => `<li class="archive-card" data-name="${esc(`${a.name} ${a.description || ""}`.toLowerCase())}" data-category="${esc(a.category)}"
       data-links="${esc(a.health.links)}" data-open="${a.open_access_pct ?? ""}" data-core="${a.core}">
   <h2><a href="${ctx.base}archives/${esc(a.file)}/">${esc(a.name)}</a></h2>
-  <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${a.years[0]}–${a.years[1]}` : ""}${a.records != null ? ` · ${fmt(a.records)} records` : " · not in ARC's catalog"}</p>
+  <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${a.years[0]}–${a.years[1]}` : ""}${a.records != null ? ` · ${fmt(a.records)} ${a.records === 1 ? "record" : "records"}` : " · not in ARC's catalog"}</p>
   ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
   <p class="badges"><span class="badge links-${esc(a.health.links)}">${esc(LINK_LABELS[a.health.links])}</span>${a.core ? '<span class="badge core">In NINES core index</span>' : ""}${a.open_access_pct === 100 ? '<span class="badge open">Open access</span>' : a.open_access_pct === 0 ? '<span class="badge">Subscription</span>' : ""}</p>
 </li>`)
@@ -191,7 +191,7 @@ export function aboutPage(ctx) {
     <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
     library catalogs, journal indexes and subscription collections.</li>
     <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
-    newest material. This includes free projects that never joined ARC, listed in the directory under Independent Projects.</li>
+    newest material. This includes free projects that never joined ARC, listed in the directory under Independent Projects and Reference and Teaching.</li>
   </ul>
   <h2>Links that no longer work</h2>
   <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in the latest check, rerun every month.
@@ -200,7 +200,7 @@ export function aboutPage(ctx) {
   <h2>Credits</h2>
   <p>Catalog data: the Advanced Research Consortium (ARC) and its contributing projects, served from Corpora at Texas A&amp;M's Center of Digital
   Humanities Research, used with permission.</p>
-  <p>Independent Projects: the first of these were chosen from Patrick Leary's annotated guide to free Victorian projects on the
+  <p>Independent Projects and Reference and Teaching sites: the first of these were chosen from Patrick Leary's annotated guide to free Victorian projects on the
   <a href="https://www.victorianresearch.org/other.html">Victorian Research Web</a>. Each project's page links back to that guide.</p>
 </section>`;
   return layout(ctx, { title: "About", body, active: "About" });

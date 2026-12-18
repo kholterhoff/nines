@@ -1,0 +1,22 @@
+name: Database of Mid-Victorian Illustration
+handle: dmvi
+corpora_archive_id: null
+category: Reference and Teaching
+collection: null
+homepage: https://www.dmvi.org.uk/
+search_url: null
+description: 'The Database of Mid-Victorian Illustration: wood-engraved illustrations from British books and periodicals of the 1850s to 1870s, catalogued in detail and searchable by subject, artist and engraver.'
+description_source: written 2026-12-18 from the Victorian Research Web's notes on the project; the site blocks automated reading, so please verify
+period: 1855–1875
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

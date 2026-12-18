@@ -1,0 +1,22 @@
+name: The Victorian Web
+handle: victorian_web
+corpora_archive_id: null
+category: Reference and Teaching
+collection: null
+homepage: https://victorianweb.org/
+search_url: null
+description: An encyclopedia of Victorian literature, history, religion, science, art and culture, begun by George P. Landow in pre-Web hypertext systems and online since 1994, with essays and images by many scholars.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1830–1914
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true
