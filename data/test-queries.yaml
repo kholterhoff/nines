@@ -68,4 +68,31 @@
   title: "Lyrical Ballads: An Electronic Scholarly Edition"
   within: 3
   known: true
-  note: the edition ranks 6th, behind titles that only contain "ballads" and "lyrics"; a phrase or title boost should fix it
+  note: the edition ranks 6th, behind titles that only contain "ballads" and "lyrics"; quoted ('"lyrical ballads"') it is the only result, so ranking phrase matches first should fix it
+
+# At the Circulating Library (harvested from its CC BY data snapshot)
+- q: mr scarborough's family
+  title: Mr. Scarborough's Family
+  within: 3
+  note: a Trollope novel known only from ATCL
+
+- q: '"ross neil"'
+  title: Abbot's Cleve
+  within: 3
+  note: pseudonyms from ATCL's author records are searchable though not displayed
+
+- q: ross neil
+  title: Abbot's Cleve
+  within: 5
+  known: true
+  note: unquoted, the pseudonym ranks 38th behind Whistler letters about people named Ross; ranking phrase matches first would fix it
+
+- q: currer bell
+  title: Jane Eyre
+  within: 10
+
+- q: tinsley brothers
+  archive: "At the Circulating Library: A Database of Victorian Fiction, 1837–1901"
+  within: 3
+  min: 500
+  note: publishers are searchable

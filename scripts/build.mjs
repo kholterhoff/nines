@@ -28,11 +28,15 @@ const write = (rel, html) => {
   fs.writeFileSync(file, html);
 };
 
+// What harvest.mjs last collected for each non-ARC source (version, record count).
+const harvestManifest = fs.existsSync(path.join(ROOT, "cache", "harvest.json"))
+  ? JSON.parse(fs.readFileSync(path.join(ROOT, "cache", "harvest.json"), "utf8")) : {};
+
 // ---- browser data ----------------------------------------------------------------------------
 const lean = archives.map((a) => ({
   file: a.file, name: a.name, handle: a.handle, corpora_id: a.corpora_archive_id, category: a.category,
   collection: a.collection, description: a.description || null, homepage: a.homepage, search_url: a.search_url, core: a.core,
-  records: a.stats?.records_in_arc ?? null, years: a.stats?.years ?? null, open_access_pct: a.stats?.open_access_pct ?? null,
+  records: a.stats?.records_in_arc ?? (a.harvest ? harvestManifest[a.handle]?.records ?? null : null), years: a.stats?.years ?? null, open_access_pct: a.stats?.open_access_pct ?? null,
   health: a.health_summary,
 }));
 fs.writeFileSync(path.join(DIST, "data", "archives.json"), JSON.stringify(lean));
@@ -141,7 +145,16 @@ fs.writeFileSync(path.join(DIST, "data", "people.json"), JSON.stringify({
 if (ids.length !== indexed) console.warn(`facet table has ${ids.length} rows for ${indexed} records (duplicate records share a fragment)`);
 
 // ---- pages -------------------------------------------------------------------------------------
-const ctx = { site: config.site, base, archives: lean, indexed, coreCount: archives.filter((a) => a.core).length };
+// Harvested (non-ARC) core sources, credited on the home and About pages with the data version used.
+const harvested = archives.filter((a) => a.core && a.harvest && perArchive[a.file]).map((a) => {
+  a.harvest.version = harvestManifest[a.handle]?.version || null;
+  return { file: a.file, short: a.name.split(":")[0], credit: a.harvest.credit, license: a.harvest.license, license_url: a.harvest.license_url, version: a.harvest.version };
+});
+const ctx = {
+  site: config.site, base, archives: lean, indexed, harvested,
+  coreCount: archives.filter((a) => a.core).length,
+  arcCoreCount: archives.filter((a) => a.core && a.corpora_archive_id).length,
+};
 write("index.html", T.searchPage(ctx));
 write("archives/index.html", T.directoryPage(ctx));
 for (const a of archives) write(`archives/${a.file}/index.html`, T.archivePage(ctx, a, perArchive[a.file] ?? null));

@@ -228,7 +228,7 @@ async function moreCore(run = coreRun) {
 $("core-more").addEventListener("click", () => moreCore());
 $("core-sort").addEventListener("change", (e) => { state.sort = e.target.value; writeUrl(true); searchCore(); });
 
-const LINK_ORDER = ["good", "mixed", "unverified", "subscription", "broken", "unknown"].map((k) => LINK_LABELS[k]);
+const LINK_ORDER = ["good", "site_up", "mixed", "unverified", "subscription", "broken", "site_down", "unknown"].map((k) => LINK_LABELS[k]);
 const openFacets = new Set();
 let personFind = "";
 const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

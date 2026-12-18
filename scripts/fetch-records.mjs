@@ -99,7 +99,7 @@ async function fetchArchive(a) {
 }
 
 const only = process.argv.slice(2);
-const targets = loadArchives().filter((a) => a.include && (only.length ? only.includes(a.handle) : isCore(a, config)));
+const targets = loadArchives().filter((a) => a.include && a.corpora_archive_id && (only.length ? only.includes(a.handle) : isCore(a, config)));
 console.log(`fetching ${targets.length} archives from ${config.corpora.host}`);
 const report = [];
 for (const a of targets) report.push(await fetchArchive(a));

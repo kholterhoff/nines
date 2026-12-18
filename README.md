@@ -10,7 +10,7 @@ Humanities Research (CoDHR), used with their permission.
 
 | Part | How it works |
 |---|---|
-| **NINES core search** | About 115k records from the 46 peer-reviewed projects. [Pagefind](https://pagefind.app/) matches the text in the browser; filters and counts (year range, record links, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
+| **NINES core search** | About 143k records: 115k from ARC's 46 peer-reviewed projects, plus projects outside ARC whose open data is harvested (see below; so far At the Circulating Library's 28k novels). [Pagefind](https://pagefind.app/) matches the text in the browser; filters and counts (year range, record links, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
 | **Full ARC catalog** | Live queries to ARC's Corpora API (it allows cross-site requests) for all 850k+ NINES records, including library catalogs and subscription collections. Advanced search adds title, person and full-text fields (every word must match; quotes make a phrase; `word*` matches beginnings), a year range, genre, type, open access and date sorting. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). ARC's genre tags are uneven, so results show the genres they actually carry, and an empty advanced search offers the count without its genre, type and year limits. |
 | **Search inside the archives** | Sends the query to each archive's own search page, or to a web search limited to that site. |
 | **Archive directory** | One page per archive with coverage, open-access share and how well its record links still work. |
@@ -24,6 +24,7 @@ data/
   rewrites.yaml        URL rules that repair links for archives that moved
 scripts/
   fetch-records.mjs    downloads core records from Corpora into cache/records/ (works around the API's 10k-hit cap)
+  harvest.mjs          downloads open data from projects outside ARC into cache/records/ (adapters in harvesters/)
   build.mjs            writes dist/: pages, the Pagefind index and JSON for the browser
   check-links.mjs      rechecks homepages and sampled record links; updates each archive's health: block
   find-search-forms.mjs  finds and tests candidate search_url values
@@ -44,6 +45,7 @@ src/
 ```bash
 npm install
 npm run fetch      # about 115k records from ARC; takes a while, results are cached in cache/
+npm run harvest    # open data from projects outside ARC (At the Circulating Library), also cached
 npm run build      # writes dist/
 npm run serve      # http://localhost:8790
 ```
@@ -71,6 +73,35 @@ Each archive lives in `data/archives/<handle>.yaml`. Common edits:
   `search_url`. It will appear in the directory and in "Search inside the archives".
 
 Which archives get the full static index is set by `core.categories` in `data/config.yaml`.
+
+## Adding a project's own data to the core index
+
+Projects outside ARC can be indexed here when they publish their data under terms that allow it. Give the
+archive file a `harvest` block and write an adapter in `scripts/harvesters/<source>.mjs` that returns records in
+the same shape as ARC's (`id`, `title`, `url`, `agents`, `years`, `genres`, `types`, `free`, and optional
+`text` that is searchable but not shown). For example, `data/archives/atcl.yaml`:
+
+```yaml
+harvest:
+  source: atcl                 # scripts/harvesters/atcl.mjs
+  data: https://www.victorianresearch.org/atcl/snapshots.php
+  license: CC BY 4.0
+  license_url: https://creativecommons.org/licenses/by/4.0/
+  credit: Troy J. Bassett, At the Circulating Library, a Database of Victorian Fiction, 1837–1901
+```
+
+`npm run harvest` fetches any source not yet in `cache/records/` (`--refresh` refetches all of them; naming a
+handle refetches just that one) and logs the data version in `cache/harvest.json`. The build then indexes it
+like any core archive, and the home, About and archive pages credit the source and its licence. The deploy
+workflow harvests missing sources on every run and refreshes them all in the weekly scheduled run. The link
+checker samples harvested records the same way it samples ARC's.
+
+Check the project's terms first. Epsilon, for example, does not allow bulk downloads (its rights page asks
+people to get in touch instead), so it stays a search link.
+
+| Source | Data | Licence | Records |
+|---|---|---|---|
+| At the Circulating Library | official snapshots (authors.csv, titles.csv); pseudonyms and maiden names are searchable | CC BY 4.0 | 27,869 novels |
 
 ## Fixing broken links
 

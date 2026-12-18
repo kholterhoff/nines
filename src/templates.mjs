@@ -43,7 +43,7 @@ export function searchPage(ctx) {
     <input id="q" name="q" type="search" autocomplete="off" placeholder="Search titles, people, archives…" autofocus>
     <button type="submit">Search</button>
   </form>
-  <p class="hero-note">Searches <strong>${fmt(ctx.indexed)}</strong> records from ${ctx.coreCount} peer-reviewed projects,
+  <p class="hero-note">Searches <strong>${fmt(ctx.indexed)}</strong> records from ${ctx.arcCoreCount} peer-reviewed projects${ctx.harvested.length ? ` and ${ctx.harvested.length === 1 ? esc(ctx.harvested[0].short) : `${ctx.harvested.length} open datasets`}` : ""},
   the full ARC catalog, and the archives' own search pages. <a href="${ctx.base}?tab=arc">Advanced search</a></p>
 </section>
 
@@ -175,7 +175,7 @@ export function archivePage(ctx, a, indexedCount) {
     <h2>Search</h2>
     ${searchAction}
     ${own}
-    <h2>${a.corpora_archive_id ? "Record links" : "Site status"}</h2>
+    <h2>${a.corpora_archive_id || a.harvest ? "Record links" : "Site status"}</h2>
     ${bar}
   </section>
   <aside class="facts">
@@ -185,6 +185,7 @@ export function archivePage(ctx, a, indexedCount) {
       ${a.period ? `<dt>Period covered</dt><dd>${esc(a.period)}</dd>` : ""}
       ${a.listed_by ? `<dt>Recommended by</dt><dd><a href="${esc(a.listed_by.url)}">${esc(a.listed_by.name)}</a></dd>` : ""}
       ${indexedCount != null ? `<dt>In NINES core index</dt><dd>${fmt(indexedCount)}</dd>` : ""}
+      ${a.harvest ? `<dt>Data</dt><dd><a href="${esc(a.harvest.data)}">Published by the project</a>, used under <a href="${esc(a.harvest.license_url)}">${esc(a.harvest.license)}</a>${a.harvest.version ? `; version ${esc(a.harvest.version)}` : ""}</dd>` : ""}
       ${s.years ? `<dt>Most records dated</dt><dd>${s.years[0]}–${s.years[1]}</dd>` : ""}
       ${s.open_access_pct != null ? `<dt>Open access</dt><dd>${s.open_access_pct}% of records</dd>` : ""}
       ${s.top_genres?.length ? `<dt>Main genres</dt><dd>${esc(s.top_genres.join(", "))}</dd>` : ""}
@@ -205,8 +206,9 @@ export function aboutPage(ctx) {
   maintained through pull requests.</p>
   <h2>What you are searching</h2>
   <ul>
-    <li><strong>NINES core.</strong> ${fmt(ctx.indexed)} catalog records from ${ctx.coreCount} peer-reviewed projects, indexed with
-    <a href="https://pagefind.app/">Pagefind</a> and searched entirely in your browser.</li>
+    <li><strong>NINES core.</strong> ${fmt(ctx.indexed)} catalog records from ${ctx.arcCoreCount} peer-reviewed projects in ARC${ctx.harvested.length
+      ? `, plus ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")}, harvested from data ${ctx.harvested.length === 1 ? "it publishes" : "they publish"} under an open licence`
+      : ""}. Indexed with <a href="https://pagefind.app/">Pagefind</a> and searched entirely in your browser.</li>
     <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
     library catalogs, journal indexes and subscription collections.</li>
     <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
@@ -221,6 +223,8 @@ export function aboutPage(ctx) {
   Humanities Research, used with permission.</p>
   <p>Independent Projects and Reference and Teaching sites: the first of these were chosen from Patrick Leary's annotated guide to free Victorian projects on the
   <a href="https://www.victorianresearch.org/other.html">Victorian Research Web</a>. Each project's page links back to that guide.</p>
+  ${ctx.harvested.map((h) => `<p>Records from ${esc(h.short)}: ${esc(h.credit)}, used under
+  <a href="${esc(h.license_url)}">${esc(h.license)}</a> (data version ${esc(h.version || "unknown")}). Each record links to its page on the project's site.</p>`).join("\n  ")}
 </section>`;
   return layout(ctx, { title: "About", body, active: "About" });
 }

@@ -80,6 +80,18 @@ async function sampleRecords(a, n) {
   return [...picked.values()];
 }
 
+// Projects outside ARC whose records we harvest (see harvest.mjs): sample from the cached records instead.
+const harvestedFile = (a) => {
+  const f = path.join(ROOT, "cache", "records", `${a.file}.jsonl`);
+  return a.harvest && fs.existsSync(f) ? f : null;
+};
+function sampleHarvested(a, n) {
+  const all = fs.readFileSync(harvestedFile(a), "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((r) => r.url);
+  const picked = [];
+  while (all.length && picked.length < n) picked.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+  return picked;
+}
+
 // For archives whose links are mostly dead, see whether a simple host or scheme change brings them back.
 async function suggestFixes(a, deadLinks, homeFinal) {
   const out = [];
@@ -112,8 +124,8 @@ async function checkArchive(a) {
     result.homepage = homepageStatus(home);
     result.homeFinal = home.status ? home.url : null;
   }
-  if (a.corpora_archive_id) {
-    for (const r of await sampleRecords(a, SAMPLE)) {
+  if (a.corpora_archive_id || harvestedFile(a)) {
+    for (const r of a.corpora_archive_id ? await sampleRecords(a, SAMPLE) : sampleHarvested(a, SAMPLE)) {
       result.links.push(await classifyLink(r.url, rewriteUrl(r.url, a.handle, rules), a.homepage));
     }
   }

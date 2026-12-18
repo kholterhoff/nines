@@ -30,7 +30,9 @@ export function loadRewrites() {
 
 export { rewriteUrl } from "../src/shared.mjs";
 
-export const isCore = (a, config) => config.core.categories.includes(a.category);
+// Core archives are indexed on this site: ARC's peer-reviewed projects, plus projects outside ARC whose
+// records we harvest from data they publish (a `harvest` block in the archive file; see harvest.mjs).
+export const isCore = (a, config) => config.core.categories.includes(a.category) || !!a.harvest;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export { sleep };

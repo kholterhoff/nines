@@ -56,8 +56,17 @@ jobs:
         if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh
         run: npm run fetch
 
+      # Projects outside ARC whose open data we index (archive files with a `harvest` block). Only sources
+      # missing from the cache are downloaded, unless this is the scheduled or a "refresh" run.
+      - name: Harvest open data from projects outside ARC
+        id: harvest
+        run: |
+          set -o pipefail
+          npm run -s harvest -- ${{ (github.event_name == 'schedule' || inputs.refresh) && '--refresh' || '' }} | tee harvest.log
+          echo "changed=$(tail -1 harvest.log)" >> "$GITHUB_OUTPUT"
+
       - name: Save ARC records cache
-        if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh
+        if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh || steps.harvest.outputs.changed == 'changed'
         uses: actions/cache/save@v4
         with:
           path: cache
