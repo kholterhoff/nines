@@ -1,22 +1,30 @@
 :root {
-  --paper: #faf7f1;
-  --panel: #ffffff;
-  --ink: #1f1b16;
-  --muted: #6b6256;
-  --rule: #e3dccf;
-  --accent: #7a2430;        /* oxblood */
-  --accent-soft: #f3e7e5;
+  /* Colours from the original NINES logo and site: dark browns, a mid brown and a tan-orange.
+     Every text pair is at least 4.5:1 (WCAG AA) in both colour schemes. */
+  --paper: #faf6ef;
+  --panel: #fffdf9;
+  --ink: #24180f;
+  --muted: #6e5a4a;
+  --rule: #e6d8c6;
+  --accent: #7a3a1a;        /* rust brown */
+  --accent-soft: #f3e4d3;
   --good: #2f6b3a;
-  --warn: #9a6a12;
+  --warn: #8a5a0c;
   --bad: #a3322b;
+  --head: #4a1c0c;          /* the old site's header brown */
+  --head-ink: #f3e6d6;
+  --head-muted: #d9c3ad;
+  --brand: #d4a57c;         /* the logo's tan */
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --radius: 6px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #17140f; --panel: #201c16; --ink: #ece6da; --muted: #a89e8f; --rule: #3a3329;
-    --accent: #d9848e; --accent-soft: #3a2326; --good: #7fbf88; --warn: #d9b25c; --bad: #e88a82;
+    --paper: #1b130d; --panel: #261a12; --ink: #f0e6d8; --muted: #b9a491; --rule: #43301f;
+    --accent: #e0a066;      /* tan-orange */
+    --accent-soft: #3d2a1b; --good: #7fbf88; --warn: #d9b25c; --bad: #e88a82;
+    --head: #3a160a; --head-ink: #f3e6d6; --head-muted: #c9b29c; --brand: #d9a87e;
   }
 }
 * { box-sizing: border-box; }
@@ -32,13 +40,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
 
 /* header / footer */
 .site-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-  padding: 1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--rule); }
-.brand { text-decoration: none; color: var(--ink); display: flex; align-items: baseline; gap: 0.75rem; }
-.brand-mark { font-family: var(--serif); font-size: 1.6rem; letter-spacing: 0.12em; font-weight: 700; color: var(--accent); }
-.brand-sub { font-family: var(--serif); font-style: italic; color: var(--muted); }
+  padding: 1rem clamp(1rem, 4vw, 3rem); background: var(--head); color: var(--head-ink); border-bottom: 3px solid var(--brand); }
+.brand { text-decoration: none; color: var(--head-ink); display: flex; align-items: baseline; gap: 0.75rem; }
+.brand-mark { font-family: var(--serif); font-size: 1.6rem; letter-spacing: 0.12em; font-weight: 700; color: var(--brand); }
+.brand-sub { font-family: var(--serif); font-style: italic; color: var(--head-muted); }
 .site-nav { display: flex; gap: 1.25rem; }
-.site-nav a { color: var(--ink); text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
-.site-nav a[aria-current="page"], .site-nav a:hover { border-bottom-color: var(--accent); }
+.site-nav a { color: var(--head-ink); text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+.site-nav a[aria-current="page"], .site-nav a:hover { border-bottom-color: var(--brand); }
+.site-header :focus-visible { outline-color: var(--brand); }
 main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
 .site-footer { border-top: 1px solid var(--rule); padding: 1.5rem clamp(1rem, 4vw, 3rem); color: var(--muted); font-size: 0.85rem; }
 .site-footer p { max-width: 70ch; margin: 0; }
@@ -54,7 +63,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem
   color: #fff; cursor: pointer; }
 .search-form.compact input[type="search"] { font-size: 1rem; padding: 0.5rem 0.7rem; }
 .search-form.compact button { padding: 0.5rem 0.9rem; }
-@media (prefers-color-scheme: dark) { .search-form button, .more, .adv-actions button[type="submit"] { color: #17140f; } }
+@media (prefers-color-scheme: dark) { .search-form button, .more, .adv-actions button[type="submit"] { color: var(--paper); } }
 
 /* tabs */
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; overflow-x: auto; }

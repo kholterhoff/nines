@@ -13,6 +13,8 @@ function layout(ctx, { title, body, active, scripts = [] }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a1c0c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3a160a" media="(prefers-color-scheme: dark)">
 <title>${esc(title ? `${title} · ${ctx.site.title}` : `${ctx.site.title}: ${ctx.site.subtitle}`)}</title>
 <meta name="description" content="${esc(ctx.site.tagline)}">
 <link rel="stylesheet" href="${b}style.css">
