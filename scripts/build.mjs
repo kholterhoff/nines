@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import * as pagefind from "pagefind";
-import { ROOT, loadConfig, loadArchives, loadRewrites, rewriteUrl, isCore } from "./lib.mjs";
+import { ROOT, loadConfig, loadArchives, loadRewrites, rewriteUrl, isCore, fetchArcVocab } from "./lib.mjs";
 import { cleanAgent, clean, healthSummary } from "../src/shared.mjs";
 import * as T from "../src/templates.mjs";
 
@@ -36,6 +36,18 @@ const lean = archives.map((a) => ({
   health: a.health_summary,
 }));
 fs.writeFileSync(path.join(DIST, "data", "archives.json"), JSON.stringify(lean));
+// Genre and type menus for the ARC advanced search; the last good copy is kept in cache/ for offline builds.
+const vocabCache = path.join(ROOT, "cache", "arc-vocab.json");
+let vocab = { genres: [], types: [] };
+try {
+  vocab = await fetchArcVocab(config);
+  fs.mkdirSync(path.dirname(vocabCache), { recursive: true });
+  fs.writeFileSync(vocabCache, JSON.stringify(vocab));
+} catch (e) {
+  if (fs.existsSync(vocabCache)) vocab = JSON.parse(fs.readFileSync(vocabCache, "utf8"));
+  console.warn(`could not fetch ARC genres and types (${e.message}); ${vocab.genres.length ? "using the cached copy" : "advanced search menus will be empty"}`);
+}
+fs.writeFileSync(path.join(DIST, "data", "arc-vocab.json"), JSON.stringify(vocab));
 fs.writeFileSync(path.join(DIST, "data", "rewrites.json"),
   JSON.stringify(rules.map(({ archive, match, replace }) => ({ archive, match, replace }))));
 fs.writeFileSync(path.join(DIST, "data", "config.json"), JSON.stringify({ corpora: config.corpora, base }));
@@ -53,6 +65,16 @@ const code = (kind, v) => {
   return lookup[kind].get(v);
 };
 const rowsByRid = new Map();
+// People for the People filter: names without the role in parentheses, publishers and "Anonymous" left
+// out. Only names on at least PEOPLE_MIN records are kept, which holds the table near 250 KB gzipped.
+const PEOPLE_MIN = 5;
+const peopleByRid = new Map(), peopleCount = new Map();
+const personName = (agent) => {
+  const m = agent.match(/^(.*?)\s*\(([^()]*)\)$/);
+  const [raw, role] = m ? [m[1], m[2].trim().toLowerCase()] : [agent, ""];
+  const name = raw.replace(/[\s;,]+$/, "").trim(); // some ARC names end in a stray ";"
+  return role === "publisher" || !name || /^anonymous$/i.test(name) ? null : name;
+};
 for (const a of archives.filter((x) => x.core)) {
   const file = path.join(ROOT, "cache", "records", `${a.file}.jsonl`);
   if (!fs.existsSync(file)) { console.warn(`no cached records for ${a.handle}; run npm run fetch`); continue; }
@@ -77,12 +99,19 @@ for (const a of archives.filter((x) => x.core)) {
       },
     });
     if (errors.length) console.warn(errors);
-    // [archive, open access (1/0), first year (0 = none), decades (e.g. 185 = 1850s), genres, types]
-    rowsByRid.set(r.id, [
+    // [archive, open access (1/0), first year (0 = none), decades (e.g. 185 = 1850s), genres, types,
+    //  last year (only when it differs from the first)]. ARC lists a record's years in ascending order.
+    const row = [
       code("archive", a.name), r.free ? 1 : 0, r.years[0] || 0,
       [...new Set(r.years.map((y) => Math.floor(y / 10)))],
       [...new Set(r.genres)].map((g) => code("genre", g)), [...new Set(r.types)].map((t) => code("type", t)),
-    ]);
+    ];
+    const last = r.years.length ? Math.max(...r.years) : 0;
+    if (last && last !== row[2]) row.push(last);
+    rowsByRid.set(r.id, row);
+    const people = [...new Set(agents.map(personName).filter(Boolean))];
+    peopleByRid.set(r.id, people);
+    for (const p of people) peopleCount.set(p, (peopleCount.get(p) || 0) + 1);
     indexed++; perArchive[a.file]++;
   }
 }
@@ -91,15 +120,24 @@ await pagefind.close();
 
 // Map each Pagefind fragment id (what a search returns) to its record's facet row.
 const fragDir = path.join(DIST, "pagefind", "fragment");
-const ids = [], rows = [];
+// Rows go in archive order rather than fragment-file order: neighbouring records are alike, so the
+// tables compress far better (search looks rows up by id, so order is otherwise free).
+const order = new Map([...rowsByRid.keys()].map((rid, i) => [rid, i]));
+const found = [];
 for (const f of fs.existsSync(fragDir) ? fs.readdirSync(fragDir) : []) { // empty when no records are cached
   const json = zlib.gunzipSync(fs.readFileSync(path.join(fragDir, f))).toString("utf8").replace(/^pagefind_dcd/, "");
-  const row = rowsByRid.get(JSON.parse(json).meta.rid);
-  if (!row) continue;
-  ids.push(f.replace(/^en_/, "").replace(/\.pf_fragment$/, ""));
-  rows.push(row);
+  const rid = JSON.parse(json).meta.rid;
+  if (rowsByRid.has(rid)) found.push([order.get(rid), f.replace(/^en_/, "").replace(/\.pf_fragment$/, ""), rid]);
 }
+found.sort((a, b) => a[0] - b[0]);
+const ids = found.map((x) => x[1]), rids = found.map((x) => x[2]), rows = rids.map((rid) => rowsByRid.get(rid));
 fs.writeFileSync(path.join(DIST, "data", "facets.json"), JSON.stringify({ dict, ids, rows }));
+// People table, row for row with facets.json; loaded separately so it never delays the first results.
+const names = [...peopleCount].filter(([, n]) => n >= PEOPLE_MIN).sort((a, b) => b[1] - a[1]).map(([p]) => p);
+const nameCode = new Map(names.map((p, i) => [p, i]));
+fs.writeFileSync(path.join(DIST, "data", "people.json"), JSON.stringify({
+  names, rows: rids.map((rid) => (peopleByRid.get(rid) || []).map((p) => nameCode.get(p)).filter((c) => c !== undefined)),
+}));
 if (ids.length !== indexed) console.warn(`facet table has ${ids.length} rows for ${indexed} records (duplicate records share a fragment)`);
 
 // ---- pages -------------------------------------------------------------------------------------

@@ -50,7 +50,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem
 .search-form { display: flex; gap: 0.5rem; }
 .search-form input[type="search"] { flex: 1; font: inherit; font-size: 1.1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--rule);
   border-radius: var(--radius); background: var(--panel); color: var(--ink); min-width: 0; }
-.search-form button, .more { font: inherit; padding: 0.7rem 1.2rem; border: 0; border-radius: var(--radius); background: var(--accent);
+.search-form button, .more, .adv-actions button[type="submit"] { font: inherit; padding: 0.7rem 1.2rem; border: 0; border-radius: var(--radius); background: var(--accent);
   color: #fff; cursor: pointer; }
 .search-form.compact input[type="search"] { font-size: 1rem; padding: 0.5rem 0.7rem; }
 .search-form.compact button { padding: 0.5rem 0.9rem; }
@@ -152,3 +152,27 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .ext::after { content: " ↗"; }
 
 .archive-card .desc { font-size: 0.92rem; line-height: 1.45; margin: 0.35rem 0 0.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Advanced search panel */
+.advanced { border: 1px solid var(--rule); border-radius: 6px; padding: 0.4rem 0.9rem; margin: 0 0 1rem; }
+.advanced > summary { cursor: pointer; font-family: var(--serif); font-weight: 600; padding: 0.3rem 0; }
+.adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.7rem 1rem; margin: 0.6rem 0; align-items: end; }
+.adv-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+.adv-grid label.wide { grid-column: 1 / -1; }
+.adv-grid label.check { flex-direction: row; align-items: center; gap: 0.4rem; }
+.adv-grid input[type="search"], .adv-grid input[type="number"], .adv-grid select {
+  font: inherit; font-size: 0.95rem; padding: 0.35rem 0.5rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); }
+.adv-grid fieldset.years { border: 0; padding: 0; margin: 0; display: flex; gap: 0.6rem; align-items: end; }
+.adv-grid fieldset.years legend { font-size: 0.85rem; padding: 0; margin-bottom: 0.25rem; }
+.adv-grid fieldset.years input { width: 6.5rem; }
+.adv-actions { display: flex; gap: 0.8rem; align-items: center; }
+
+/* Year range and People finder in the core filters */
+.facets fieldset.range { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.facets fieldset.range legend { width: 100%; }
+.facets fieldset.range input { width: 5.2rem; font: inherit; font-size: 0.9rem; padding: 0.25rem 0.4rem;
+  border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); }
+.facets .facet-find { width: 100%; box-sizing: border-box; margin: 0.2rem 0 0.4rem; font: inherit; font-size: 0.9rem;
+  padding: 0.25rem 0.45rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); }
+.adv-actions button[type="submit"] { padding: 0.5rem 1rem; }
+.chips-label { font-size: 0.85rem; color: var(--muted); align-self: center; }

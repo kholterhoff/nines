@@ -68,3 +68,34 @@ export function fetchPage(url, { timeout = 20, maxBytes = 2_000_000 } = {}) {
     });
   });
 }
+
+// ARC's genre and type vocabularies, cleaned for the advanced-search menus. ARC's lists contain variants that
+// differ only in case, spacing or spelling ("nonfiction", "Nonficiton "), so these are merged and each menu
+// entry carries every matching id (the API ORs ids joined with "__"). Counts are for the NINES federation.
+const TYPO = { nonficiton: "nonfiction", ephmera: "ephemera", photogrpah: "photograph", intervivew: "interview" };
+export async function fetchArcVocab(config = loadConfig()) {
+  const { host, corpus_id } = config.corpora;
+  const list = async (kind) => (await (await fetch(`${host}/api/corpus/${corpus_id}/${kind}/?page-size=500`)).json()).records;
+  const [genres, types, counts] = await Promise.all([
+    list("ArcGenre"), list("ArcType"),
+    corporaApi({ "page-size": 0, a_terms_gen: "genres.id", a_terms_typ: "types.id" }, config),
+  ]);
+  const merge = (records, agg) => {
+    const groups = new Map();
+    for (const r of records) {
+      const n = agg[r.id] || 0;
+      if (!n) continue;
+      const raw = String(r.name || r.label || "").replace(/\s+/g, " ").trim();
+      const key = TYPO[raw.toLowerCase()] || raw.toLowerCase();
+      const g = groups.get(key) || { name: null, ids: [], count: 0, best: 0 };
+      g.ids.push(r.id);
+      g.count += n;
+      if (n > g.best && /[A-Z]/.test(raw[0])) { g.best = n; g.name = raw; } // label from the most-used capitalized variant
+      groups.set(key, g);
+    }
+    return [...groups.entries()]
+      .map(([key, g]) => ({ name: g.name || key.replace(/\b\w/g, (c) => c.toUpperCase()), ids: g.ids, count: g.count }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  };
+  return { fetched: new Date().toISOString().slice(0, 10), genres: merge(genres, counts.meta.aggregations.gen), types: merge(types, counts.meta.aggregations.typ) };
+}

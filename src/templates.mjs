@@ -44,7 +44,7 @@ export function searchPage(ctx) {
     <button type="submit">Search</button>
   </form>
   <p class="hero-note">Searches <strong>${fmt(ctx.indexed)}</strong> records from ${ctx.coreCount} peer-reviewed projects,
-  the full ARC catalog, and the archives' own search pages.</p>
+  the full ARC catalog, and the archives' own search pages. <a href="${ctx.base}?tab=arc">Advanced search</a></p>
 </section>
 
 <div class="tabs" role="tablist" id="tabs" hidden>
@@ -69,8 +69,27 @@ export function searchPage(ctx) {
 <section id="panel-arc" role="tabpanel" aria-labelledby="tab-arc" class="panel" hidden>
   <p class="panel-note">Live results from ARC's catalog of 850,000+ NINES records at Texas A&amp;M, including library catalogs and
   subscription collections. Many older links no longer resolve; where an archive's links are known to be broken, an archived copy is offered.</p>
+  <details class="advanced" id="arc-advanced">
+    <summary>Advanced search</summary>
+    <form id="arc-adv-form" class="adv-grid">
+      <label>Title words <input name="arc_title" type="search" placeholder='e.g. damozel, or "blessed damozel"'></label>
+      <label>Person <input name="arc_person" type="search" placeholder="e.g. christina rossetti"></label>
+      <label class="wide">Words in the full text <input name="arc_text" type="search" placeholder="where the archive supplied text"></label>
+      <fieldset class="years"><legend>Years</legend>
+        <label>From <input name="arc_from" type="number" min="400" max="2100" inputmode="numeric" placeholder="1837"></label>
+        <label>to <input name="arc_to" type="number" min="400" max="2100" inputmode="numeric" placeholder="1901"></label></fieldset>
+      <label>Genre <select name="arc_genre"><option value="">Any genre</option></select></label>
+      <label>Type <select name="arc_type"><option value="">Any type</option></select></label>
+      <label>Sort <select name="arc_sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
+      <label class="check"><input name="arc_free" type="checkbox" value="1"> Open access only</label>
+      <div class="adv-actions"><button type="submit">Search ARC</button> <button type="reset" class="link" id="arc-adv-clear">Clear</button></div>
+    </form>
+    <p class="small">Every word in a field must match; put a phrase in quotes, and end a word with * to match its beginning
+    (<code>sonnet*</code>). Fields combine with the main search box above.</p>
+  </details>
   <div class="results-head"><p id="arc-summary" aria-live="polite"></p></div>
   <div class="chips" id="arc-archives"></div>
+  <div class="chips" id="arc-genres"></div>
   <ol class="results" id="arc-results"></ol>
   <button class="more" id="arc-more" hidden>Show more</button>
 </section>

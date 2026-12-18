@@ -2,24 +2,31 @@
 import { esc, cleanAgent, clean, plural, rewriteUrl, waybackUrl, launcherUrl } from "./shared.mjs";
 
 const here = new URL(".", import.meta.url);
-const [config, archives, rules] = await Promise.all(
-  ["data/config.json", "data/archives.json", "data/rewrites.json"].map((p) => fetch(new URL(p, here)).then((r) => r.json()))
+const [config, archives, rules, vocab] = await Promise.all(
+  ["data/config.json", "data/archives.json", "data/rewrites.json", "data/arc-vocab.json"]
+    .map((p) => fetch(new URL(p, here)).then((r) => (r.ok ? r.json() : null)))
 );
 const base = config.base;
 const byName = new Map(archives.map((a) => [a.name, a]));
 const byCorpora = new Map(archives.map((a) => [a.corpora_id, a]));
 const $ = (id) => document.getElementById(id);
 const PAGE = 20;
-const FACETS = [["archive", "Archive"], ["decade", "Decade"], ["genre", "Genre"], ["type", "Type"], ["access", "Access"]];
+const FACETS = [["archive", "Archive"], ["decade", "Decade"], ["genre", "Genre"], ["type", "Type"], ["person", "People"], ["access", "Access"]];
 
 // ---- state <-> URL -----------------------------------------------------------------------------
-const state = { q: "", tab: "core", sort: "", filters: {}, arcArchive: "" };
+// Advanced ARC fields, kept in the URL under these names.
+const ADV = ["arc_title", "arc_person", "arc_text", "arc_from", "arc_to", "arc_genre", "arc_type", "arc_free", "arc_sort"];
+const state = { q: "", tab: "core", sort: "", filters: {}, arcArchive: "", adv: {}, from: "", to: "" };
+const hasRange = () => !!(state.from || state.to);
+const hasAdv = () => ADV.some((k) => state.adv[k] && k !== "arc_sort");
 function readUrl() {
   const p = new URLSearchParams(location.search);
   state.q = p.get("q") || "";
   state.tab = p.get("tab") || "core";
   state.sort = p.get("sort") || "";
+  state.from = p.get("from") || ""; state.to = p.get("to") || "";
   state.arcArchive = p.get("arc_archive") || "";
+  state.adv = Object.fromEntries(ADV.map((k) => [k, p.get(k) || ""]).filter(([, v]) => v));
   state.filters = {};
   for (const [key] of FACETS) { const v = p.getAll(key); if (v.length) state.filters[key] = v; }
 }
@@ -28,7 +35,10 @@ function writeUrl(replace = false) {
   if (state.q) p.set("q", state.q);
   if (state.tab !== "core") p.set("tab", state.tab);
   if (state.sort) p.set("sort", state.sort);
+  if (state.from) p.set("from", state.from);
+  if (state.to) p.set("to", state.to);
   if (state.arcArchive) p.set("arc_archive", state.arcArchive);
+  for (const k of ADV) if (state.adv[k]) p.set(k, state.adv[k]);
   for (const [k, vs] of Object.entries(state.filters)) vs.forEach((v) => p.append(k, v));
   const url = `${location.pathname}${p.toString() ? `?${p}` : ""}`;
   replace ? history.replaceState(null, "", url) : history.pushState(null, "", url);
@@ -104,8 +114,23 @@ function valuesOf(i, key) {
     case "decade": return row[3].map((d) => `${d * 10}s`);
     case "genre": return row[4].map((g) => facets.dict.genre[g]);
     case "type": return row[5].map((t) => facets.dict.type[t]);
+    case "person": return people ? people.rows[i].map((p) => people.names[p]) : [];
   }
   return [];
+}
+// Year range: a record passes when any part of its span of years falls inside the range; undated records
+// drop out once a range is set.
+function inRange(i) {
+  if (!hasRange()) return true;
+  const row = facets.rows[i], first = row[2], last = row[6] || first;
+  if (!first) return false;
+  return (!state.from || last >= +state.from) && (!state.to || first <= +state.to);
+}
+// The People table is about 250 KB, so it loads beside the first results rather than ahead of them.
+let people = null, peopleLoading = null;
+function loadPeople() {
+  peopleLoading ||= fetch(new URL("data/people.json", here)).then((r) => r.json()).then((d) => (people = d));
+  return peopleLoading;
 }
 // Does row i satisfy every selected facet (ignoring `except`, for that facet's own counts)?
 function passes(i, sel, except) {
@@ -131,6 +156,14 @@ async function fragment(id) {
 let coreRun = 0, coreHits = [], coreShown = 0;
 async function searchCore() {
   const run = ++coreRun;
+  if (!state.q && !Object.keys(state.filters).length && !hasRange()) {
+    // Only ARC-tab fields are set: the core has nothing to search on.
+    coreHits = []; coreShown = 0;
+    $("core-results").innerHTML = ""; $("core-facets").innerHTML = ""; $("core-more").hidden = true;
+    document.querySelector('[data-count="core"]').textContent = "";
+    $("core-summary").textContent = "Enter a search above to search the NINES core.";
+    return;
+  }
   const [pf] = await Promise.all([loadPagefind(), loadFacets()]);
   let candidates;
   if (state.q) {
@@ -144,6 +177,9 @@ async function searchCore() {
   } else {
     candidates = facets.rows.map((_, i) => i); // browsing by filters alone
   }
+  if (state.filters.person) await loadPeople(); // a selected person needs the table before filtering
+  if (run !== coreRun) return;
+  if (hasRange()) candidates = candidates.filter(inRange);
   const sel = new Map(Object.entries(state.filters).map(([k, v]) => [k, new Set(v)]));
   let hits = candidates.filter((i) => passes(i, sel, null));
   if (state.sort) {
@@ -154,6 +190,18 @@ async function searchCore() {
       return dir * (ya - yb);
     });
   }
+  coreHits = hits; coreShown = 0;
+  $("core-results").innerHTML = "";
+  document.querySelector('[data-count="core"]').textContent = hits.length.toLocaleString();
+  const scope = sel.size || hasRange() ? " (filtered)" : "";
+  $("core-summary").textContent = hits.length
+    ? `${plural(hits.length, "record")}${scope}`
+    : `No records in the NINES core${scope}. Try the full ARC catalog or the archives' own search.`;
+  renderFacets(facetCounts(candidates, sel));
+  if (!people) loadPeople().then(() => { if (run === coreRun) renderFacets(facetCounts(candidates, sel)); });
+  await moreCore(run);
+}
+function facetCounts(candidates, sel) {
   const counts = {};
   for (const [key] of FACETS) {
     const c = (counts[key] = {});
@@ -162,15 +210,7 @@ async function searchCore() {
       for (const v of valuesOf(i, key)) c[v] = (c[v] || 0) + 1;
     }
   }
-  coreHits = hits; coreShown = 0;
-  $("core-results").innerHTML = "";
-  document.querySelector('[data-count="core"]').textContent = hits.length.toLocaleString();
-  const scope = sel.size ? " (filtered)" : "";
-  $("core-summary").textContent = hits.length
-    ? `${plural(hits.length, "record")}${scope}`
-    : `No records in the NINES core${scope}. Try the full ARC catalog or the archives' own search.`;
-  renderFacets(counts);
-  await moreCore(run);
+  return counts;
 }
 async function moreCore(run = coreRun) {
   const batch = coreHits.slice(coreShown, coreShown + PAGE);
@@ -187,28 +227,70 @@ $("core-more").addEventListener("click", () => moreCore());
 $("core-sort").addEventListener("change", (e) => { state.sort = e.target.value; writeUrl(true); searchCore(); });
 
 const openFacets = new Set();
+let personFind = "";
+const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function renderFacets(counts) {
-  const html = FACETS.map(([key, label]) => {
+  const years = `<fieldset class="range"><legend>Years</legend>
+    <label><span class="visually-hidden">From year</span><input type="number" data-range="from" min="400" max="2100" inputmode="numeric" placeholder="from" value="${esc(state.from)}"></label>
+    <span>–</span>
+    <label><span class="visually-hidden">To year</span><input type="number" data-range="to" min="400" max="2100" inputmode="numeric" placeholder="to" value="${esc(state.to)}"></label>
+    <button type="button" class="link" data-range-apply>Apply</button></fieldset>`;
+  const html = years + FACETS.map(([key, label]) => {
     const selected = state.filters[key] || [];
     let entries = Object.entries(counts[key] || {}).filter(([v, n]) => n > 0 || selected.includes(v));
     entries.sort(key === "decade" ? (a, b) => parseInt(a[0]) - parseInt(b[0]) : (a, b) => b[1] - a[1]);
-    if (!entries.length) return "";
+    if (!entries.length) return key === "person" && !people ? `<fieldset><legend>${label}</legend><p class="small">Loading…</p></fieldset>` : "";
+    // People can run to thousands, so they get a finder box and render (hidden) in full for it to search.
+    const finder = key === "person" && entries.length > 8;
     const limit = openFacets.has(key) ? entries.length : 8;
-    const items = entries.slice(0, limit).map(([v, n]) => `<li><label><input type="checkbox" data-facet="${key}" value="${esc(v)}"${selected.includes(v) ? " checked" : ""}>
+    const shown = finder ? entries : entries.slice(0, limit);
+    const items = shown.map(([v, n], j) => `<li${finder && j >= limit ? " hidden" : ""}><label><input type="checkbox" data-facet="${key}" value="${esc(v)}"${selected.includes(v) ? " checked" : ""}>
       <span>${esc(v)}</span> <span class="n">${n.toLocaleString()}</span></label></li>`).join("");
-    const more = entries.length > 8 ? `<button type="button" class="link" data-toggle="${key}">${openFacets.has(key) ? "Show fewer" : `Show all ${entries.length}`}</button>` : "";
-    return `<fieldset><legend>${label}</legend><ul>${items}</ul>${more}</fieldset>`;
+    const find = finder ? `<input type="search" class="facet-find" data-find="${key}" placeholder="Find a name" aria-label="Find a name" value="${esc(personFind)}">` : "";
+    const more = entries.length > 8 ? `<button type="button" class="link" data-toggle="${key}">${openFacets.has(key) ? "Show fewer" : `Show all ${entries.length.toLocaleString()}`}</button>` : "";
+    return `<fieldset data-key="${key}"><legend>${label}</legend>${find}<ul>${items}</ul>${more}</fieldset>`;
   }).join("");
-  const n = Object.values(state.filters).reduce((s, v) => s + v.length, 0);
+  const n = Object.values(state.filters).reduce((s, v) => s + v.length, 0) + (hasRange() ? 1 : 0);
   const clear = n ? `<button type="button" class="link" id="clear-filters">Clear filters</button>` : "";
   // On narrow screens the filters collapse behind a summary so results come first.
   const open = window.matchMedia("(min-width: 801px)").matches || filtersOpen;
   $("core-facets").innerHTML = `<details id="facet-details"${open ? " open" : ""}>
     <summary>Filter results${n ? ` (${n})` : ""}</summary>${clear}${html}</details>`;
   $("facet-details").addEventListener("toggle", (e) => { filtersOpen = e.target.open; });
+  if (personFind) findPeople(personFind);
+}
+function findPeople(text) {
+  const box = document.querySelector('#core-facets fieldset[data-key="person"]');
+  if (!box) return;
+  const want = fold(text.trim()), lis = [...box.querySelectorAll("li")];
+  const limit = openFacets.has("person") ? Infinity : 8;
+  let shown = 0;
+  lis.forEach((li, j) => {
+    const match = want ? fold(li.textContent).includes(want) && shown < 50 : j < limit;
+    if (match) shown++;
+    li.hidden = !match && !li.querySelector("input").checked;
+  });
+  const toggle = box.querySelector("[data-toggle]");
+  if (toggle) toggle.hidden = !!want;
 }
 let filtersOpen = false;
+function applyRange() {
+  const val = (k) => {
+    const v = document.querySelector(`#core-facets [data-range="${k}"]`)?.value.trim() || "";
+    return /^\d{3,4}$/.test(v) ? v : "";
+  };
+  state.from = val("from"); state.to = val("to");
+  if (state.from && state.to && +state.from > +state.to) [state.from, state.to] = [state.to, state.from];
+  writeUrl(true); searchCore();
+}
+$("core-facets").addEventListener("input", (e) => {
+  if (e.target.dataset.find) { personFind = e.target.value; findPeople(personFind); }
+});
+$("core-facets").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.dataset.range) { e.preventDefault(); applyRange(); }
+});
 $("core-facets").addEventListener("change", (e) => {
+  if (e.target.dataset.range) { applyRange(); return; }
   const box = e.target.closest("input[data-facet]");
   if (!box) return;
   const key = box.dataset.facet, vals = new Set(state.filters[key] || []);
@@ -217,7 +299,8 @@ $("core-facets").addEventListener("change", (e) => {
   writeUrl(true); searchCore();
 });
 $("core-facets").addEventListener("click", (e) => {
-  if (e.target.id === "clear-filters") { state.filters = {}; writeUrl(true); searchCore(); return; }
+  if (e.target.id === "clear-filters") { state.filters = {}; state.from = state.to = ""; personFind = ""; writeUrl(true); searchCore(); return; }
+  if (e.target.dataset.rangeApply !== undefined) { applyRange(); return; }
   const t = e.target.dataset?.toggle;
   if (t) { openFacets.has(t) ? openFacets.delete(t) : openFacets.add(t); searchCore(); }
 });
@@ -225,15 +308,107 @@ $("core-facets").addEventListener("click", (e) => {
 // ---- Full ARC catalog (live, from Corpora) -----------------------------------------------------
 const API = `${config.corpora.host}/api/corpus/${config.corpora.corpus_id}/ArcArtifact/`;
 let arcRun = 0, arcPage = 0, arcTotal = 0;
+// ---- ARC advanced search ----------------------------------------------------------------------
+// A field's text becomes Corpora conditions: words must all match (+word), one quoted phrase uses the
+// field's phrase search (p_), and a trailing * matches word beginnings.
+function fieldParams(params, field, text) {
+  if (!text) return;
+  const phrases = [...text.matchAll(/"([^"]+)"/g)].map((m) => m[1].trim()).filter(Boolean);
+  const words = text.replace(/"[^"]*"/g, " ").split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}*'-]/gu, "")).filter(Boolean);
+  if (phrases.length) params.set(`p_${field}`, phrases[0]);
+  const rest = [...words, ...phrases.slice(1).flatMap((ph) => ph.split(/\s+/))];
+  if (rest.length) params.set(`q_${field}`, rest.map((w) => `+${w}`).join(" "));
+}
+const vocabIds = (list, name) => (vocab?.[list] || []).find((v) => v.name === name)?.ids.join("__");
+function advParams(params) {
+  const a = state.adv;
+  fieldParams(params, "title", a.arc_title);
+  fieldParams(params, "agents.label", a.arc_person);
+  fieldParams(params, "full_text_contents", a.arc_text);
+  const from = parseInt(a.arc_from, 10), to = parseInt(a.arc_to, 10);
+  // Sorting by date puts undated records first, so a date sort also limits results to dated records.
+  if (from || to || a.arc_sort) params.set("r_years", `${from || 400}to${to || 2100}`);
+  if (a.arc_genre && vocabIds("genres", a.arc_genre)) params.set("t_genres.id", vocabIds("genres", a.arc_genre));
+  if (a.arc_type && vocabIds("types", a.arc_type)) params.set("t_types.id", vocabIds("types", a.arc_type));
+  if (a.arc_free) params.set("t_free_culture", "1");
+  if (a.arc_sort) params.set("s_years", a.arc_sort);
+}
+function advSummary() {
+  const a = state.adv, bits = [];
+  if (a.arc_title) bits.push(`title: ${a.arc_title}`);
+  if (a.arc_person) bits.push(`person: ${a.arc_person}`);
+  if (a.arc_text) bits.push(`text: ${a.arc_text}`);
+  if (a.arc_from || a.arc_to) bits.push(`${a.arc_from || "…"}–${a.arc_to || "…"}`);
+  if (a.arc_genre) bits.push(a.arc_genre);
+  if (a.arc_type) bits.push(a.arc_type);
+  if (a.arc_free) bits.push("open access");
+  if (a.arc_sort) bits.push(a.arc_sort === "asc" ? "oldest first, dated records only" : "newest first, dated records only");
+  return bits.length ? ` · ${esc(bits.join(" · "))} · <button type="button" class="link" id="arc-adv-reset">clear advanced</button>` : "";
+}
+function fillAdvForm() {
+  const f = $("arc-adv-form");
+  for (const [sel, list] of [["arc_genre", "genres"], ["arc_type", "types"]]) {
+    const el = f.elements[sel];
+    if (el.options.length === 1) {
+      el.insertAdjacentHTML("beforeend", (vocab?.[list] || []).map((v) => `<option>${esc(v.name)}</option>`).join(""));
+    }
+  }
+  for (const k of ADV) {
+    const el = f.elements[k];
+    if (el.type === "checkbox") el.checked = !!state.adv[k]; else el.value = state.adv[k] || "";
+  }
+  // Open the form when its fields are in use, or when someone arrives on the ARC tab with nothing to search yet.
+  if (hasAdv() || state.adv.arc_sort || (state.tab === "arc" && !state.q && !state.arcArchive)) $("arc-advanced").open = true;
+}
+$("arc-adv-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target;
+  state.adv = Object.fromEntries(ADV.map((k) => {
+    const el = f.elements[k];
+    return [k, el.type === "checkbox" ? (el.checked ? "1" : "") : el.value.trim()];
+  }).filter(([, v]) => v));
+  state.q = $("q").value.trim();
+  state.tab = "arc";
+  writeUrl();
+  runAll();
+});
+$("arc-adv-clear").addEventListener("click", () => { state.adv = {}; writeUrl(true); setTimeout(runAll); });
+
+// ARC's genre tags are uneven (its Goblin Market records are tagged Citation, not Poetry), so each result
+// set shows the genres it actually carries, and an empty advanced search says what dropping limits would give.
+const genreName = new Map((vocab?.genres || []).flatMap((g) => g.ids.map((id) => [id, g.name])));
+function renderGenreChips(agg) {
+  const byName = {};
+  for (const [id, n] of Object.entries(agg)) { const name = genreName.get(id); if (name) byName[name] = (byName[name] || 0) + n; }
+  const top = Object.entries(byName).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  $("arc-genres").innerHTML = top.length > 1 && !state.adv.arc_genre
+    ? `<span class="chips-label">Genres:</span> ` + top.map(([name, n]) =>
+      `<button type="button" class="chip" data-arc-genre="${esc(name)}">${esc(name)} <span class="n">${n.toLocaleString()}</span></button>`).join("")
+    : "";
+}
+async function loosenHint(params, run) {
+  const a = state.adv;
+  if (!(a.arc_genre || a.arc_type || a.arc_from || a.arc_to)) return;
+  const p = new URLSearchParams(params);
+  for (const k of ["t_genres.id", "t_types.id", "r_years", "s_years", "page", "a_terms_arch", "a_terms_gen"]) p.delete(k);
+  p.set("page-size", "0");
+  try {
+    const n = (await (await fetch(`${API}?${p}`)).json()).meta.total;
+    if (run !== arcRun || !n) return;
+    $("arc-summary").insertAdjacentHTML("beforeend", ` <button type="button" class="link" id="arc-loosen">${plural(n, "record")} without the genre, type and year limits</button>`);
+  } catch { /* the hint is optional */ }
+}
+
 async function searchArc(next = false) {
   const run = next ? arcRun : ++arcRun;
-  if (!next) { arcPage = 0; $("arc-results").innerHTML = ""; $("arc-archives").innerHTML = ""; }
-  if (!state.q && !state.arcArchive) { $("arc-summary").textContent = "Enter a search to query the ARC catalog."; return; }
+  if (!next) { arcPage = 0; $("arc-results").innerHTML = ""; $("arc-archives").innerHTML = ""; $("arc-genres").innerHTML = ""; }
+  if (!state.q && !state.arcArchive && !hasAdv()) { $("arc-summary").textContent = "Enter a search, or use Advanced search, to query the ARC catalog."; return; }
   arcPage++;
   const params = new URLSearchParams({ "t_federations.id": config.corpora.nines_federation_id, "page-size": PAGE, page: arcPage });
   if (state.q) params.set("q", state.q);
   if (state.arcArchive) params.set("t_archive.id", state.arcArchive);
-  if (arcPage === 1) params.set("a_terms_arch", "archive.id");
+  advParams(params);
+  if (arcPage === 1) { params.set("a_terms_arch", "archive.id"); params.set("a_terms_gen", "genres.id"); }
   $("arc-summary").textContent = arcPage === 1 ? "Searching the ARC catalog…" : $("arc-summary").textContent;
   let data;
   try {
@@ -250,8 +425,10 @@ async function searchArc(next = false) {
     document.querySelector('[data-count="arc"]').textContent = arcTotal.toLocaleString();
     const scoped = state.arcArchive ? ` in ${byCorpora.get(state.arcArchive)?.name || "one archive"}` : "";
     $("arc-summary").innerHTML = arcTotal
-      ? `${plural(arcTotal, "record")}${esc(scoped)}${state.arcArchive ? ` · <button type="button" class="link" id="arc-unscope">search all archives</button>` : ""}`
-      : `No records${esc(scoped)}.`;
+      ? `${plural(arcTotal, "record")}${esc(scoped)}${state.arcArchive ? ` · <button type="button" class="link" id="arc-unscope">search all archives</button>` : ""}${advSummary()}`
+      : `No records${esc(scoped)}${advSummary()}.`;
+    if (!arcTotal) loosenHint(params, run);
+    renderGenreChips(data.meta.aggregations?.gen || {});
     const arch = Object.entries(data.meta.aggregations?.arch || {}).sort((a, b) => b[1] - a[1]).slice(0, 12);
     $("arc-archives").innerHTML = arch.length > 1 ? arch.map(([id, n]) => {
       const a = byCorpora.get(id);
@@ -275,6 +452,13 @@ $("panel-arc").addEventListener("click", (e) => {
   const chip = e.target.closest("[data-arc-archive]");
   if (chip) { state.arcArchive = chip.dataset.arcArchive; writeUrl(true); searchArc(); }
   if (e.target.id === "arc-unscope") { state.arcArchive = ""; writeUrl(true); searchArc(); }
+  if (e.target.id === "arc-loosen") {
+    for (const k of ["arc_genre", "arc_type", "arc_from", "arc_to", "arc_sort"]) delete state.adv[k];
+    writeUrl(true); fillAdvForm(); searchArc(); return;
+  }
+  const g = e.target.closest("[data-arc-genre]");
+  if (g) { state.adv.arc_genre = g.dataset.arcGenre; writeUrl(true); fillAdvForm(); searchArc(); return; }
+  if (e.target.id === "arc-adv-reset") { state.adv = {}; writeUrl(true); fillAdvForm(); searchArc(); }
 });
 
 // ---- Search inside the archives ----------------------------------------------------------------
@@ -293,7 +477,8 @@ function renderLauncher() {
 async function runAll() {
   $("q").value = state.q;
   $("core-sort").value = state.sort;
-  const active = state.q || Object.keys(state.filters).length || state.arcArchive;
+  fillAdvForm();
+  const active = state.q || Object.keys(state.filters).length || hasRange() || state.arcArchive || hasAdv() || state.tab === "arc";
   $("tabs").hidden = !active;
   if (!active) { for (const id of Object.values(TABS)) $($(id).getAttribute("aria-controls")).hidden = true; return; }
   showTab(state.tab);
