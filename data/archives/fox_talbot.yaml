@@ -1,0 +1,22 @@
+name: The Correspondence of William Henry Fox Talbot
+handle: fox_talbot
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://foxtalbot.dmu.ac.uk/letters/letters.html
+search_url: null
+description: A comprehensive edition of nearly 10,000 letters to and from William Henry Fox Talbot (1800–1877), the Wiltshire polymath who invented photographic negative-positive printing, from De Montfort University.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1800–1877
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

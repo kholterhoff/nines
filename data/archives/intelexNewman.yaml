@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: InteLex
 homepage: https://www.nlx.com/collections/88
 search_url: null
-description: null
+description: The Birmingham Oratory edition of John Henry Newman's letters and diaries, in InteLex's Past Masters series (subscription).
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 22704
   years:
@@ -20,7 +21,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

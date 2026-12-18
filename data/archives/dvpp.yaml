@@ -1,0 +1,22 @@
+name: Digital Victorian Periodical Poetry
+handle: dvpp
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://dvpp.uvic.ca/
+search_url: null
+description: 'Digital Victorian Periodical Poetry, directed by Alison Chapman at the University of Victoria: an index of poems in Victorian magazines and newspapers, with biographies of their poets, editions of selected poems, and an index of their illustrations.'
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1860–1900
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

@@ -6,7 +6,8 @@ collection: null
 homepage: https://www.visualhaggard.org/
 search_url: https://www.visualhaggard.org/search/?q={q}
 search_verified: '2026-12-18 from the site''s source: the Pagefind search page reads q (or search) from the URL'
-description: null
+description: An archive of the illustrations made for H. Rider Haggard's fiction, collecting the many artists and editions through which readers first saw his novels.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 218
   years:
@@ -21,11 +22,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

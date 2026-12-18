@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: University of Virginia Press
 homepage: http://www.upress.virginia.edu/browse/series/victorian.html
 search_url: null
-description: null
+description: Books in the University of Virginia Press's Victorian Literature and Culture Series of scholarly monographs.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 50
   years:
@@ -22,14 +23,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: error 404
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 0
+    resolve: 10
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
+    dead: 90
   note: null
 include: true

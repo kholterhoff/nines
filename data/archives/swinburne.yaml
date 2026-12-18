@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://webapp1.dlib.indiana.edu/swinburne/
 search_url: null
-description: null
+description: An archive of the poetry and letters of Algernon Charles Swinburne, hosted by Indiana University's digital library.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 443
   years:
@@ -21,8 +22,8 @@ stats:
     - Interactive Resource
 health:
   checked: '2026-12-18'
-  homepage: live
-  record_links_sampled: 8
+  homepage: blocks bots (403/429)
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

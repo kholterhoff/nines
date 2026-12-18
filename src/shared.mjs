@@ -48,6 +48,8 @@ export function healthSummary(a) {
     else if ((p.unverified || 0) >= 50) links = "unverified";
     else links = "mixed";
   }
+  // Projects that aren't in ARC's catalog have no record links to sample; report whether the site is up.
+  if (!p && h.checked && !h.record_links_sampled) links = h.homepage === "live" || String(h.homepage).startsWith("blocks bots") ? "site_up" : "site_down";
   return { homepage: h.homepage || "unknown", links, checked: h.checked || null };
 }
 
@@ -57,6 +59,8 @@ export const LINK_LABELS = {
   broken: "Most links broken",
   subscription: "Subscription site",
   unverified: "Links unverified",
+  site_up: "Site online",
+  site_down: "Site not responding",
   unknown: "Not yet checked",
 };
 
@@ -74,6 +78,15 @@ export const waybackUrl = (url) => `https://web.archive.org/web/2016/${url}`;
 
 // Where "search this archive" goes: the archive's own search if we know it,
 // otherwise a site-restricted web search.
+// The search template for an archive: its own search if known, otherwise a web search limited to its site.
+export function searchTemplate(archive) {
+  if (archive.search_url) return archive.search_url;
+  if (!archive.homepage) return null;
+  let host;
+  try { host = new URL(archive.homepage).host.replace(/^www\./, ""); } catch { return null; }
+  return `https://duckduckgo.com/?q={q}+site%3A${encodeURIComponent(host)}`;
+}
+
 export function launcherUrl(archive, q) {
   if (archive.search_url) return archive.search_url.replace("{q}", encodeURIComponent(q));
   if (!archive.homepage) return null;

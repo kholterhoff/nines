@@ -11,32 +11,19 @@
 // Usage: node scripts/find-search-forms.mjs [--all] [--write] [handle ...]
 import fs from "node:fs";
 import path from "node:path";
-import { execFile } from "node:child_process";
 import yaml from "js-yaml";
-import { ROOT, loadArchives, loadConfig } from "./lib.mjs";
+import { ROOT, loadArchives, loadConfig, fetchPage, BROWSER_UA as UA } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const ALL = args.includes("--all"), WRITE = args.includes("--write");
-const only = args.filter((a) => !a.startsWith("--"));
+// --word handle=term sets the test word for an archive with no ARC records to draw one from.
+const WORDS = Object.fromEntries(args.filter((a, i) => args[i - 1] === "--word").map((a) => a.split("=")));
+const only = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--word");
 const config = loadConfig();
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36";
 const QUERY_NAMES = /^(q|qs|query|s|search|searchterm|search_term|searchtext|search_text|keyword|keywords|kw|text|term|terms|words|fulltext|search_api_fulltext|search_query|querystring|query_string|searchstring|txt|qry|find|lookup|all|anywhere|text1|smode)$/i;
 const STOP = new Set("the and for with from that this letter letters volume part page with their which other into about edition review".split(" "));
 
-// curl rather than fetch: several archive servers send incomplete certificate chains that browsers
-// (and curl with the system store) tolerate but Node rejects.
-function get(url) {
-  return new Promise((resolve) => {
-    execFile("curl", ["-sL", "-m", "20", "--max-redirs", "8", "-A", UA, "-H", "Accept: text/html,*/*",
-      "-w", "\n__META__%{http_code} %{url_effective}", url], { maxBuffer: 20 * 1024 * 1024 }, (err, stdout) => {
-      const i = (stdout || "").lastIndexOf("\n__META__");
-      if (i < 0) return resolve({ status: 0, url, body: "", error: err?.code || "curl" });
-      const [code, ...rest] = stdout.slice(i + 9).split(" ");
-      const status = Number(code);
-      resolve({ status, url: rest.join(" ") || url, body: stdout.slice(0, Math.min(i, 2_000_000)), error: status ? null : "unreachable" });
-    });
-  });
-}
+const get = (url) => fetchPage(url);
 
 const attr = (tag, name) => {
   const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
@@ -81,6 +68,7 @@ function searchForms(html, pageUrl) {
 
 // A distinctive word from one of the archive's own record titles.
 async function testWord(a) {
+  if (WORDS[a.handle]) return [WORDS[a.handle]];
   const file = path.join(ROOT, "cache", "records", `${a.file}.jsonl`);
   let titles = [];
   if (fs.existsSync(file)) {

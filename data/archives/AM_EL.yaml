@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: Adam Matthew Digital
 homepage: https://www.everydaylife.amdigital.co.uk
 search_url: null
-description: null
+description: Printed and manuscript sources on women's lives and domestic culture in the United States from about 1800 to 1920, such as diaries, cookbooks and advice books. An Adam Matthew Digital collection (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 735
   years: null
@@ -18,8 +19,8 @@ stats:
     - Codex
 health:
   checked: '2026-12-18'
-  homepage: blocks bots (403/429)
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

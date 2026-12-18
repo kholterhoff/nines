@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: null
 homepage: https://data.cerl.org/estc?func=file&file_name=login-bl-list
 search_url: null
-description: null
+description: The English Short Title Catalogue, the union catalogue of books, pamphlets and other items printed in the English-speaking world, or in English elsewhere, from 1473 to 1800, now hosted by CERL.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 95850
   years:
@@ -21,15 +22,15 @@ stats:
     - Periodical
 health:
   checked: '2026-12-18'
-  homepage: live
-  record_links_sampled: 8
+  homepage: blocks bots (403/429)
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 100
+    fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 0
+    unverified: 100
     dead: 0
   note: 'browser: lands on ESTC home; data.cerl.org/estc/{id} reaches record'
 include: true

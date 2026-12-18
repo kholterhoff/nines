@@ -5,7 +5,8 @@ category: Journals
 collection: Project MUSE
 homepage: http://muse.jhu.edu/journals/vic/
 search_url: null
-description: null
+description: Articles and reviews from Victorian Studies, published at Indiana University, on Project MUSE (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 1115
   years:
@@ -20,7 +21,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: blocks bots (403/429)
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

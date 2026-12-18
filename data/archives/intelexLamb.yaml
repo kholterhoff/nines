@@ -3,9 +3,10 @@ handle: intelexLamb
 corpora_archive_id: 6215473f4fe2c0a219b5b4e2
 category: Other Digital Collections
 collection: InteLex
-homepage: null
+homepage: https://www.nlx.com/collections/158
 search_url: null
-description: null
+description: Lady Caroline Lamb's works, from Pickering & Chatto's series of women writers, in InteLex's Past Masters series (subscription).
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 4
   years:
@@ -19,7 +20,7 @@ stats:
     - Codex
 health:
   checked: '2026-12-18'
-  homepage: no url
+  homepage: live
   record_links_sampled: 4
   record_links_pct:
     resolve: 0

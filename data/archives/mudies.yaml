@@ -1,0 +1,23 @@
+name: Mudie's Library Online
+handle: mudies
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://curatr.ucd.ie/mudies/
+search_url: https://curatr.ucd.ie/mudies/search?action=search&field=all&q={q}
+search_verified: '2026-12-18 automated check: "trollope" gave 3 mentions vs 0'
+description: The authors and titles of more than 22,000 novels listed in the catalogues of Mudie's Select Library between 1848 and 1907, the circulating library that shaped what Victorians read. Hosted by University College Dublin.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1848–1907
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

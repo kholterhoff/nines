@@ -6,7 +6,8 @@ collection: null
 homepage: https://www.19thc-artworldwide.org/
 search_url: https://www.19thc-artworldwide.org/search?q={q}
 search_verified: '2026-12-18 automated check: "nouveau" gave 72 mentions vs 0 for a nonsense query'
-description: null
+description: A refereed, open-access journal, founded in 2002, on nineteenth-century painting, sculpture, graphic art, photography, architecture and decorative arts worldwide.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 74
   years:
@@ -21,7 +22,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

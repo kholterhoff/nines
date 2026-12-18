@@ -3,9 +3,10 @@ handle: ncse
 corpora_archive_id: 5f68de7687ac1c009f2d4436
 category: Peer-Reviewed Projects
 collection: null
-homepage: https://ncse.ac.uk/index.html
+homepage: https://ncse.ac.uk/
 search_url: null
-description: null
+description: 'A digital edition of six nineteenth-century British periodicals: the Monthly Repository, the Northern Star, the Leader, the English Woman''s Journal, the Tomahawk and the Publishers'' Circular.'
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 4278
   years:
@@ -18,8 +19,8 @@ stats:
     - Periodical
 health:
   checked: '2026-12-18'
-  homepage: live
-  record_links_sampled: 8
+  homepage: blocks bots (403/429)
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

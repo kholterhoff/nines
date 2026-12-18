@@ -25,12 +25,18 @@ data/
 scripts/
   fetch-records.mjs    downloads core records from Corpora into cache/records/ (works around the API's 10k-hit cap)
   build.mjs            writes dist/: pages, the Pagefind index and JSON for the browser
+  check-links.mjs      rechecks homepages and sampled record links; updates each archive's health: block
+  find-search-forms.mjs  finds and tests candidate search_url values
+  gather-about.mjs     collects archives' own About text as notes for descriptions
+  set-search-url.mjs   records a checked search_url
   seed-archives.mjs    one-time seeding of data/archives/ from the December 2026 survey
+reports/link-health.md the latest link-health report
 src/
   templates.mjs        page templates
   shared.mjs           helpers used by both the build and the browser
   assets/              search.js, directory.js, style.css
-.github/workflows/deploy.yml   builds and publishes to GitHub Pages
+.github/workflows/deploy.yml       builds and publishes to GitHub Pages
+.github/workflows/link-health.yml  monthly link check, proposed as a pull request (or an issue)
 ```
 
 ## Running it locally
@@ -48,7 +54,10 @@ npm run serve      # http://localhost:8790
 
 Each archive lives in `data/archives/<handle>.yaml`. Common edits:
 
-- **`description`**: a sentence or two shown on the archive's page.
+- **`description`**: a sentence or two, in your own words, shown on the archive's page and directory card (and
+  searched by the directory filter). `description_source` says where it came from; the ones marked "from general
+  knowledge" were written without access to the site and are the first to check. `node scripts/gather-about.mjs`
+  collects each archive's own meta description and About-page paragraphs into `cache/about.json` as notes.
 - **`homepage`**: the current address, when a project has moved.
 - **`search_url`**: the archive's own search, with `{q}` where the query goes, e.g. `https://example.org/search?q={q}`.
   Without one, the site falls back to a web search limited to the archive's domain. To find candidates,
@@ -68,6 +77,26 @@ Which archives get the full static index is set by `core.categories` in `data/co
 Add a rule to `data/rewrites.yaml` (a regular expression and its replacement) once you've confirmed in a browser that the
 new URL reaches the right record. Rules apply both to the core index and to live ARC results. Archives whose links are
 mostly broken get an Internet Archive "archived copy" link in results.
+
+## Link health
+
+`node scripts/check-links.mjs` opens each archive's homepage and 10 random record links from ARC (after the rewrite
+rules, so it tests what readers see), sorts each link into *resolve*, *fixable by rule* (works only because of a rule),
+*generic page* (lands on the front page), *paywall*, *unverified* (blocked by a bot check, or a JavaScript page whose
+content can't be confirmed) or *dead*, and rewrites the
+`health:` block in each archive file. These drive the labels in the directory ("Links work", "Most links broken").
+
+It also writes `reports/link-health.md`: what changed since the last check, homepages that didn't load, and possible
+rewrite rules. For archives whose links are mostly dead it tries switching to https and to the host the homepage now
+redirects to; any fix that revives at least half the dead links tested is suggested. Check one in a browser before
+adding it to `data/rewrites.yaml`. Options: `--sample 20` for more links per archive, `--dry-run` to leave the archive
+files alone, or name handles to check just those. Per-link details go to `cache/link-check.json`. A run on named handles writes `cache/link-health-partial.md` and
+`cache/link-check-partial.json` instead, leaving the full report alone.
+
+The **Link health** workflow runs this on the 3rd of each month (or by hand under Actions) and puts the changes on a
+`link-health/<date>` branch for review. It opens a pull request if Settings → Actions → General → "Allow GitHub Actions
+to create and approve pull requests" is on, and otherwise an issue linking to the branch. Samples are small, so one
+archive moving between "Links work" and "Some links work" is normal; a jump to "Most links broken" is worth a look.
 
 ## Publishing
 

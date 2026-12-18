@@ -6,7 +6,8 @@ collection: null
 homepage: https://www.nineteenthcenturydisability.org/
 search_url: https://www.nineteenthcenturydisability.org/search?query_type=keyword&record_types%5B%5D=Item&query={q}
 search_verified: '2026-12-18 automated check: "blind" gave 9 mentions vs 0 for a nonsense query'
-description: null
+description: Primary texts and images about physical and cognitive disability in the long nineteenth century, chosen and annotated by scholars to help bring a disability-studies perspective into teaching and research.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 47
   years:
@@ -23,7 +24,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 100
     likely_resolve: 0

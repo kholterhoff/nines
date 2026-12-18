@@ -1,0 +1,23 @@
+name: COVE Editions
+handle: cove_editions
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://editions.covecollective.org/editions
+search_url: https://editions.covecollective.org/search/node?keys={q}
+search_verified: '2026-12-18 automated check: "rossetti" gave 71 mentions vs 0 (searches all of COVE, editions included)'
+description: Open-access, peer-reviewed electronic editions of nineteenth-century texts, mostly British, published on COVE, a scholar-run platform for research and teaching edited by Dino Franco Felluga and others.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1775–1925
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

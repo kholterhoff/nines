@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: null
 homepage: https://www.flickr.com/photos/smu_cul_digitalcollections/
 search_url: null
-description: null
+description: Historical photographs from Southern Methodist University Libraries' digital collections, shared on Flickr.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 274
   years:
@@ -18,11 +19,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

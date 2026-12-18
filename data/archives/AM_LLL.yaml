@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: Adam Matthew Digital
 homepage: https://www.amdigital.co.uk/primary-sources/london-low-life
 search_url: null
-description: null
+description: 'Street literature from Georgian and Victorian London: guides to the city''s pleasures, broadsides, posters and other ephemera of its streets and underworld. An Adam Matthew Digital collection (subscription).'
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 1423
   years: null
@@ -19,8 +20,8 @@ stats:
     - Illustration
 health:
   checked: '2026-12-18'
-  homepage: blocks bots (403/429)
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

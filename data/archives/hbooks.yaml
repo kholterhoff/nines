@@ -1,0 +1,23 @@
+name: 'HBooks: History in Victorian Periodicals'
+handle: hbooks
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://cdh.rula.info/hbooks/
+search_url: https://cdh.rula.info/hbooks/?s={q}
+search_verified: '2026-12-18 automated check: "cromwell" gave 40 mentions vs 0'
+description: Leslie Howsam's annotated bibliography of about 2,700 articles about history published between 1809 and 1916 in nineteen Victorian periodicals, from book reviews to essays on the historian's craft.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1820–1900
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

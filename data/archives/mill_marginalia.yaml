@@ -1,0 +1,22 @@
+name: Mill Marginalia Online
+handle: mill_marginalia
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://millmarginalia.org/
+search_url: null
+description: A digital edition of every mark and note John Stuart Mill left in the books of his personal library, now at Somerville College, Oxford. Directed by Albert Pionke at the University of Alabama.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1806–1873
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

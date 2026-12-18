@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: Library Catalogs
 homepage: https://library.virginia.edu:443/special-collections
 search_url: null
-description: null
+description: Catalog records for printed books and manuscripts in the University of Virginia's Albert and Shirley Small Special Collections Library.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 111195
   years:
@@ -22,14 +23,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
-    generic_page: 25
+    generic_page: 100
     unverified: 0
-    dead: 75
+    dead: 0
   note: null
 include: true

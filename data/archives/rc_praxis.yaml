@@ -3,9 +3,10 @@ handle: rc_praxis
 corpora_archive_id: 5f623f2852023c009d731074
 category: Peer-Reviewed Projects
 collection: Romantic Circles
-homepage: null
+homepage: https://romantic-circles.org/praxis
 search_url: null
-description: null
+description: Peer-reviewed critical essays on Romantic-period literature and culture, from Romantic Circles.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 141
   years: null
@@ -16,8 +17,8 @@ stats:
     - Interactive Resource
 health:
   checked: '2026-12-18'
-  homepage: no url
-  record_links_sampled: 8
+  homepage: unreachable
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

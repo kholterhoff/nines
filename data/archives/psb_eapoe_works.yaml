@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://www.eapoe.org/works/index.htm
 search_url: null
-description: null
+description: The Edgar Allan Poe Society of Baltimore's collection of Poe's tales, poems and essays, with the texts of their different printed versions.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 495
   years:
@@ -22,11 +23,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://digital.lib.umd.edu/transition/
 search_url: null
-description: null
+description: Poems by the Dada poet Baroness Elsa von Freytag-Loringhoven, who published about forty of them in little magazines between 1918 and 1929, edited with her manuscripts and notes.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 104
   years:
@@ -20,8 +21,8 @@ stats:
     - Interactive Resource
 health:
   checked: '2026-12-18'
-  homepage: error 400
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

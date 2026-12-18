@@ -6,7 +6,8 @@ collection: null
 homepage: https://cather.unl.edu/
 search_url: https://cather.unl.edu/search?q={q}
 search_verified: '2026-12-18 automated check: "ferris" gave 240 mentions vs 0 for a nonsense query'
-description: null
+description: A site for the study of Willa Cather's life and writings, with her fiction, journalism and letters, from the University of Nebraska–Lincoln's Center for Digital Research in the Humanities.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 2989
   years:
@@ -23,14 +24,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 90
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 0
+    dead: 10
   note: null
 include: true

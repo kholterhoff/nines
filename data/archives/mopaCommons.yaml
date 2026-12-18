@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: null
 homepage: https://www.sdmart.org/
 search_url: null
-description: null
+description: Early photographs from the Museum of Photographic Arts in San Diego, now part of the San Diego Museum of Art.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 282
   years:
@@ -20,11 +21,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

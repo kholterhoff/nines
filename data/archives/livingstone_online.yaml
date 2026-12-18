@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://livingstoneonline.org/
 search_url: null
-description: null
+description: A digital museum and library devoted to the Victorian traveler David Livingstone, with images and transcriptions of his manuscripts, letters and journals. Peer reviewed by the MLA Committee on Scholarly Editions.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 3278
   years:
@@ -22,7 +23,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 100
     likely_resolve: 0

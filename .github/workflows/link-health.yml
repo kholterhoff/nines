@@ -1,0 +1,68 @@
+# Monthly link-health check.
+#
+# Rechecks every archive's homepage and a random sample of its record links (scripts/check-links.mjs),
+# updates the health: block in data/archives/*.yaml and writes reports/link-health.md, then proposes the
+# changes for review on a branch named link-health/<date>. Nothing goes to main until you merge it.
+#
+# It opens a pull request if the repository allows it (Settings > Actions > General > "Allow GitHub
+# Actions to create and approve pull requests"); otherwise it opens an issue linking to the branch.
+name: Link health
+
+on:
+  schedule:
+    - cron: "23 7 3 * *" # the 3rd of each month, 07:23 UTC
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: Record links to test per archive
+        type: number
+        default: 10
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: link-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check links
+        run: node scripts/check-links.mjs --sample ${{ inputs.sample || 10 }}
+
+      - name: Propose the updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day=$(date -u +%F)
+          branch="link-health/$day"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898499+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/archives reports/link-health.md
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -q -m "Link health check $day"
+          git push -q --force origin "$branch"
+          if ! gh pr create --base main --head "$branch" --title "Link health check $day" --body-file reports/link-health.md; then
+            {
+              echo "Actions may not open pull requests in this repository, so the updates are on branch \`$branch\`."
+              echo "Review and merge: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch"
+              echo
+              cat reports/link-health.md
+            } > issue.md
+            gh issue create --title "Link health check $day" --body-file issue.md
+          fi

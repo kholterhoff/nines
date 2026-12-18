@@ -6,7 +6,8 @@ collection: null
 homepage: https://londonstagedatabase.uoregon.edu/
 search_url: https://londonstagedatabase.uoregon.edu/results.php?keyword={q}
 search_verified: 2026-12-18 taken from the homepage's own search form (GET results.php, field keyword); results sit behind a browser check, so not result-tested
-description: null
+description: A database of performances on the London stage from 1660 to 1800, built from the reference work The London Stage, 1660–1800. Its editors stress that it reflects the surviving documents rather than a complete record.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 9023
   years:
@@ -21,7 +22,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

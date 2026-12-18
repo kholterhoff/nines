@@ -6,7 +6,8 @@ collection: null
 homepage: >-
   http://www.letrs.indiana.edu/cgi/t/text/text-idx?c=wright2;cc=wright2;sid=2fda8248a5b314bdf2fe730e6a46ca2d;tpl=home.tpl
 search_url: null
-description: null
+description: Wright American Fiction, Indiana University's full texts of American fiction from 1851 to 1875, based on Lyle Wright's bibliography. The site no longer loads.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 2839
   years:
@@ -20,14 +21,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: unreachable
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
-    likely_resolve: 100
+    likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 0
+    unverified: 100
     dead: 0
   note: 'browser: PURL forwards to ID resolver, then bot check'
 include: true

@@ -3,9 +3,10 @@ handle: morrisedition
 corpora_archive_id: 620d40a70b1a47d79dea36c6
 category: Peer-Reviewed Projects
 collection: null
-homepage: http://morrisedition.lib.uiowa.edu/index.html
+homepage: https://morrisarchive.lib.uiowa.edu/
 search_url: null
-description: null
+description: 'The University of Iowa''s William Morris Archive: Morris''s poetry, prose romances, translations and designs, with introductions and commentary.'
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 622
   years:
@@ -21,8 +22,8 @@ stats:
     - Collection
 health:
   checked: '2026-12-18'
-  homepage: unreachable
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

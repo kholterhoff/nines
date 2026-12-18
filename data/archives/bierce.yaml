@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://www.ambrosebierce.org/main.html
 search_url: null
-description: null
+description: A scholarly resource on Ambrose Bierce, with his writings, photographs and criticism about him.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 198
   years:
@@ -21,15 +22,15 @@ stats:
     - Still Image
 health:
   checked: '2026-12-18'
-  homepage: unreachable
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 0
+    resolve: 100
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
+    dead: 0
   note: null
 include: true

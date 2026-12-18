@@ -1,0 +1,23 @@
+name: Charles Booth's London
+handle: booth_london
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://booth.lse.ac.uk/
+search_url: https://booth.lse.ac.uk/search?q={q}
+search_verified: '2026-12-18 automated check: "whitechapel" gave 60 mentions vs 0'
+description: 'The London School of Economics'' edition of Charles Booth''s inquiry into life and labour in London (1886–1903): the colour-coded poverty maps, which can be compared with a modern map, and the original survey notebooks.'
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1886–1903
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

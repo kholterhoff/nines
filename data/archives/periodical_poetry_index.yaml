@@ -1,0 +1,22 @@
+name: The Periodical Poetry Index
+handle: periodical_poetry_index
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.periodicalpoetry.org/
+search_url: null
+description: A database of citations to English-language poems published in nineteenth-century periodicals, starting with the Cornhill, Macmillan's and Blackwood's, searchable by first line, title and author.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1800–1900
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

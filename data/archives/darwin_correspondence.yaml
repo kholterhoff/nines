@@ -1,0 +1,23 @@
+name: Darwin Correspondence Project
+handle: darwin_correspondence
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.darwinproject.ac.uk/
+search_url: https://www.darwinproject.ac.uk/search?keyword={q}
+search_verified: '2026-12-18 checked in a browser: "hooker" listed 3,575 letters'
+description: Full, annotated texts of more than 12,000 letters to and from Charles Darwin, with details of 3,000 more, from the Cambridge project that completed the printed edition of his correspondence in 2023.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1821–1882
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

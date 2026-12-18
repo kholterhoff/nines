@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://orlando.cambridge.org/svHomePage
 search_url: null
-description: null
+description: A reference work on women's writing in the British Isles from the beginnings to the present, combining biographies, critical discussion and a linked chronology. Published by Cambridge University Press.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 1295
   years: null
@@ -18,14 +19,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: blocks bots (403/429)
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 0
-    dead: 100
+    unverified: 100
+    dead: 0
   note: 'browser: Orlando 404 (old Cambridge URL scheme)'
 include: true

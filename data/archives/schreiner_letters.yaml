@@ -1,0 +1,22 @@
+name: Olive Schreiner Letters Online
+handle: schreiner_letters
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.oliveschreiner.org/
+search_url: null
+description: Transcripts of some 5,000 letters written between 1871 and 1920 by the South African novelist and feminist Olive Schreiner, gathered from archives around the world.
+description_source: written 2026-12-18 from the Victorian Research Web's notes on the project; the site blocks automated reading, so please verify
+period: 1871–1920
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

@@ -6,7 +6,8 @@ collection: null
 homepage: https://branchcollective.org/
 search_url: https://branchcollective.org/?s={q}
 search_verified: '2026-12-18 automated check: "second" gave 52 mentions vs 1 for a nonsense query'
-description: null
+description: 'BRANCH (Britain, Representation and Nineteenth-Century History): free, peer-reviewed short articles on events between 1775 and 1925, each placing a date or episode in its wider history. Edited by Dino Franco Felluga.'
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 159
   years:
@@ -21,7 +22,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 100
     likely_resolve: 0

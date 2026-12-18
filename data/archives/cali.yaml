@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: Alexander Street Press
 homepage: https://www.proquest.com/litcollectioncali
 search_url: null
-description: null
+description: A full-text collection of Caribbean poetry, fiction, drama and criticism, originally from Alexander Street Press and now from ProQuest (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 58112
   years:
@@ -21,14 +22,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
-    generic_page: 100
+    generic_page: 0
     unverified: 0
-    dead: 0
+    dead: 100
   note: null
 include: true

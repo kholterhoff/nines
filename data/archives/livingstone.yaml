@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://livingstone.library.ucla.edu/1871diary/livingstone1.htm
 search_url: null
-description: null
+description: The spectral imaging project that recovered the text of David Livingstone's 1871 field diary, written in faded improvised ink across printed newspaper pages. Its work continues as part of Livingstone Online.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 43
   years:
@@ -22,7 +23,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: unreachable
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

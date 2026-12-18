@@ -1,0 +1,23 @@
+name: 'At the Circulating Library: A Database of Victorian Fiction, 1837–1901'
+handle: atcl
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.victorianresearch.org/atcl/index.php
+search_url: https://www.victorianresearch.org/atcl/search.php?m={q}
+search_verified: '2026-12-18 automated check: "bentley" gave 6 mentions vs 0 for a nonsense query'
+description: Troy Bassett's bibliographical and biographical database of British fiction published between 1837 and 1901, with more than 21,000 novels, their authors and publishers, and the periodicals that serialized them.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1837–1901
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

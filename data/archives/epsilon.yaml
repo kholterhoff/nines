@@ -1,0 +1,23 @@
+name: 'Epsilon: Collected Nineteenth-Century Scientific Correspondence'
+handle: epsilon
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://epsilon.ac.uk/
+search_url: https://epsilon.ac.uk/search?keyword={q}
+search_verified: '2026-12-18 checked in a browser: "faraday" listed 5,710 letters'
+description: A searchable collection of nineteenth-century scientific correspondence that reunites the letters of Darwin with those of Michael Faraday, John Herschel, Mary Somerville and other scientists, to trace the networks between them.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1800–1900
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

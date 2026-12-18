@@ -5,7 +5,8 @@ category: Journals
 collection: null
 homepage: http://www.letrs.indiana.edu/web/v/victbib
 search_url: null
-description: null
+description: The Victorian Studies Bibliography, a searchable version of the annual bibliography of scholarship on the Victorian period, from Indiana University. The site no longer loads.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 11449
   years:
@@ -21,14 +22,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: unreachable
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
-    likely_resolve: 100
+    likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 0
+    dead: 100
   note: 'browser: PURL forwards to ID resolver, then bot check'
 include: true

@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://collections.wordsworth.org.uk/gtog/home.asp?
 search_url: null
-description: null
+description: A Wordsworth Trust resource following the manuscripts of William Wordsworth's poems from his winter in Goslar (1798–99) to his settling at Grasmere.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 447
   years:
@@ -19,7 +20,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: unreachable
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

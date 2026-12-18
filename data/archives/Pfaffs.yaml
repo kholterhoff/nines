@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://digital.lib.lehigh.edu/pfaffs/about/welcome/
 search_url: null
-description: null
+description: A resource on the writers and artists, Walt Whitman among them, who gathered at Charles Pfaff's beer cellar in New York in the late 1850s and 1860s, often called America's first bohemians. From Lehigh University.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 4881
   years:
@@ -21,14 +22,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: blocks bots (403/429)
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
-    likely_resolve: 100
+    likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 0
+    unverified: 100
     dead: 0
   note: 'browser: path kept on preserve.lehigh.edu, then bot check'
 include: true

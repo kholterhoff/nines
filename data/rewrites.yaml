@@ -17,3 +17,13 @@
   match: '^http://(www\.)?(jstor\.org|muse\.jhu\.edu|flickr\.com|blakearchive\.org|eapoe\.org|visualhaggard\.org)/(.*)$'
   replace: 'https://$1$2/$3'
   verified: 2026-12-18, these hosts redirect http to https with the path intact
+
+- archive: chesnutt
+  match: '^https?://www\.chesnuttarchive\.org/(.*)$'
+  replace: 'https://chesnuttarchive.org/$1'
+  verified: 2026-12-18, the www host no longer resolves; on the bare domain old review URLs redirect to the new item pages (fred26.html -> /item/ccda.rev00126, the "Review of Frederick Douglass"), but old story URLs (Works/Stories/...) return 404
+
+- archive: dickinson
+  match: '^https?://(?:www\.)?emilydickinson\.org/nosearch/(.*)$'
+  replace: 'https://archive.emilydickinson.org/nosearch/$1'
+  verified: '2026-12-18, the reference-shelf pages moved to the archive host when the site was redesigned; nosearch/vrs/poems1896/pages/p96_112-113.htm opens that page of "Poems by Emily Dickinson, Third Series" there and 404s on the main host'

@@ -3,9 +3,10 @@ handle: jstor-ninecentlite
 corpora_archive_id: 5f6c8eafc8329400a01ac9cf
 category: Journals
 collection: JSTOR
-homepage: null
+homepage: https://www.jstor.org/journal/ninecentlite
 search_url: null
-description: null  # name and category supplied 2026-12-18; ARC's record for this archive has none
+description: Back issues of Nineteenth-Century Literature, University of California Press's journal of nineteenth-century British and American literature, on JSTOR (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 1246
   years:
@@ -18,12 +19,12 @@ stats:
     - Periodical
 health:
   checked: '2026-12-18'
-  homepage: no url
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

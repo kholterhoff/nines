@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://rossettiarchive.iath.virginia.edu/
 search_url: null
-description: null
+description: Jerome McGann's archive of Dante Gabriel Rossetti's poems and pictures, built in four installments from 2000, with images, transcriptions and commentary that treat the texts and paintings together.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 24537
   years:
@@ -22,11 +23,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

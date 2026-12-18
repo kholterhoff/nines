@@ -5,7 +5,8 @@ category: Journals
 collection: JSTOR
 homepage: https://www.jstor.org/journal/amerlitereal
 search_url: null
-description: null
+description: Back issues of American Literary Realism, a journal on American writing of the realist period, roughly 1870 to 1910, on JSTOR (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 358
   years:
@@ -19,11 +20,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

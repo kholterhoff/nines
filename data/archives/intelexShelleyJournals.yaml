@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: InteLex
 homepage: https://pinfo.nlx.com/collections/110
 search_url: null
-description: null
+description: Mary Shelley's journals for 1814–1844, edited by Paula R. Feldman and Diana Scott-Kilvert, in InteLex's Past Masters series (subscription).
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 268
   years:
@@ -20,7 +21,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

@@ -5,7 +5,8 @@ category: Journals
 collection: JSTOR
 homepage: https://www.jstor.org/action/showPublication?journalCode=amerlite
 search_url: null
-description: null
+description: Back issues of American Literature, Duke University Press's journal of American literary history, criticism and bibliography, on JSTOR (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 9133
   years: null
@@ -17,11 +18,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

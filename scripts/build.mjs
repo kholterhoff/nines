@@ -31,7 +31,7 @@ const write = (rel, html) => {
 // ---- browser data ----------------------------------------------------------------------------
 const lean = archives.map((a) => ({
   file: a.file, name: a.name, handle: a.handle, corpora_id: a.corpora_archive_id, category: a.category,
-  collection: a.collection, homepage: a.homepage, search_url: a.search_url, core: a.core,
+  collection: a.collection, description: a.description || null, homepage: a.homepage, search_url: a.search_url, core: a.core,
   records: a.stats?.records_in_arc ?? null, years: a.stats?.years ?? null, open_access_pct: a.stats?.open_access_pct ?? null,
   health: a.health_summary,
 }));
@@ -92,7 +92,7 @@ await pagefind.close();
 // Map each Pagefind fragment id (what a search returns) to its record's facet row.
 const fragDir = path.join(DIST, "pagefind", "fragment");
 const ids = [], rows = [];
-for (const f of fs.readdirSync(fragDir)) {
+for (const f of fs.existsSync(fragDir) ? fs.readdirSync(fragDir) : []) { // empty when no records are cached
   const json = zlib.gunzipSync(fs.readFileSync(path.join(fragDir, f))).toString("utf8").replace(/^pagefind_dcd/, "");
   const row = rowsByRid.get(JSON.parse(json).meta.rid);
   if (!row) continue;

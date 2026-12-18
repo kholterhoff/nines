@@ -1,0 +1,22 @@
+name: The Letters of Richard Cobden
+handle: cobden_letters
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.cobdenletters.org/
+search_url: null
+description: About 5,000 searchable transcriptions of the letters of the free-trade campaigner and politician Richard Cobden, with a map of his correspondents and essays for teaching. It covers letters not in the printed edition.
+description_source: written 2026-12-18 from the Victorian Research Web's notes on the project; the site blocks automated reading, so please verify
+period: 1815–1865
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

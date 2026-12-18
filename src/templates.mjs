@@ -1,5 +1,5 @@
 // HTML templates for the static pages. Plain template literals; everything dynamic is escaped.
-import { esc, LINK_LABELS } from "./shared.mjs";
+import { esc, LINK_LABELS, searchTemplate } from "./shared.mjs";
 
 const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
 
@@ -86,21 +86,23 @@ export function searchPage(ctx) {
 export function directoryPage(ctx) {
   const cats = [...new Set(ctx.archives.map((a) => a.category))].sort();
   const rows = ctx.archives
-    .map((a) => `<li class="archive-card" data-name="${esc(a.name.toLowerCase())}" data-category="${esc(a.category)}"
+    .map((a) => `<li class="archive-card" data-name="${esc(`${a.name} ${a.description || ""}`.toLowerCase())}" data-category="${esc(a.category)}"
       data-links="${esc(a.health.links)}" data-open="${a.open_access_pct ?? ""}" data-core="${a.core}">
   <h2><a href="${ctx.base}archives/${esc(a.file)}/">${esc(a.name)}</a></h2>
-  <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${a.years[0]}–${a.years[1]}` : ""} · ${fmt(a.records)} records</p>
+  <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${a.years[0]}–${a.years[1]}` : ""}${a.records != null ? ` · ${fmt(a.records)} records` : " · not in ARC's catalog"}</p>
+  ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
   <p class="badges"><span class="badge links-${esc(a.health.links)}">${esc(LINK_LABELS[a.health.links])}</span>${a.core ? '<span class="badge core">In NINES core index</span>' : ""}${a.open_access_pct === 100 ? '<span class="badge open">Open access</span>' : a.open_access_pct === 0 ? '<span class="badge">Subscription</span>' : ""}</p>
 </li>`)
     .join("\n");
   const body = `
 <section class="page-head">
   <h1>Archives</h1>
-  <p>${ctx.archives.length} collections contribute records to NINES through ARC. Projects marked <em>In NINES core index</em> are searchable
-  directly on this site; the rest are reached through the live ARC catalog.</p>
+  <p>${ctx.archives.length} collections: ${ctx.archives.filter((a) => a.corpora_id).length} contribute records through ARC's catalog, and
+  ${ctx.archives.filter((a) => !a.corpora_id).length} more free projects are linked directly. Projects marked <em>In NINES core index</em> are searchable
+  on this site; the rest are reached through the live ARC catalog or their own search.</p>
 </section>
 <form class="filters" id="dir-filters">
-  <input type="search" id="dir-q" placeholder="Filter by name" aria-label="Filter archives by name">
+  <input type="search" id="dir-q" placeholder="Filter by name or subject" aria-label="Filter archives by name or description">
   <select id="dir-cat" aria-label="Category"><option value="">All categories</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
   <select id="dir-links" aria-label="Link status"><option value="">Any link status</option>${Object.entries(LINK_LABELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
   <label><input type="checkbox" id="dir-open"> Open access only</label>
@@ -122,12 +124,20 @@ export function archivePage(ctx, a, indexedCount) {
       ].filter(([k]) => p[k]).map(([k, label]) => `<span class="seg seg-${k}" style="flex:${p[k]}" title="${p[k]}% ${label}"></span>`).join("")}</div>
       <ul class="legend">${Object.entries(p).filter(([, v]) => v).map(([k, v]) => `<li><span class="dot seg-${k}"></span>${v}% ${esc({ resolve: "reach the record", likely_resolve: "probably reach it", fixable_by_rule: "fixed by a URL rule", paywall: "subscription login", generic_page: "general page", unverified: "unverified", dead: "broken" }[k])}</li>`).join("")}</ul>
       <p class="small">Based on ${a.health.record_links_sampled} sampled links, checked ${esc(a.health.checked)}.${a.health.note ? ` ${esc(a.health.note)}.` : ""}</p>`
+    : !a.corpora_archive_id
+    ? `<p>This project isn't in ARC's catalog, so there are no record links to test. Its homepage was ${a.health?.homepage === "live" ? "online" : String(a.health?.homepage).startsWith("blocks bots") ? "online but refused the automated check" : `not responding (${esc(a.health?.homepage || "unchecked")})`} when checked${a.health?.checked ? ` on ${esc(a.health.checked)}` : ""}.</p>`
     : "<p>Record links have not been checked yet.</p>";
   const searchAction = a.core
     ? `<form class="search-form compact" action="${ctx.base}" method="get">
         <input type="hidden" name="archive" value="${esc(a.name)}">
         <input name="q" type="search" placeholder="Search ${esc(a.name)}" aria-label="Search this archive's records">
         <button type="submit">Search records</button></form>`
+    : !a.corpora_archive_id
+    ? (searchTemplate(a) ? `<form class="search-form compact" data-search-template="${esc(searchTemplate(a))}" action="${esc(a.homepage)}" method="get">
+        <input name="q" type="search" placeholder="Search ${esc(a.name)}" aria-label="Search this project's own site">
+        <button type="submit">${a.search_url ? "Search the site" : "Search the site (web search)"}</button></form>
+      <script>document.querySelector("[data-search-template]").addEventListener("submit", (e) => { e.preventDefault();
+        location.href = e.target.dataset.searchTemplate.replace("{q}", encodeURIComponent(e.target.q.value.trim())); });</script>` : "")
     : `<form class="search-form compact" action="${ctx.base}" method="get">
         <input type="hidden" name="tab" value="arc"><input type="hidden" name="arc_archive" value="${esc(a.corpora_archive_id)}">
         <input name="q" type="search" placeholder="Search ${esc(a.name)} in the ARC catalog" aria-label="Search this archive in the ARC catalog">
@@ -146,13 +156,15 @@ export function archivePage(ctx, a, indexedCount) {
     <h2>Search</h2>
     ${searchAction}
     ${own}
-    <h2>Record links</h2>
+    <h2>${a.corpora_archive_id ? "Record links" : "Site status"}</h2>
     ${bar}
   </section>
   <aside class="facts">
     <dl>
       <dt>Category</dt><dd>${esc(a.collection ? `${a.category} › ${a.collection}` : a.category)}</dd>
-      <dt>Records in ARC</dt><dd>${fmt(s.records_in_arc)}</dd>
+      ${a.corpora_archive_id ? `<dt>Records in ARC</dt><dd>${fmt(s.records_in_arc)}</dd>` : ""}
+      ${a.period ? `<dt>Period covered</dt><dd>${esc(a.period)}</dd>` : ""}
+      ${a.listed_by ? `<dt>Recommended by</dt><dd><a href="${esc(a.listed_by.url)}">${esc(a.listed_by.name)}</a></dd>` : ""}
       ${indexedCount != null ? `<dt>In NINES core index</dt><dd>${fmt(indexedCount)}</dd>` : ""}
       ${s.years ? `<dt>Most records dated</dt><dd>${s.years[0]}–${s.years[1]}</dd>` : ""}
       ${s.open_access_pct != null ? `<dt>Open access</dt><dd>${s.open_access_pct}% of records</dd>` : ""}
@@ -179,15 +191,17 @@ export function aboutPage(ctx) {
     <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
     library catalogs, journal indexes and subscription collections.</li>
     <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
-    newest material.</li>
+    newest material. This includes free projects that never joined ARC, listed in the directory under Independent Projects.</li>
   </ul>
   <h2>Links that no longer work</h2>
-  <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in a December 2026 check.
+  <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in the latest check, rerun every month.
   Some moved sites are fixed automatically with URL rules; where an archive's links are mostly broken, results offer an archived copy from the
   Internet Archive.</p>
   <h2>Credits</h2>
   <p>Catalog data: the Advanced Research Consortium (ARC) and its contributing projects, served from Corpora at Texas A&amp;M's Center of Digital
   Humanities Research, used with permission.</p>
+  <p>Independent Projects: the first of these were chosen from Patrick Leary's annotated guide to free Victorian projects on the
+  <a href="https://www.victorianresearch.org/other.html">Victorian Research Web</a>. Each project's page links back to that guide.</p>
 </section>`;
   return layout(ctx, { title: "About", body, active: "About" });
 }

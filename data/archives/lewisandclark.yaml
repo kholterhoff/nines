@@ -6,7 +6,8 @@ collection: null
 homepage: https://lewisandclarkjournals.unl.edu/
 search_url: https://lewisandclarkjournals.unl.edu/search?qfield=text&qtext={q}
 search_verified: '2026-12-18 automated check: "september" gave 387 mentions vs 0 for a nonsense query'
-description: null
+description: The University of Nebraska Press edition of the Lewis and Clark journals, edited by Gary E. Moulton, recording the Corps of Discovery's 1803–1806 journey to the Pacific and back.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 1095
   years:
@@ -22,7 +23,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 100
     likely_resolve: 0

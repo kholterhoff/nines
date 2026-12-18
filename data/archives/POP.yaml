@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: http://www.english.cam.ac.uk/pop/
 search_url: null
-description: null
+description: A database of the cheap fiction and other popular print sold in Britain, often for a penny, between 1837 and 1860.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 904
   years:
@@ -21,7 +22,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: error 404
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

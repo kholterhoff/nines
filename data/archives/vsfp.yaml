@@ -1,0 +1,23 @@
+name: The Victorian Short Fiction Project
+handle: vsfp
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://vsfp.byu.edu/
+search_url: https://vsfp.byu.edu/?s={q}
+search_verified: '2026-12-18 automated check: "christmas" gave 114 mentions vs 2'
+description: Short stories from nineteenth-century magazines, edited by Leslee Thorne-Murphy and her students at Brigham Young University, readable as clean texts or as scans of their original magazine pages.
+description_source: written 2026-12-18 from the Victorian Research Web's notes on the project; the site blocks automated reading, so please verify
+period: 1837–1901
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

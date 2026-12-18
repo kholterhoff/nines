@@ -5,7 +5,8 @@ category: Journals
 collection: null
 homepage: https://blakequarterly.org/index.php/blake/index
 search_url: null
-description: null
+description: The peer-reviewed journal devoted to William Blake and his circle, publishing articles, notes and reviews along with annual features such as a survey of Blake sales and a checklist of scholarship.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 1952
   years:
@@ -21,7 +22,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 100
     likely_resolve: 0

@@ -6,30 +6,14 @@
 // Usage: node scripts/fetch-records.mjs [handle ...]     (no handles = all core archives)
 import fs from "node:fs";
 import path from "node:path";
-import { loadConfig, loadArchives, isCore, ROOT } from "./lib.mjs";
+import { loadConfig, loadArchives, isCore, ROOT, corporaApi } from "./lib.mjs";
 
 const config = loadConfig();
-const { host, corpus_id, nines_federation_id, page_size, window: WINDOW, delay_ms } = config.corpora;
-const API = `${host}/api/corpus/${corpus_id}/ArcArtifact/`;
+const { page_size, window: WINDOW } = config.corpora;
 const outDir = path.join(ROOT, "cache", "records");
 fs.mkdirSync(outDir, { recursive: true });
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function api(params) {
-  const url = API + "?" + new URLSearchParams({ "t_federations.id": nines_federation_id, ...params });
-  for (let attempt = 0; attempt < 5; attempt++) {
-    try {
-      const res = await fetch(url, { headers: { "User-Agent": "nines-static-build (+https://nines.org)" } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      await sleep(delay_ms);
-      return await res.json();
-    } catch (e) {
-      console.warn(`  retry ${attempt + 1}: ${e.message}`);
-      await sleep(2000 * (attempt + 1));
-    }
-  }
-  throw new Error(`giving up on ${url}`);
-}
+const api = (params) => corporaApi(params, config);
 
 const labels = (xs) => (xs || []).map((x) => x.label || x.name).filter(Boolean);
 function slim(r) {
@@ -116,7 +100,7 @@ async function fetchArchive(a) {
 
 const only = process.argv.slice(2);
 const targets = loadArchives().filter((a) => a.include && (only.length ? only.includes(a.handle) : isCore(a, config)));
-console.log(`fetching ${targets.length} archives from ${host}`);
+console.log(`fetching ${targets.length} archives from ${config.corpora.host}`);
 const report = [];
 for (const a of targets) report.push(await fetchArchive(a));
 const manifestPath = path.join(ROOT, "cache", "manifest.json");

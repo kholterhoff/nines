@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: null
 homepage: https://www.oldbaileyonline.org/
 search_url: null
-description: null
+description: 'The Proceedings of the Old Bailey, London''s central criminal court: searchable accounts of the court''s trials from 1674 to 1913.'
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 63115
   years:
@@ -18,8 +19,8 @@ stats:
     - Codex
 health:
   checked: '2026-12-18'
-  homepage: live
-  record_links_sampled: 8
+  homepage: blocks bots (403/429)
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

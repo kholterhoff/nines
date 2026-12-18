@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://lordbyron.org/
 search_url: null
-description: null
+description: Letters, journals, memoirs and reviews by Lord Byron and the people around him, edited as a connected body of writing about his life and reputation.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 796
   years:
@@ -21,7 +22,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

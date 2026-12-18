@@ -1,0 +1,22 @@
+name: Science in the Nineteenth-Century Periodical (SciPer)
+handle: sciper
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.sciper.org/
+search_url: null
+description: SciPer, an index of science, technology and medicine in general-interest British periodicals of the nineteenth century, from the Universities of Leeds and Sheffield.
+description_source: written 2026-12-18 from the Victorian Research Web's notes on the project; the site blocks automated reading, so please verify
+period: 1800–1900
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

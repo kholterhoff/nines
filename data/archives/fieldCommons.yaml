@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: null
 homepage: https://www.flickr.com/people/field_museum_library/
 search_url: null
-description: null
+description: Images from the library of the Field Museum in Chicago, including photographs and illustrations from its early expeditions and publications, shared on Flickr Commons.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 535
   years:
@@ -20,11 +21,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

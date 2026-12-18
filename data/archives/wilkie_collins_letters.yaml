@@ -1,0 +1,23 @@
+name: The Collected Letters of Wilkie Collins
+handle: wilkie_collins_letters
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://wilkiecollinssociety.org/collected-letters/
+search_url: https://wilkiecollinssociety.org/?s={q}
+search_verified: '2026-12-18 automated check: "lehmann" gave 5 mentions vs 0; searches the whole Wilkie Collins Society site, letters included'
+description: The complete collected letters of the novelist Wilkie Collins, published free online by the Wilkie Collins Society in 2024 for the bicentenary of his birth.
+description_source: written 2026-12-18 from the archive's own home and about pages
+period: 1831–1889
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

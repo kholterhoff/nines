@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://www.whistler.arts.gla.ac.uk/
 search_url: null
-description: null
+description: An edition of the correspondence of the painter James McNeill Whistler and the people around him, from the University of Glasgow, formerly the work of its Centre for Whistler Studies.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 10000
   years:
@@ -19,7 +20,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 100
     likely_resolve: 0

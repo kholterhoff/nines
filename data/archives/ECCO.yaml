@@ -6,7 +6,8 @@ collection: null
 homepage: >-
   https://galeapps.gale.com/apps/auth?userGroupName=&g-state=TJJCylkJBSFhL0DdrpZrRN5oNyLTPLCrfReh2SMVfUv9Qy3qwavLJl6bhNPSdJP6ONel5llKWsruNCLyDXRqXg%3D%3D&prodId=ECCO
 search_url: null
-description: null
+description: Eighteenth Century Collections Online, Gale's digitized texts of books printed in Britain and its colonies, and in English elsewhere, during the eighteenth century (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 60321
   years:
@@ -23,7 +24,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

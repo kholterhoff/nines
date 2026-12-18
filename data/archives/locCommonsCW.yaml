@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: Library of Congress
 homepage: https://www.flickr.com/photos/library_of_congress/sets/72157625520211184/with/5229146672/
 search_url: null
-description: null
+description: Almost 700 ambrotype and tintype portraits of Union and Confederate soldiers from the Civil War, given to the Library of Congress by the Liljenquist family and shared on Flickr Commons.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 693
   years:
@@ -20,11 +21,11 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

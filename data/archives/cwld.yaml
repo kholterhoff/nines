@@ -5,7 +5,8 @@ category: Other Digital Collections
 collection: Alexander Street Press
 homepage: http://solomon.cwld.alexanderstreet.com/
 search_url: null
-description: null
+description: Letters, diaries and memoirs written during the American Civil War, from Alexander Street Press, now part of ProQuest (subscription).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 25857
   years:
@@ -20,7 +21,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: unreachable
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

@@ -6,7 +6,8 @@ collection: null
 homepage: https://1890s.ca
 search_url: https://1890s.ca/?s={q}
 search_verified: '2026-12-18 automated check: "introduction" gave 35 mentions vs 0 for a nonsense query'
-description: null
+description: An edition of The Yellow Book and other little magazines of the 1890s, with biographies of their contributors, from Toronto Metropolitan University (formerly Ryerson).
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 795
   years:
@@ -23,7 +24,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

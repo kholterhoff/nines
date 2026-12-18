@@ -3,9 +3,10 @@ handle: jstorSEL
 corpora_archive_id: 5f64d826cdff55009fd2c651
 category: Journals
 collection: JSTOR
-homepage: null
+homepage: https://www.jstor.org/journal/studengllite1500
 search_url: null
-description: null  # name and category supplied 2026-12-18; ARC's record for this archive has none
+description: 'Back issues of SEL: Studies in English Literature 1500–1900 on JSTOR (subscription).'
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 2449
   years:
@@ -19,12 +20,12 @@ stats:
     - Periodical
 health:
   checked: '2026-12-18'
-  homepage: no url
-  record_links_sampled: 8
+  homepage: live
+  record_links_sampled: 10
   record_links_pct:
-    resolve: 100
+    resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0

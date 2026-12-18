@@ -5,7 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://ahc.leeds.ac.uk/english-research-innovation
 search_url: null
-description: null
+description: A database of the trade of the Société typographique de Neuchâtel, a Swiss publisher and wholesaler, showing which books it sold, to whom and where across Europe from 1769 to 1794. The project's own site no longer loads.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 3838
   years:
@@ -21,14 +22,14 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 0
-    dead: 100
+    unverified: 100
+    dead: 0
   note: 'browser: 403 on interface path'
 include: true

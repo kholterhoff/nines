@@ -1,0 +1,22 @@
+name: Darwin Manuscripts Project
+handle: darwin_manuscripts
+corpora_archive_id: null
+category: Independent Projects
+collection: null
+homepage: https://www.amnh.org/our-research/darwin-manuscripts-project/
+search_url: null
+description: The American Museum of Natural History's project, with Cambridge University Library, to digitize and edit Charles Darwin's surviving manuscripts, including the scattered draft pages of On the Origin of Species.
+description_source: written 2026-12-18 from the Victorian Research Web's notes on the project; the site blocks automated reading, so please verify
+period: 1830–1882
+listed_by:
+  name: Victorian Research Web
+  url: https://www.victorianresearch.org/other.html
+  added: '2026-12-18'
+stats: null
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 0
+  record_links_pct: null
+  note: null
+include: true

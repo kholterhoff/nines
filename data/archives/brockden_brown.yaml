@@ -3,9 +3,10 @@ handle: brockden_brown
 corpora_archive_id: 5f68de7587ac1c009f2d440d
 category: Peer-Reviewed Projects
 collection: Charles Brockden Brown Archive
-homepage: https://brockdenbrown.cah.ucf.edubibliography.php/
+homepage: https://brockdenbrown.cah.ucf.edu/
 search_url: null
-description: null
+description: An electronic archive and scholarly edition of the writings of Charles Brockden Brown (1771–1810), the early American novelist, editor and essayist.
+description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
   records_in_arc: 984
   years:
@@ -22,7 +23,7 @@ stats:
 health:
   checked: '2026-12-18'
   homepage: live
-  record_links_sampled: 8
+  record_links_sampled: 10
   record_links_pct:
     resolve: 0
     likely_resolve: 0

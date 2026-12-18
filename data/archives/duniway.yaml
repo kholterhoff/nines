@@ -6,7 +6,8 @@ collection: null
 homepage: https://asduniway.org/
 search_url: https://asduniway.org/?s={q}
 search_verified: '2026-12-18 automated check: "revolutionary" gave 9 mentions vs 0 for a nonsense query'
-description: null  # name and category supplied 2026-12-18; ARC's record for this archive has none
+description: A digital project on Abigail Scott Duniway (1834–1915), the Oregon newspaper editor, novelist and campaigner for women's suffrage, with her writings and an account of her life.
+description_source: written 2026-12-18 from the archive's own home and about pages
 stats:
   records_in_arc: 1
   years:
@@ -18,7 +19,7 @@ stats:
   top_types: []
 health:
   checked: '2026-12-18'
-  homepage: no url
+  homepage: live
   record_links_sampled: 1
   record_links_pct:
     resolve: 100

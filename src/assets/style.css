@@ -103,9 +103,9 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
   color: var(--muted); margin-left: 0.4rem; vertical-align: 1px; white-space: nowrap; }
 .badges .badge:first-child { margin-left: 0; }
 .badge.core { border-color: var(--accent); color: var(--accent); }
-.badge.open, .badge.links-good { color: var(--good); border-color: currentColor; }
+.badge.open, .badge.links-good, .badge.links-site_up { color: var(--good); border-color: currentColor; }
 .badge.links-mixed, .badge.links-subscription, .badge.links-unverified { color: var(--warn); border-color: currentColor; }
-.badge.links-broken { color: var(--bad); border-color: currentColor; }
+.badge.links-broken, .badge.links-site_down { color: var(--bad); border-color: currentColor; }
 
 /* launcher */
 .launcher { list-style: none; padding: 0; columns: 2 320px; column-gap: 2rem; }
@@ -150,3 +150,5 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .prose { max-width: 70ch; }
 .prose h2 { margin-top: 2rem; }
 .ext::after { content: " ↗"; }
+
+.archive-card .desc { font-size: 0.92rem; line-height: 1.45; margin: 0.35rem 0 0.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
