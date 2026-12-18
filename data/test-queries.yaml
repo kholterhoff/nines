@@ -67,8 +67,7 @@
 - q: lyrical ballads
   title: "Lyrical Ballads: An Electronic Scholarly Edition"
   within: 3
-  known: true
-  note: the edition ranks 6th, behind titles that only contain "ballads" and "lyrics"; quoted ('"lyrical ballads"') it is the only result, so ranking phrase matches first should fix it
+  note: ranked 6th, behind titles that only contain "ballads" and "lyrics", until phrase matches were ranked first
 
 # At the Circulating Library (harvested from its CC BY data snapshot)
 - q: mr scarborough's family
@@ -84,8 +83,7 @@
 - q: ross neil
   title: Abbot's Cleve
   within: 5
-  known: true
-  note: unquoted, the pseudonym ranks 38th behind Whistler letters about people named Ross; ranking phrase matches first would fix it
+  note: ranked 38th, behind Whistler letters about people named Ross, until phrase matches were ranked first
 
 - q: currer bell
   title: Jane Eyre

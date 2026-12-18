@@ -1,5 +1,5 @@
 // Search page: Pagefind over the NINES core, live ARC catalog results, and per-archive search links.
-import { esc, cleanAgent, clean, plural, rewriteUrl, waybackUrl, launcherUrl, LINK_LABELS } from "./shared.mjs";
+import { esc, cleanAgent, clean, plural, rewriteUrl, waybackUrl, launcherUrl, LINK_LABELS, phraseQuery, phraseFirst } from "./shared.mjs";
 
 const here = new URL(".", import.meta.url);
 const [config, archives, rules, vocab] = await Promise.all(
@@ -201,6 +201,22 @@ async function searchCore() {
     : `No records in the NINES core${scope}. Try the full ARC catalog or the archives' own search.`;
   renderFacets(facetCounts(candidates, sel));
   if (!people) loadPeople().then(() => { if (run === coreRun) renderFacets(facetCounts(candidates, sel)); });
+  const phrase = state.q && !state.sort ? phraseQuery(state.q) : null;
+  const phraseRun = phrase ? pf.search(phrase) : null; // started now, applied once the first page is up
+  await moreCore(run);
+  if (phraseRun) await phraseMatchesFirst(run, phraseRun);
+}
+// Move records containing the exact phrase to the front (see phraseQuery in shared.mjs). Applied after the
+// ordinary results are shown, and only while the reader is still on the first page.
+async function phraseMatchesFirst(run, phraseRun) {
+  const phrase = await phraseRun;
+  if (run !== coreRun || coreShown > PAGE || !phrase.results.length) return;
+  const ids = new Set();
+  for (const r of phrase.results) { const i = facets.index.get(r.id.replace(/^en_/, "")); if (i !== undefined) ids.add(i); }
+  const reordered = phraseFirst(coreHits, ids, (i) => i);
+  if (reordered.slice(0, PAGE).every((i, k) => i === coreHits[k])) return; // first page unchanged
+  coreHits = reordered; coreShown = 0;
+  $("core-results").innerHTML = "";
   await moreCore(run);
 }
 function facetCounts(candidates, sel) {

@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { ROOT } from "./lib.mjs";
+import { rankedSearch } from "../src/shared.mjs";
 
 const dir = path.join(ROOT, "dist", "pagefind");
 if (!fs.existsSync(path.join(dir, "pagefind.js"))) {
@@ -34,7 +35,7 @@ const rows = [];
 let failed = 0, known = 0;
 for (const c of checks) {
   const t0 = performance.now();
-  const res = await pf.search(c.q);
+  const res = await rankedSearch(pf, c.q); // the same ranking the site uses
   const ms = Math.round(performance.now() - t0);
   const total = res.results.length;
   const within = c.within || 5;
@@ -55,7 +56,7 @@ for (const c of checks) {
   if (c.min != null && total < c.min) problems.push(`${total} results, expected at least ${c.min}`);
   if (c.max != null && total > c.max) problems.push(`${total} results, expected at most ${c.max}`);
   if (c.same_as) {
-    const other = (await pf.search(c.same_as)).results.length;
+    const other = (await rankedSearch(pf, c.same_as)).results.length;
     if (other !== total) problems.push(`${total} results but "${c.same_as}" gives ${other}`);
   }
   const status = problems.length ? (c.known ? "known" : "FAIL") : "ok";

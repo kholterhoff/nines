@@ -10,7 +10,7 @@ Humanities Research (CoDHR), used with their permission.
 
 | Part | How it works |
 |---|---|
-| **NINES core search** | About 143k records: 115k from ARC's 46 peer-reviewed projects, plus projects outside ARC whose open data is harvested (see below; so far At the Circulating Library's 28k novels). [Pagefind](https://pagefind.app/) matches the text in the browser; filters and counts (year range, record links, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
+| **NINES core search** | About 143k records: 115k from ARC's 46 peer-reviewed projects, plus projects outside ARC whose open data is harvested (see below; so far At the Circulating Library's 28k novels). [Pagefind](https://pagefind.app/) matches the text in the browser. For an unquoted search of two or more words, records containing the exact phrase move to the front (so "lyrical ballads" puts the edition of *Lyrical Ballads* first); the ordinary results show at once and are reordered when the phrase search finishes, which can take a second for very common words. See `phraseQuery` in `src/shared.mjs`. filters and counts (year range, record links, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
 | **Full ARC catalog** | Live queries to ARC's Corpora API (it allows cross-site requests) for all 850k+ NINES records, including library catalogs and subscription collections. Advanced search adds title, person and full-text fields (every word must match; quotes make a phrase; `word*` matches beginnings), a year range, genre, type, open access and date sorting. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). ARC's genre tags are uneven, so results show the genres they actually carry, and an empty advanced search offers the count without its genre, type and year limits. |
 | **Search inside the archives** | Sends the query to each archive's own search page, or to a web search limited to that site. |
 | **Archive directory** | One page per archive with coverage, open-access share and how well its record links still work. |
@@ -139,8 +139,9 @@ npm run test:search
 ```
 
 runs them against the built index in Node (no browser needed) and prints each search's result count, where the
-expected record ranked and how long it took. Checks marked `known: true` are problems already recorded (such as
-*Lyrical Ballads* ranking 6th for "lyrical ballads"): they are reported but don't fail the run. Add a check before
+expected record ranked and how long it took. Checks marked `known: true` are problems already recorded: they are reported but
+don't fail the run. (The first two, *Lyrical Ballads* ranking 6th for "lyrical ballads" and the pseudonym "ross
+neil" ranking 38th, were fixed by ranking phrase matches first.) The checks use the same ranking as the site. Add a check before
 changing how results are ranked, and remove `known` once a fix makes it pass. The deploy workflow runs the same
 checks and puts the table on the run's summary page; a failure marks the run but doesn't stop the deploy.
 

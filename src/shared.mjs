@@ -94,3 +94,26 @@ export function launcherUrl(archive, q) {
   try { host = new URL(archive.homepage).host.replace(/^www\./, ""); } catch { return null; }
   return `https://duckduckgo.com/?q=${encodeURIComponent(`${q} site:${host}`)}`;
 }
+
+// Pagefind ranks a multi-word search by how often the separate words appear, so a record that mentions
+// "ballads" and "lyrics" can outrank the edition titled "Lyrical Ballads". For an unquoted search of two
+// or more words, the words are also searched as an exact phrase, and records containing the phrase move to
+// the front. The phrase search only says which records match: both groups keep the ordinary search's
+// relevance order, because Pagefind doesn't rank phrase results the same way. Quoted searches are left alone.
+export function phraseQuery(query) {
+  const q = String(query || "").trim();
+  return q.split(/\s+/).filter(Boolean).length >= 2 && !q.includes('"') ? `"${q}"` : null;
+}
+// Reorder a list (Pagefind results, or anything else) so items in `phraseIds` come first, keeping order.
+export function phraseFirst(items, phraseIds, idOf = (x) => x.id) {
+  return [...items.filter((x) => phraseIds.has(idOf(x))), ...items.filter((x) => !phraseIds.has(idOf(x)))];
+}
+// Both searches, merged. The site runs them separately (see search.js) so the ordinary results can show at
+// once: a phrase of very common words ("letter to") takes Pagefind over a second.
+export async function rankedSearch(pf, query) {
+  const pq = phraseQuery(query);
+  if (!pq) return pf.search(String(query || "").trim());
+  const [all, phrase] = await Promise.all([pf.search(String(query).trim()), pf.search(pq)]);
+  const ids = new Set(phrase.results.map((r) => r.id));
+  return { ...all, results: phraseFirst(all.results, ids), phraseMatches: ids.size };
+}
