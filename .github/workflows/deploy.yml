@@ -61,7 +61,13 @@ jobs:
           path: cache
           key: arc-records-${{ hashFiles('data/archives/**', 'data/config.yaml') }}-${{ github.run_id }}
 
+      - name: Find the Pages base path
+        id: pages
+        uses: actions/configure-pages@v5
+
       - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

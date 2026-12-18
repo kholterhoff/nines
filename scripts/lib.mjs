@@ -6,7 +6,11 @@ import yaml from "js-yaml";
 export const ROOT = path.join(import.meta.dirname, "..");
 
 export function loadConfig() {
-  return yaml.load(fs.readFileSync(path.join(ROOT, "data", "config.yaml"), "utf8"));
+  const config = yaml.load(fs.readFileSync(path.join(ROOT, "data", "config.yaml"), "utf8"));
+  // In GitHub Actions, configure-pages reports where the site is served ("/nines" on github.io,
+  // "" on a custom domain); that overrides site.base_path.
+  if (process.env.BASE_PATH !== undefined) config.site.base_path = `${process.env.BASE_PATH.replace(/\/$/, "")}/`;
+  return config;
 }
 
 export function loadArchives() {
