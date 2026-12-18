@@ -207,11 +207,26 @@ export function aboutPage(ctx) {
   const body = `
 <section class="page-head prose">
   <h1>About</h1>
+  <h2>How to use this site</h2>
+  <p>This site brings ${ctx.archives.length} archives and resources for nineteenth-century studies together in one place, where you can find them,
+  search them and compare them. Search results come in three tabs:</p>
+  <ul>
+    <li><strong>NINES core.</strong> One search across ${fmt(ctx.indexed)} catalog records from ${ctx.arcCoreCount} peer-reviewed projects${ctx.harvested.length
+      ? ` and ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")}` : ""}.
+    You can narrow it by date, person, genre, type and archive. It runs entirely in your browser, using <a href="https://pagefind.app/">Pagefind</a>.</li>
+    <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
+    library catalogs, journal indexes and subscription collections. <a href="${ctx.base}?tab=arc">Advanced search</a> lets you search by
+    title, person or full text, and filter by date, genre and type.</li>
+    <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
+    newest material.</li>
+  </ul>
+  <p>The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing each one's dates, size, subject,
+  licence and whether its links still work.</p>
   <h2>An experiment in reviving NINES</h2>
-  <p>This site is an experiment and a working prototype. It aims to revive part of NINES (Networked Infrastructure for
+  <p>This site is an experiment and a working prototype. It aims to revive and expand one part of NINES (Networked Infrastructure for
   Nineteenth-Century Electronic Scholarship), which is currently on hiatus.</p>
   <p>NINES was more than a search engine. It set out to connect the material archive of the nineteenth century to digital research
-  in the twenty-first, and its work had <a href="https://ar-c.org/nines/">several parts</a>:</p>
+  in the twenty-first, and its work had <a href="https://ar-c.org/nines/">several components</a>:</p>
   <ul>
     <li><strong>Peer review.</strong> Editorial boards reviewed digital projects on British and American literature and culture of the
     long nineteenth century (1770–1920).</li>
@@ -222,26 +237,15 @@ export function aboutPage(ctx) {
   </ul>
   <p>This prototype doesn't try to bring all of that back. If you're interested in the wider revival of NINES, including peer review
   and its community, please ${ctx.site.revival_contact
-    ? `write to Laura Mandell at <a href="mailto:${esc(ctx.site.revival_contact)}">${esc(ctx.site.revival_contact)}</a>`
-    : "get in touch with Laura Mandell"}.</p>
-  <h2>What this site does</h2>
-  <p>This site does one thing: it gives the archives NINES brought together a single home again, and lets you compare them using the
-  catalog data that survives. One search covers records from the peer-reviewed projects, and you can narrow it by date, person, genre
-  and archive. The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing each one's dates, size,
-  subject, licence and whether its links still work.</p>
-  <p>Everything is built from openly available data and published as a static site. It costs nothing to host and needs no server to
-  keep running. Because this is a prototype, it will change.${ctx.site.repo
+    ? `write to Laura Mandell at Texas A&amp;M University: <a href="mailto:${esc(ctx.site.revival_contact)}">${esc(ctx.site.revival_contact)}</a>`
+    : "get in touch with Laura Mandell at Texas A&amp;M University"}.</p>
+  <h2>About this site</h2>
+  <p>Besides the projects NINES brought together through ARC, the directory includes other reputable nineteenth-century archives that
+  are free to use. The site is built from ARC's catalog, used with permission, and from data the projects publish openly. It is a static
+  site: it costs nothing to host and needs no server to keep running.${ctx.site.repo
     ? ` Suggestions and corrections are welcome as <a href="${esc(ctx.site.repo)}/issues">issues on GitHub</a>.` : ""}</p>
-  <h2>What you are searching</h2>
-  <ul>
-    <li><strong>NINES core.</strong> ${fmt(ctx.indexed)} catalog records from ${ctx.arcCoreCount} peer-reviewed projects in ARC${ctx.harvested.length
-      ? `, plus ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")}, harvested from data ${ctx.harvested.length === 1 ? "it publishes" : "they publish"} under an open licence`
-      : ""}. Indexed with <a href="https://pagefind.app/">Pagefind</a> and searched entirely in your browser.</li>
-    <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
-    library catalogs, journal indexes and subscription collections.</li>
-    <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
-    newest material. This includes free projects that never joined ARC, listed in the directory under Independent Projects and Reference and Teaching.</li>
-  </ul>
+  ${ctx.site.author ? `<p>Built by <a href="${esc(ctx.site.author.url)}">${esc(ctx.site.author.name)}</a>${(ctx.site.author.links || []).length
+    ? ` (${ctx.site.author.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(", ")})` : ""}.</p>` : ""}
   <h2 id="links">Links that no longer work</h2>
   <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in the latest check, rerun every month.
   Some moved sites are fixed automatically with URL rules; where an archive's links are mostly broken, results offer an archived copy from the

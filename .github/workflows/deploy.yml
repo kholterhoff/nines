@@ -42,18 +42,27 @@ jobs:
 
       - run: npm ci
 
+      # The cache is keyed on the parts of config.yaml that decide which records are fetched (everything but
+      # the site: block), so editing site text or archive files (descriptions, link health) keeps it.
+      - name: Work out the records cache key
+        id: key
+        run: echo "hash=$(node -e 'const y=require("js-yaml"),c=y.load(require("fs").readFileSync("data/config.yaml","utf8"));delete c.site;console.log(require("crypto").createHash("sha256").update(JSON.stringify(c)).digest("hex").slice(0,16))')" >> "$GITHUB_OUTPUT"
+
       - name: Restore cached ARC records
         id: records
         uses: actions/cache/restore@v4
         with:
           path: cache
-          # Keyed on config.yaml only, so editing archive files (descriptions, link health) keeps the cache.
           # A newly added core archive is fetched by the weekly refresh, or run this by hand with "refresh".
-          key: arc-records-${{ hashFiles('data/config.yaml') }}-${{ github.run_id }}
-          restore-keys: arc-records-${{ hashFiles('data/config.yaml') }}-
+          # If the fetch settings changed, the last cache is still restored (it keeps harvested sources), and
+          # the ARC records are fetched again.
+          key: arc-records-${{ steps.key.outputs.hash }}-${{ github.run_id }}
+          restore-keys: |
+            arc-records-${{ steps.key.outputs.hash }}-
+            arc-records-
 
       - name: Fetch records from the ARC catalog
-        if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh
+        if: "!startsWith(steps.records.outputs.cache-matched-key, format('arc-records-{0}-', steps.key.outputs.hash)) || github.event_name == 'schedule' || inputs.refresh"
         run: npm run fetch
 
       # Projects outside ARC whose open data we index (archive files with a `harvest` block). Only sources
@@ -66,7 +75,7 @@ jobs:
           echo "changed=$(tail -1 harvest.log)" >> "$GITHUB_OUTPUT"
 
       - name: Save ARC records cache
-        if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh || steps.harvest.outputs.changed == 'changed'
+        if: "!startsWith(steps.records.outputs.cache-matched-key, format('arc-records-{0}-', steps.key.outputs.hash)) || github.event_name == 'schedule' || inputs.refresh || steps.harvest.outputs.changed == 'changed'"
         uses: actions/cache/save@v4
         with:
           path: cache

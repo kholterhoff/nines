@@ -8,7 +8,15 @@ site:
   repo: https://github.com/kholterhoff/nines   # the About page sends suggestions to its issues
   # Who to write to about the wider revival of NINES (peer review, community). Put an email address
   # here to show it on the About page; while it is empty the page names Laura Mandell without one.
-  revival_contact: ""
+  revival_contact: mandell@tamu.edu
+  author:                    # credited on the About page
+    name: Kate Holterhoff
+    url: https://kateholterhoff.com/
+    links:
+      - { label: Bluesky, url: "https://bsky.app/profile/kateholterhoff.bsky.social" }
+      - { label: LinkedIn, url: "https://linkedin.com/in/kateholterhoff" }
+      - { label: X, url: "https://twitter.com/KateHolterhoff" }
+      - { label: GitHub, url: "https://github.com/kholterhoff" }
 
 # ARC's catalog, hosted on Corpora at Texas A&M (CoDHR).
 corpora:

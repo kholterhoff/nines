@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { BROWSER_UA } from "../lib.mjs";
 
 const SITE = "https://www.victorianresearch.org/atcl/";
 
@@ -32,22 +33,28 @@ export function parseCsv(text) {
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? null])));
 }
 
-async function latestSnapshot(fetchPage) {
-  const html = await fetchPage(`${SITE}snapshots.php`);
+async function latestSnapshot(fetchPage, pinned) {
+  const html = (await fetchPage(`${SITE}snapshots.php`)) || "";
   const zips = [...html.matchAll(/href="(snapshots\/(\d{8})_snapshot_version_([\d.]+)\.zip)"/g)]
     .map((m) => ({ url: SITE + m[1], date: m[2], version: m[3] }))
     .sort((a, b) => a.date.localeCompare(b.date));
-  if (!zips.length) throw new Error("no snapshot links found on the ATCL snapshots page");
+  if (!zips.length) {
+    // The page can come back without its links (it has from GitHub's servers): use the snapshot named in the archive file.
+    const m = pinned?.match(/(\d{8})_snapshot_version_([\d.]+)\.zip$/);
+    if (!m) throw new Error("no snapshot links found on the ATCL snapshots page, and no harvest.snapshot to fall back on");
+    console.warn(`atcl: no snapshot links on the snapshots page; using ${pinned}`);
+    return { url: pinned, date: m[1], version: m[2] };
+  }
   return zips.at(-1);
 }
 
 const join = (...parts) => parts.filter((p) => p && p !== "NULL").join(" ");
 
-export async function harvest({ workDir, fetchPage }) {
-  const snap = await latestSnapshot(fetchPage);
+export async function harvest({ workDir, fetchPage, archive }) {
+  const snap = await latestSnapshot(fetchPage, archive?.harvest?.snapshot);
   const zip = path.join(workDir, path.basename(snap.url));
   if (!fs.existsSync(zip)) {
-    const res = await fetch(snap.url);
+    const res = await fetch(snap.url, { headers: { "User-Agent": BROWSER_UA } });
     if (!res.ok) throw new Error(`snapshot download failed: HTTP ${res.status}`);
     fs.writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
   }

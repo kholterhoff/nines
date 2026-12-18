@@ -4,7 +4,8 @@
 //   node scripts/harvest.mjs              harvest any source whose records aren't cached yet
 //   node scripts/harvest.mjs --refresh    harvest every source again
 //   node scripts/harvest.mjs atcl         harvest the named archives (always)
-// Prints "changed" on the last line when it wrote anything (the deploy workflow uses this).
+// Prints "changed" on the last line when it wrote anything (the deploy workflow uses this). A source that fails
+// is reported as a warning and skipped, so one site being down doesn't stop the deploy.
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT, loadArchives, fetchPage } from "./lib.mjs";
@@ -26,8 +27,16 @@ for (const a of targets) {
   const workDir = path.join(ROOT, "cache", "sources", a.handle);
   fs.mkdirSync(workDir, { recursive: true });
   const page = async (url) => (await fetchPage(url)).body;
-  const { records, version, source } = await adapter.harvest({ workDir, fetchPage: page, archive: a });
-  if (!records.length) throw new Error(`${a.handle}: the harvest returned no records`);
+  let records, version, source;
+  try {
+    ({ records, version, source } = await adapter.harvest({ workDir, fetchPage: page, archive: a }));
+    if (!records.length) throw new Error("the harvest returned no records");
+  } catch (err) {
+    // Don't stop the deploy over one source: keep its cached records, if any, and say so in the Actions log.
+    const kept = fs.existsSync(file) ? "keeping the cached records" : "it will be left out of this build";
+    console.log(`::warning::${a.handle}: harvest failed (${err.message}); ${kept}`);
+    continue;
+  }
   fs.writeFileSync(file, records.map((r) => JSON.stringify(r)).join("\n") + "\n");
   manifest[a.handle] = { version, source, records: records.length, harvested: new Date().toISOString().slice(0, 10) };
   console.log(`${a.handle}: ${records.length.toLocaleString("en-US")} records from ${version}`);

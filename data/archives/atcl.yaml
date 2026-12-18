@@ -16,6 +16,8 @@ listed_by:
 harvest:
   source: atcl
   data: https://www.victorianresearch.org/atcl/snapshots.php
+  # Used when the snapshots page can't be read; update it when a new version comes out.
+  snapshot: https://www.victorianresearch.org/atcl/snapshots/20260802_snapshot_version_14.0.zip
   license: CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/
   credit: Troy J. Bassett, At the Circulating Library, a Database of Victorian Fiction, 1837–1901

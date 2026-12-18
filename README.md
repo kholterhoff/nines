@@ -85,6 +85,7 @@ the same shape as ARC's (`id`, `title`, `url`, `agents`, `years`, `genres`, `typ
 harvest:
   source: atcl                 # scripts/harvesters/atcl.mjs
   data: https://www.victorianresearch.org/atcl/snapshots.php
+  snapshot: https://www.victorianresearch.org/atcl/snapshots/20260802_snapshot_version_14.0.zip  # fallback
   license: CC BY 4.0
   license_url: https://creativecommons.org/licenses/by/4.0/
   credit: Troy J. Bassett, At the Circulating Library, a Database of Victorian Fiction, 1837–1901
@@ -95,6 +96,12 @@ handle refetches just that one) and logs the data version in `cache/harvest.json
 like any core archive, and the home, About and archive pages credit the source and its licence. The deploy
 workflow harvests missing sources on every run and refreshes them all in the weekly scheduled run. The link
 checker samples harvested records the same way it samples ARC's.
+
+A source that can't be harvested doesn't stop the deploy: the run shows a warning and keeps that source's cached
+records (or builds without it). ATCL's snapshots page has come back without its download links from GitHub's
+servers, so `snapshot` names the version to use then; update it when ATCL publishes a new one. The records cache
+is keyed on `data/config.yaml` minus its `site:` block, so editing site text doesn't make the deploy fetch and
+harvest everything again.
 
 Check the project's terms first. Epsilon, for example, does not allow bulk downloads (its rights page asks
 people to get in touch instead), so it stays a search link.
