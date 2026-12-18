@@ -207,9 +207,31 @@ export function aboutPage(ctx) {
   const body = `
 <section class="page-head prose">
   <h1>About</h1>
-  <p>NINES (Nineteenth-Century Scholarship Online) gathers reputable digital archives of nineteenth-century material and makes them
-  searchable in one place. This site is a static rebuild of that service: it runs without a server, costs nothing to host, and can be
-  maintained through pull requests.</p>
+  <h2>An experiment in reviving NINES</h2>
+  <p>This site is an experiment and a working prototype. It aims to revive part of NINES (Networked Infrastructure for
+  Nineteenth-Century Electronic Scholarship), which is currently on hiatus.</p>
+  <p>NINES was more than a search engine. It set out to connect the material archive of the nineteenth century to digital research
+  in the twenty-first, and its work had <a href="https://ar-c.org/nines/">several parts</a>:</p>
+  <ul>
+    <li><strong>Peer review.</strong> Editorial boards reviewed digital projects on British and American literature and culture of the
+    long nineteenth century (1770–1920).</li>
+    <li><strong>Collex.</strong> Its search interface, where readers could also save and tag objects and publish their own exhibits.</li>
+    <li><strong>Tools.</strong> Juxta, for collating different versions of a text, and Ivanhoe, a shared space for interpreting texts
+    and other cultural materials.</li>
+    <li><strong>Workshops.</strong> Summer workshops and NEH-funded institutes on building and evaluating digital scholarship.</li>
+  </ul>
+  <p>This prototype doesn't try to bring all of that back. If you're interested in the wider revival of NINES, including peer review
+  and its community, please ${ctx.site.revival_contact
+    ? `write to Laura Mandell at <a href="mailto:${esc(ctx.site.revival_contact)}">${esc(ctx.site.revival_contact)}</a>`
+    : "get in touch with Laura Mandell"}.</p>
+  <h2>What this site does</h2>
+  <p>This site does one thing: it gives the archives NINES brought together a single home again, and lets you compare them using the
+  catalog data that survives. One search covers records from the peer-reviewed projects, and you can narrow it by date, person, genre
+  and archive. The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing each one's dates, size,
+  subject, licence and whether its links still work.</p>
+  <p>Everything is built from openly available data and published as a static site. It costs nothing to host and needs no server to
+  keep running. Because this is a prototype, it will change.${ctx.site.repo
+    ? ` Suggestions and corrections are welcome as <a href="${esc(ctx.site.repo)}/issues">issues on GitHub</a>.` : ""}</p>
   <h2>What you are searching</h2>
   <ul>
     <li><strong>NINES core.</strong> ${fmt(ctx.indexed)} catalog records from ${ctx.arcCoreCount} peer-reviewed projects in ARC${ctx.harvested.length

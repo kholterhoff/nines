@@ -5,6 +5,10 @@ site:
   tagline: One search across reputable nineteenth-century archives.
   domain: nines.org          # written to dist/CNAME; set the DNS before relying on it
   base_path: /               # for local builds; the GitHub workflow sets this from the Pages settings
+  repo: https://github.com/kholterhoff/nines   # the About page sends suggestions to its issues
+  # Who to write to about the wider revival of NINES (peer review, community). Put an email address
+  # here to show it on the About page; while it is empty the page names Laura Mandell without one.
+  revival_contact: ""
 
 # ARC's catalog, hosted on Corpora at Texas A&M (CoDHR).
 corpora:
