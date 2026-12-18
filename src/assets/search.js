@@ -217,6 +217,8 @@ async function phraseMatchesFirst(run, phraseRun) {
   if (reordered.slice(0, PAGE).every((i, k) => i === coreHits[k])) return; // first page unchanged
   coreHits = reordered; coreShown = 0;
   $("core-results").innerHTML = "";
+  // Say so, for sighted readers who see the list change and for screen readers (the summary is a live region).
+  $("core-summary").textContent += " · exact phrase matches first";
   await moreCore(run);
 }
 function facetCounts(candidates, sel) {
@@ -248,7 +250,20 @@ const LINK_ORDER = ["good", "site_up", "mixed", "unverified", "subscription", "b
 const openFacets = new Set();
 let personFind = "";
 const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// The filter panel is redrawn after every change, which would drop keyboard focus to the top of the page.
+// Note which control had focus and put focus back on the same control (or the panel's summary) afterwards.
+function focusKey(el) {
+  if (!el || !$("core-facets").contains(el)) return null;
+  const d = el.dataset || {};
+  if (d.facet) return `input[data-facet="${d.facet}"][value="${CSS.escape(el.value)}"]`;
+  if (d.range) return `[data-range="${d.range}"]`;
+  if (d.find) return `[data-find="${d.find}"]`;
+  if (d.toggle) return `[data-toggle="${d.toggle}"]`;
+  if (d.rangeApply !== undefined) return "[data-range-apply]";
+  return "#facet-details > summary"; // the panel toggle, or the results summary when that can't take focus
+}
 function renderFacets(counts) {
+  const keep = focusKey(document.activeElement);
   const years = `<fieldset class="range"><legend>Years</legend>
     <label><span class="visually-hidden">From year</span><input type="number" data-range="from" min="400" max="2100" inputmode="numeric" placeholder="from" value="${esc(state.from)}"></label>
     <span>–</span>
@@ -280,6 +295,13 @@ function renderFacets(counts) {
     <summary>Filter results${n ? ` (${n})` : ""}</summary>${clear}${html}</details>`;
   $("facet-details").addEventListener("toggle", (e) => { filtersOpen = e.target.open; });
   if (personFind) findPeople(personFind);
+  if (keep) {
+    const el = $("core-facets").querySelector(keep);
+    if (el) { if (el.closest("li")?.hidden) el.closest("li").hidden = false; el.focus({ preventScroll: true }); }
+    // The control is gone (e.g. "Clear filters") or can't take focus (the panel toggle is hidden on wide
+    // screens): go to the results summary, which also announces the new count.
+    if (document.activeElement !== el) $("core-summary").focus({ preventScroll: true });
+  }
 }
 function findPeople(text) {
   const box = document.querySelector('#core-facets fieldset[data-key="person"]');
@@ -471,6 +493,8 @@ async function searchArc(next = false) {
 }
 $("arc-more").addEventListener("click", () => searchArc(true));
 $("panel-arc").addEventListener("click", (e) => {
+  // These controls disappear when used, so send focus to the results summary that announces the new results.
+  if (e.target.closest("[data-arc-archive], [data-arc-genre], #arc-unscope, #arc-loosen, #arc-adv-reset")) $("arc-summary").focus({ preventScroll: true });
   const chip = e.target.closest("[data-arc-archive]");
   if (chip) { state.arcArchive = chip.dataset.arcArchive; writeUrl(true); searchArc(); }
   if (e.target.id === "arc-unscope") { state.arcArchive = ""; writeUrl(true); searchArc(); }

@@ -54,7 +54,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem
   color: #fff; cursor: pointer; }
 .search-form.compact input[type="search"] { font-size: 1rem; padding: 0.5rem 0.7rem; }
 .search-form.compact button { padding: 0.5rem 0.9rem; }
-@media (prefers-color-scheme: dark) { .search-form button, .more { color: #17140f; } }
+@media (prefers-color-scheme: dark) { .search-form button, .more, .adv-actions button[type="submit"] { color: #17140f; } }
 
 /* tabs */
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; overflow-x: auto; }
@@ -119,7 +119,7 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .filters input[type="search"], .filters select { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius);
   background: var(--panel); color: var(--ink); }
 #dir-count { color: var(--muted); font-size: 0.9rem; }
-.archive-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.archive-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
 .archive-card { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.1rem; }
 .archive-card h2 { font-size: 1.1rem; margin: 0 0 0.3rem; }
 .archive-card h2 a { color: var(--ink); text-decoration: none; }
@@ -156,7 +156,7 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 /* Advanced search panel */
 .advanced { border: 1px solid var(--rule); border-radius: 6px; padding: 0.4rem 0.9rem; margin: 0 0 1rem; }
 .advanced > summary { cursor: pointer; font-family: var(--serif); font-weight: 600; padding: 0.3rem 0; }
-.adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.7rem 1rem; margin: 0.6rem 0; align-items: end; }
+.adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.7rem 1rem; margin: 0.6rem 0; align-items: end; }
 .adv-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
 .adv-grid label.wide { grid-column: 1 / -1; }
 .adv-grid label.check { flex-direction: row; align-items: center; gap: 0.4rem; }
@@ -177,3 +177,15 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .adv-actions button[type="submit"] { padding: 0.5rem 1rem; }
 .chips-label { font-size: 0.85rem; color: var(--muted); align-self: center; }
 .facet-note { margin: 0 0 0.35rem; }
+
+/* Reflow at 320px wide (WCAG 1.4.10): long URLs and names wrap, and form fields may shrink. */
+body { overflow-wrap: break-word; }
+.ext, .facts dd, .archive-card .meta { overflow-wrap: anywhere; }
+.search-form input[type="search"] { min-width: 0; }
+.archive-grid > * { min-width: 0; }
+
+/* Skip link: hidden until focused with the keyboard */
+.skip-link { position: absolute; left: 0.5rem; top: -3rem; z-index: 10; padding: 0.5rem 0.9rem; background: var(--panel);
+  color: var(--accent); border: 2px solid var(--accent); border-radius: var(--radius); }
+.skip-link:focus { top: 0.5rem; }
+main:focus { outline: none; }

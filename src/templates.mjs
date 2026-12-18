@@ -18,11 +18,12 @@ function layout(ctx, { title, body, active, scripts = [] }) {
 <link rel="stylesheet" href="${b}style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="${b}"><span class="brand-mark">NINES</span><span class="brand-sub">${esc(ctx.site.subtitle)}</span></a>
-  <nav class="site-nav">${nav}</nav>
+  <nav class="site-nav" aria-label="Site">${nav}</nav>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
 ${body}
 </main>
 <footer class="site-footer">
@@ -54,10 +55,11 @@ export function searchPage(ctx) {
 </div>
 
 <section id="panel-core" role="tabpanel" aria-labelledby="tab-core" class="panel" hidden>
+  <h2 class="visually-hidden">Results from the NINES core</h2>
   <div class="results-layout">
     <aside class="facets" id="core-facets" aria-label="Filter results"></aside>
     <div>
-      <div class="results-head"><p id="core-summary" aria-live="polite"></p>
+      <div class="results-head"><p id="core-summary" aria-live="polite" tabindex="-1"></p>
         <label class="sort">Sort <select id="core-sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
       </div>
       <ol class="results" id="core-results"></ol>
@@ -67,6 +69,7 @@ export function searchPage(ctx) {
 </section>
 
 <section id="panel-arc" role="tabpanel" aria-labelledby="tab-arc" class="panel" hidden>
+  <h2 class="visually-hidden">Results from the full ARC catalog</h2>
   <p class="panel-note">Live results from ARC's catalog of 850,000+ NINES records at Texas A&amp;M, including library catalogs and
   subscription collections. Many older links no longer resolve; where an archive's links are known to be broken, an archived copy is offered.</p>
   <details class="advanced" id="arc-advanced">
@@ -87,7 +90,7 @@ export function searchPage(ctx) {
     <p class="small">Every word in a field must match; put a phrase in quotes, and end a word with * to match its beginning
     (<code>sonnet*</code>). Fields combine with the main search box above.</p>
   </details>
-  <div class="results-head"><p id="arc-summary" aria-live="polite"></p></div>
+  <div class="results-head"><p id="arc-summary" aria-live="polite" tabindex="-1"></p></div>
   <div class="chips" id="arc-archives"></div>
   <div class="chips" id="arc-genres"></div>
   <ol class="results" id="arc-results"></ol>
@@ -95,6 +98,7 @@ export function searchPage(ctx) {
 </section>
 
 <section id="panel-launch" role="tabpanel" aria-labelledby="tab-launch" class="panel" hidden>
+  <h2 class="visually-hidden">Search inside the archives</h2>
   <p class="panel-note">Run the same search on each archive's own site. These links use the archive's search page where we know it,
   and otherwise a web search limited to that site.</p>
   <ul class="launcher" id="launcher"></ul>
@@ -164,7 +168,7 @@ export function archivePage(ctx, a, indexedCount) {
   const own = a.search_url
     ? `<p><a href="${esc(a.search_url.replace(/[?&][^?&]*\{q\}.*$/, ""))}">Use the archive's own search →</a></p>` : "";
   const body = `
-<nav class="crumbs"><a href="${ctx.base}archives/">Archives</a> / ${esc(a.category)}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${ctx.base}archives/">Archives</a> / ${esc(a.category)}</nav>
 <section class="page-head">
   <h1>${esc(a.name)}</h1>
   ${a.description ? `<p class="lede">${esc(a.description)}</p>` : ""}

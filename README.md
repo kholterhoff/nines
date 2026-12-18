@@ -148,6 +148,16 @@ checks and puts the table on the run's summary page; a failure marks the run but
 The **Record links** filter in the core search comes from each archive's latest link check (see "Link health"),
 not from checking each record.
 
+## Accessibility
+
+The site aims for WCAG 2.2 AA. As of December 2026 the search, ARC, archive-directory, archive and About pages
+pass an [axe-core](https://github.com/dequelabs/axe-core) scan (WCAG 2.0–2.2 A/AA and best-practice rules) in
+both light and dark mode, have no sideways scrolling at 320 px wide, and were checked by keyboard: a skip link,
+filters that keep keyboard focus when the panel redraws (or move it to the results summary, a live region, when
+the control goes away), and tabs operated with the arrow keys. Not yet done: a full pass with a screen reader
+(VoiceOver/NVDA) and 200% text-only zoom. When changing the search page, keep focus where the reader was after
+anything redraws, and keep new buttons at 4.5:1 contrast in both colour schemes.
+
 ## Publishing
 
 1. Push this repository to GitHub.
