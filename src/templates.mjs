@@ -1,0 +1,197 @@
+// HTML templates for the static pages. Plain template literals; everything dynamic is escaped.
+import { esc, LINK_LABELS } from "./shared.mjs";
+
+const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
+
+function layout(ctx, { title, body, active, scripts = [] }) {
+  const b = ctx.base;
+  const nav = [["", "Search"], ["archives/", "Archives"], ["about/", "About"]]
+    .map(([href, label]) => `<a href="${b}${href}"${active === label ? ' aria-current="page"' : ""}>${label}</a>`)
+    .join("");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title ? `${title} · ${ctx.site.title}` : `${ctx.site.title}: ${ctx.site.subtitle}`)}</title>
+<meta name="description" content="${esc(ctx.site.tagline)}">
+<link rel="stylesheet" href="${b}style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="${b}"><span class="brand-mark">NINES</span><span class="brand-sub">${esc(ctx.site.subtitle)}</span></a>
+  <nav class="site-nav">${nav}</nav>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer">
+  <p>Catalog data from the <a href="https://arc.dh.tamu.edu/">Advanced Research Consortium</a> (ARC), hosted at Texas A&amp;M's
+  <a href="https://codhr.dh.tamu.edu/">Center of Digital Humanities Research</a>. Records link to the archives that hold them.</p>
+</footer>
+${scripts.map((s) => `<script type="module" src="${b}${s}"></script>`).join("\n")}
+</body>
+</html>`;
+}
+
+export function searchPage(ctx) {
+  const body = `
+<section class="hero">
+  <h1>${esc(ctx.site.tagline)}</h1>
+  <form class="search-form" id="search-form" role="search">
+    <label class="visually-hidden" for="q">Search</label>
+    <input id="q" name="q" type="search" autocomplete="off" placeholder="Search titles, people, archives…" autofocus>
+    <button type="submit">Search</button>
+  </form>
+  <p class="hero-note">Searches <strong>${fmt(ctx.indexed)}</strong> records from ${ctx.coreCount} peer-reviewed projects,
+  the full ARC catalog, and the archives' own search pages.</p>
+</section>
+
+<div class="tabs" role="tablist" id="tabs" hidden>
+  <button role="tab" id="tab-core" aria-controls="panel-core" aria-selected="true">NINES core <span class="count" data-count="core"></span></button>
+  <button role="tab" id="tab-arc" aria-controls="panel-arc" aria-selected="false">Full ARC catalog <span class="count" data-count="arc"></span></button>
+  <button role="tab" id="tab-launch" aria-controls="panel-launch" aria-selected="false">Search inside the archives</button>
+</div>
+
+<section id="panel-core" role="tabpanel" aria-labelledby="tab-core" class="panel" hidden>
+  <div class="results-layout">
+    <aside class="facets" id="core-facets" aria-label="Filter results"></aside>
+    <div>
+      <div class="results-head"><p id="core-summary" aria-live="polite"></p>
+        <label class="sort">Sort <select id="core-sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
+      </div>
+      <ol class="results" id="core-results"></ol>
+      <button class="more" id="core-more" hidden>Show more</button>
+    </div>
+  </div>
+</section>
+
+<section id="panel-arc" role="tabpanel" aria-labelledby="tab-arc" class="panel" hidden>
+  <p class="panel-note">Live results from ARC's catalog of 850,000+ NINES records at Texas A&amp;M, including library catalogs and
+  subscription collections. Many older links no longer resolve; where an archive's links are known to be broken, an archived copy is offered.</p>
+  <div class="results-head"><p id="arc-summary" aria-live="polite"></p></div>
+  <div class="chips" id="arc-archives"></div>
+  <ol class="results" id="arc-results"></ol>
+  <button class="more" id="arc-more" hidden>Show more</button>
+</section>
+
+<section id="panel-launch" role="tabpanel" aria-labelledby="tab-launch" class="panel" hidden>
+  <p class="panel-note">Run the same search on each archive's own site. These links use the archive's search page where we know it,
+  and otherwise a web search limited to that site.</p>
+  <ul class="launcher" id="launcher"></ul>
+</section>`;
+  return layout(ctx, { body, active: "Search", scripts: ["search.js"] });
+}
+
+export function directoryPage(ctx) {
+  const cats = [...new Set(ctx.archives.map((a) => a.category))].sort();
+  const rows = ctx.archives
+    .map((a) => `<li class="archive-card" data-name="${esc(a.name.toLowerCase())}" data-category="${esc(a.category)}"
+      data-links="${esc(a.health.links)}" data-open="${a.open_access_pct ?? ""}" data-core="${a.core}">
+  <h2><a href="${ctx.base}archives/${esc(a.file)}/">${esc(a.name)}</a></h2>
+  <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${a.years[0]}–${a.years[1]}` : ""} · ${fmt(a.records)} records</p>
+  <p class="badges"><span class="badge links-${esc(a.health.links)}">${esc(LINK_LABELS[a.health.links])}</span>${a.core ? '<span class="badge core">In NINES core index</span>' : ""}${a.open_access_pct === 100 ? '<span class="badge open">Open access</span>' : a.open_access_pct === 0 ? '<span class="badge">Subscription</span>' : ""}</p>
+</li>`)
+    .join("\n");
+  const body = `
+<section class="page-head">
+  <h1>Archives</h1>
+  <p>${ctx.archives.length} collections contribute records to NINES through ARC. Projects marked <em>In NINES core index</em> are searchable
+  directly on this site; the rest are reached through the live ARC catalog.</p>
+</section>
+<form class="filters" id="dir-filters">
+  <input type="search" id="dir-q" placeholder="Filter by name" aria-label="Filter archives by name">
+  <select id="dir-cat" aria-label="Category"><option value="">All categories</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
+  <select id="dir-links" aria-label="Link status"><option value="">Any link status</option>${Object.entries(LINK_LABELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+  <label><input type="checkbox" id="dir-open"> Open access only</label>
+  <span id="dir-count" aria-live="polite"></span>
+</form>
+<ul class="archive-list" id="archive-list">
+${rows}
+</ul>`;
+  return layout(ctx, { title: "Archives", body, active: "Archives", scripts: ["directory.js"] });
+}
+
+export function archivePage(ctx, a, indexedCount) {
+  const s = a.stats || {};
+  const p = a.health?.record_links_pct;
+  const bar = p
+    ? `<div class="healthbar" role="img" aria-label="Sampled record links">${[
+        ["resolve", "reach the record"], ["likely_resolve", "probably reach it"], ["fixable_by_rule", "fixed by a URL rule"],
+        ["paywall", "behind a subscription login"], ["generic_page", "land on a general page"], ["unverified", "unverified"], ["dead", "broken"],
+      ].filter(([k]) => p[k]).map(([k, label]) => `<span class="seg seg-${k}" style="flex:${p[k]}" title="${p[k]}% ${label}"></span>`).join("")}</div>
+      <ul class="legend">${Object.entries(p).filter(([, v]) => v).map(([k, v]) => `<li><span class="dot seg-${k}"></span>${v}% ${esc({ resolve: "reach the record", likely_resolve: "probably reach it", fixable_by_rule: "fixed by a URL rule", paywall: "subscription login", generic_page: "general page", unverified: "unverified", dead: "broken" }[k])}</li>`).join("")}</ul>
+      <p class="small">Based on ${a.health.record_links_sampled} sampled links, checked ${esc(a.health.checked)}.${a.health.note ? ` ${esc(a.health.note)}.` : ""}</p>`
+    : "<p>Record links have not been checked yet.</p>";
+  const searchAction = a.core
+    ? `<form class="search-form compact" action="${ctx.base}" method="get">
+        <input type="hidden" name="archive" value="${esc(a.name)}">
+        <input name="q" type="search" placeholder="Search ${esc(a.name)}" aria-label="Search this archive's records">
+        <button type="submit">Search records</button></form>`
+    : `<form class="search-form compact" action="${ctx.base}" method="get">
+        <input type="hidden" name="tab" value="arc"><input type="hidden" name="arc_archive" value="${esc(a.corpora_archive_id)}">
+        <input name="q" type="search" placeholder="Search ${esc(a.name)} in the ARC catalog" aria-label="Search this archive in the ARC catalog">
+        <button type="submit">Search ARC catalog</button></form>`;
+  const own = a.search_url
+    ? `<p><a href="${esc(a.search_url.replace(/[?&][^?&]*\{q\}.*$/, ""))}">Use the archive's own search →</a></p>` : "";
+  const body = `
+<nav class="crumbs"><a href="${ctx.base}archives/">Archives</a> / ${esc(a.category)}</nav>
+<section class="page-head">
+  <h1>${esc(a.name)}</h1>
+  ${a.description ? `<p class="lede">${esc(a.description)}</p>` : ""}
+  ${a.homepage ? `<p><a class="ext" href="${esc(a.homepage)}">${esc(a.homepage.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a> <span class="badge links-${esc(a.health_summary.links)}">${esc(LINK_LABELS[a.health_summary.links])}</span></p>` : ""}
+</section>
+<div class="archive-grid">
+  <section>
+    <h2>Search</h2>
+    ${searchAction}
+    ${own}
+    <h2>Record links</h2>
+    ${bar}
+  </section>
+  <aside class="facts">
+    <dl>
+      <dt>Category</dt><dd>${esc(a.collection ? `${a.category} › ${a.collection}` : a.category)}</dd>
+      <dt>Records in ARC</dt><dd>${fmt(s.records_in_arc)}</dd>
+      ${indexedCount != null ? `<dt>In NINES core index</dt><dd>${fmt(indexedCount)}</dd>` : ""}
+      ${s.years ? `<dt>Most records dated</dt><dd>${s.years[0]}–${s.years[1]}</dd>` : ""}
+      ${s.open_access_pct != null ? `<dt>Open access</dt><dd>${s.open_access_pct}% of records</dd>` : ""}
+      ${s.top_genres?.length ? `<dt>Main genres</dt><dd>${esc(s.top_genres.join(", "))}</dd>` : ""}
+      ${s.top_types?.length ? `<dt>Main types</dt><dd>${esc(s.top_types.join(", "))}</dd>` : ""}
+    </dl>
+    <p class="small">Details come from <code>data/archives/${esc(a.file)}.yaml</code>.</p>
+  </aside>
+</div>`;
+  return layout(ctx, { title: a.name, body, active: "Archives" });
+}
+
+export function aboutPage(ctx) {
+  const body = `
+<section class="page-head prose">
+  <h1>About</h1>
+  <p>NINES (Nineteenth-Century Scholarship Online) gathers reputable digital archives of nineteenth-century material and makes them
+  searchable in one place. This site is a static rebuild of that service: it runs without a server, costs nothing to host, and can be
+  maintained through pull requests.</p>
+  <h2>What you are searching</h2>
+  <ul>
+    <li><strong>NINES core.</strong> ${fmt(ctx.indexed)} catalog records from ${ctx.coreCount} peer-reviewed projects, indexed with
+    <a href="https://pagefind.app/">Pagefind</a> and searched entirely in your browser.</li>
+    <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
+    library catalogs, journal indexes and subscription collections.</li>
+    <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
+    newest material.</li>
+  </ul>
+  <h2>Links that no longer work</h2>
+  <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in a December 2026 check.
+  Some moved sites are fixed automatically with URL rules; where an archive's links are mostly broken, results offer an archived copy from the
+  Internet Archive.</p>
+  <h2>Credits</h2>
+  <p>Catalog data: the Advanced Research Consortium (ARC) and its contributing projects, served from Corpora at Texas A&amp;M's Center of Digital
+  Humanities Research, used with permission.</p>
+</section>`;
+  return layout(ctx, { title: "About", body, active: "About" });
+}
+
+export function notFoundPage(ctx) {
+  return layout(ctx, { title: "Not found", body: `<section class="page-head"><h1>Page not found</h1><p><a href="${ctx.base}">Go to search</a></p></section>` });
+}

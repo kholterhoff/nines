@@ -1,0 +1,33 @@
+name: 'Project MUSE: American Literary History'
+handle: muse-alh
+corpora_archive_id: 5f68de7587ac1c009f2d440e
+category: Journals
+collection: Project MUSE
+homepage: http://muse.jhu.edu/journals/american_literary_history/
+search_url: null
+description: null
+stats:
+  records_in_arc: 397
+  years:
+    - 2000
+    - 2007
+  open_access_pct: 0
+  top_genres:
+    - Criticism
+    - Review
+  top_types:
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 100
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: "URL has changed" stub naming new /article/{n} URL'
+include: true

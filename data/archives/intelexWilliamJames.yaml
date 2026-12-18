@@ -1,0 +1,32 @@
+name: The Works of William James
+handle: intelexWilliamJames
+corpora_archive_id: 5f68de7587ac1c009f2d4414
+category: Other Digital Collections
+collection: InteLex
+homepage: https://www.nlx.com/collections/66
+search_url: null
+description: null
+stats:
+  records_in_arc: 2621
+  years:
+    - 1804
+    - 1894
+  open_access_pct: 0
+  top_genres:
+    - Philosophy
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: InteLex subscriber-only notice, record id dropped'
+include: true

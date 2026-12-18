@@ -1,0 +1,32 @@
+name: The Brooklyn Museum on Flickr Commons
+handle: brooklynCommons
+corpora_archive_id: 5f68de7587ac1c009f2d43fe
+category: Other Digital Collections
+collection: null
+homepage: http://www.flickr.com/people/brooklyn_museum/
+search_url: null
+description: null
+stats:
+  records_in_arc: 1014
+  years:
+    - 1890
+    - 1899
+  open_access_pct: 100
+  top_genres:
+    - Visual Art
+  top_types:
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: error 404
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true

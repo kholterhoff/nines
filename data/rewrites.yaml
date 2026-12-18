@@ -1,0 +1,19 @@
+# URL rewrite rules applied to record links at build time and in the live ARC panel.
+# Each rule is a JavaScript regular expression and a replacement string ($1, $2... refer to groups).
+# Add a rule only after checking in a browser that the rewritten URL reaches the right record,
+# and note how and when it was verified.
+
+- archive: estc
+  match: '^https?://estc\.bl\.uk/(\w+)$'
+  replace: 'https://data.cerl.org/estc/$1'
+  verified: 2026-12-18, estc.bl.uk/N20399 -> data.cerl.org/estc/N20399 shows the Johnson "Lives" record
+
+- archive: rossetti
+  match: '^https?://(?:www\.)?rossettiarchive\.org/(.*)$'
+  replace: 'https://rossettiarchive.iath.virginia.edu/$1'
+  verified: 2026-12-18, the old host already redirects here; rewriting skips the hop
+
+- archive: '*'
+  match: '^http://(www\.)?(jstor\.org|muse\.jhu\.edu|flickr\.com|blakearchive\.org|eapoe\.org|visualhaggard\.org)/(.*)$'
+  replace: 'https://$1$2/$3'
+  verified: 2026-12-18, these hosts redirect http to https with the path intact

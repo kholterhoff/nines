@@ -1,0 +1,78 @@
+# Build the site and publish it to GitHub Pages.
+#
+# - On push to main: rebuild using the cached ARC records (fetching them only if no cache exists).
+# - Weekly, or when run by hand with "refresh" ticked: fetch fresh records from ARC's catalog first.
+#
+# The built site goes to Pages as an artifact, so the ~100k generated files are never committed to git.
+# One-time setup: repository Settings > Pages > Source: "GitHub Actions".
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Fetch fresh records from the ARC catalog
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Restore cached ARC records
+        id: records
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: arc-records-${{ hashFiles('data/archives/**', 'data/config.yaml') }}-${{ github.run_id }}
+          restore-keys: arc-records-${{ hashFiles('data/archives/**', 'data/config.yaml') }}-
+
+      - name: Fetch records from the ARC catalog
+        if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh
+        run: npm run fetch
+
+      - name: Save ARC records cache
+        if: steps.records.outputs.cache-matched-key == '' || github.event_name == 'schedule' || inputs.refresh
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: arc-records-${{ hashFiles('data/archives/**', 'data/config.yaml') }}-${{ github.run_id }}
+
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

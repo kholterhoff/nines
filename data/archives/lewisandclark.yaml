@@ -1,0 +1,34 @@
+name: The Journals of the Lewis and Clark Expedition Online
+handle: lewisandclark
+corpora_archive_id: 5f68de7687ac1c009f2d441b
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://lewisandclarkjournals.unl.edu/
+search_url: null
+description: null
+stats:
+  records_in_arc: 1095
+  years:
+    - 1803
+    - 1806
+  open_access_pct: 100
+  top_genres:
+    - Nonfiction
+    - Paratext
+    - Historiography
+  top_types:
+    - Manuscript
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

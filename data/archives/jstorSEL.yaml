@@ -1,0 +1,33 @@
+name: "SEL: Studies in English Literature 1500–1900"
+handle: jstorSEL
+corpora_archive_id: 5f64d826cdff55009fd2c651
+category: Journals
+collection: JSTOR
+homepage: null
+search_url: null
+description: null  # name and category supplied 2026-12-18; ARC's record for this archive has none
+stats:
+  records_in_arc: 2449
+  years:
+    - 1964
+    - 2008
+  open_access_pct: 0
+  top_genres:
+    - Criticism
+    - Paratext
+  top_types:
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: no url
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: JSTOR article page'
+include: true

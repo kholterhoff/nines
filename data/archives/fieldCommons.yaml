@@ -1,0 +1,33 @@
+name: The Field Museum Library on Flickr Commons
+handle: fieldCommons
+corpora_archive_id: 5f64c4f57d9399005f813833
+category: Other Digital Collections
+collection: null
+homepage: https://www.flickr.com/people/field_museum_library/
+search_url: null
+description: null
+stats:
+  records_in_arc: 535
+  years:
+    - 1893
+    - 1905
+  open_access_pct: 100
+  top_genres:
+    - Photograph
+    - Visual Art
+  top_types:
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

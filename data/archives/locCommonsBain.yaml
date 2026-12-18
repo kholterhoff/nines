@@ -1,0 +1,34 @@
+name: 'Library of Congress: George Grantham Bain Collection'
+handle: locCommonsBain
+corpora_archive_id: 5f64ef97cdff55009fd2fe55
+category: Other Digital Collections
+collection: Library of Congress
+homepage: https://www.flickr.com/people/library_of_congress/
+search_url: null
+description: null
+stats:
+  records_in_arc: 8813
+  years:
+    - 1910
+    - 1915
+  open_access_pct: 100
+  top_genres:
+    - Visual Art
+    - Photograph
+  top_types:
+    - Physical Object
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

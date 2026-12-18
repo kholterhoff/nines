@@ -1,0 +1,36 @@
+name: ECCO
+handle: ECCO
+corpora_archive_id: 5f64ef99cdff55009fd2fe87
+category: Other Digital Collections
+collection: null
+homepage: >-
+  https://galeapps.gale.com/apps/auth?userGroupName=&g-state=TJJCylkJBSFhL0DdrpZrRN5oNyLTPLCrfReh2SMVfUv9Qy3qwavLJl6bhNPSdJP6ONel5llKWsruNCLyDXRqXg%3D%3D&prodId=ECCO
+search_url: null
+description: null
+stats:
+  records_in_arc: 60321
+  years:
+    - 1782
+    - 1800
+  open_access_pct: 0
+  top_genres:
+    - Citation
+    - Travel Writing
+    - Nonfiction
+  top_types:
+    - Codex
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

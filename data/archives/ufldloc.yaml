@@ -1,0 +1,35 @@
+name: Digital Library of the Caribbean
+handle: ufldloc
+corpora_archive_id: 5f68de7687ac1c009f2d4428
+category: Other Digital Collections
+collection: University of Florida Digital Collections
+homepage: http://ufdcweb1.uflib.ufl.edu/ufdc/?n=dloc&a=dloc1&m=hhh
+search_url: null
+description: null
+stats:
+  records_in_arc: 208
+  years:
+    - 1801
+    - 1897
+  open_access_pct: 100
+  top_genres:
+    - Reference Works
+    - Nonfiction
+    - Historiography
+  top_types:
+    - Map
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: unreachable
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 100
+    unverified: 0
+    dead: 0
+  note: null
+include: true

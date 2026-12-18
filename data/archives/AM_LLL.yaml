@@ -1,0 +1,33 @@
+name: London Low Life
+handle: AM_LLL
+corpora_archive_id: 621d93f04e180ef646a7c080
+category: Other Digital Collections
+collection: Adam Matthew Digital
+homepage: https://www.amdigital.co.uk/primary-sources/london-low-life
+search_url: null
+description: null
+stats:
+  records_in_arc: 1423
+  years: null
+  open_access_pct: 0
+  top_genres:
+    - Ephemera
+    - Visual Art
+    - Nonfiction
+  top_types:
+    - Pamphlet
+    - Illustration
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: Adam Matthew login wall (record id kept in returnUrl)'
+include: true

@@ -1,0 +1,33 @@
+name: Letters of Christina Rossetti
+handle: rotunda_c-rossetti
+corpora_archive_id: 5f64ef98cdff55009fd2fe83
+category: Peer-Reviewed Projects
+collection: Rotunda Imprint, University of Virginia
+homepage: http://rotunda.upress.virginia.edu/crossetti
+search_url: null
+description: null
+stats:
+  records_in_arc: 2125
+  years:
+    - 1850
+    - 1892
+  open_access_pct: 0
+  top_genres:
+    - Correspondence
+  top_types:
+    - Manuscript
+    - Interactive Resource
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: Rotunda subscriber login'
+include: true

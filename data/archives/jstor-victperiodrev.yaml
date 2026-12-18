@@ -1,0 +1,32 @@
+name: Victorian Periodicals Review
+handle: jstor-victperiodrev
+corpora_archive_id: 5f68de7587ac1c009f2d4400
+category: Journals
+collection: JSTOR
+homepage: https://www.jstor.org/journal/victperiodrev
+search_url: null
+description: null
+stats:
+  records_in_arc: 1369
+  years:
+    - 1981
+    - 2007
+  open_access_pct: 0
+  top_genres:
+    - Criticism
+  top_types:
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: JSTOR article page'
+include: true

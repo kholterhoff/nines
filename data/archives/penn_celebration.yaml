@@ -1,0 +1,34 @@
+name: A Celebration of Women Writers
+handle: penn_celebration
+corpora_archive_id: 5f68de7587ac1c009f2d440c
+category: Other Digital Collections
+collection: University of Pennsylvania
+homepage: https://digital.library.upenn.edu:443/women/writers.html
+search_url: null
+description: null
+stats:
+  records_in_arc: 125
+  years:
+    - 1802
+    - 1922
+  open_access_pct: 100
+  top_genres:
+    - Fiction
+    - Nonfiction
+    - Life Writing
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

@@ -1,0 +1,32 @@
+name: Ohio State University Digital Editions
+handle: osu_rbms_ulman
+corpora_archive_id: 5f623f2852023c009d731075
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://kb.osu.edu/collections/b3e173c8-4960-5593-8c02-cade8af14130
+search_url: null
+description: null
+stats:
+  records_in_arc: 1
+  years:
+    - 1862
+    - 1862
+  open_access_pct: 100
+  top_genres:
+    - Life Writing
+  top_types:
+    - Manuscript
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 1
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

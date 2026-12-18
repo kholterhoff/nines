@@ -1,0 +1,32 @@
+name: Everyday Life & Women in America c.1800-1920
+handle: AM_EL
+corpora_archive_id: 621e5b404e180ef646a8346b
+category: Other Digital Collections
+collection: Adam Matthew Digital
+homepage: https://www.everydaylife.amdigital.co.uk
+search_url: null
+description: null
+stats:
+  records_in_arc: 735
+  years: null
+  open_access_pct: 0
+  top_genres:
+    - Nonfiction
+    - Ephemera
+  top_types:
+    - Pamphlet
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: Adam Matthew login wall (record id kept in returnUrl)'
+include: true

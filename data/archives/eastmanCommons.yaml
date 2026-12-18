@@ -1,0 +1,32 @@
+name: George Eastman House on Flickr Commons
+handle: eastmanCommons
+corpora_archive_id: 5f68de7687ac1c009f2d4439
+category: Other Digital Collections
+collection: null
+homepage: https://www.flickr.com/people/george_eastman_house/
+search_url: null
+description: null
+stats:
+  records_in_arc: 441
+  years:
+    - 1843
+    - 1909
+  open_access_pct: 100
+  top_genres:
+    - Photograph
+  top_types:
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

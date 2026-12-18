@@ -1,0 +1,35 @@
+name: The Ambrose Bierce Project
+handle: bierce
+corpora_archive_id: 6205520b9ea425dcc9fa5f45
+category: Peer-Reviewed Projects
+collection: null
+homepage: http://www.ambrosebierce.org/main.html
+search_url: null
+description: null
+stats:
+  records_in_arc: 198
+  years:
+    - 1873
+    - 2007
+  open_access_pct: 100
+  top_genres:
+    - Fiction
+    - Photograph
+    - Criticism
+  top_types:
+    - Periodical
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: unreachable
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true

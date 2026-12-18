@@ -1,0 +1,33 @@
+name: The Journals of Mary Shelley
+handle: intelexShelleyJournals
+corpora_archive_id: 620d68560b1a47d79dea4c1f
+category: Other Digital Collections
+collection: InteLex
+homepage: https://pinfo.nlx.com/collections/110
+search_url: null
+description: null
+stats:
+  records_in_arc: 268
+  years:
+    - 1804
+    - 1894
+  open_access_pct: 0
+  top_genres:
+    - Correspondence
+    - Life Writing
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: InteLex subscriber-only notice, record id dropped'
+include: true

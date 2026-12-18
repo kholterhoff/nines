@@ -1,0 +1,34 @@
+name: The French Book Trade in Enlightenment Europe, 1769-1794
+handle: fbtee_stn
+corpora_archive_id: 5f6c8eafc8329400a01ac9b7
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://ahc.leeds.ac.uk/english-research-innovation
+search_url: null
+description: null
+stats:
+  records_in_arc: 3838
+  years:
+    - 1705
+    - 1794
+  open_access_pct: 100
+  top_genres:
+    - Nonfiction
+    - Fiction
+    - Poetry
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: 'browser: 403 on interface path'
+include: true

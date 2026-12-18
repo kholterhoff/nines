@@ -1,0 +1,33 @@
+name: Wright American Fiction
+handle: WrightAmFic
+corpora_archive_id: 6213c1ba8aed58d592c90ef3
+category: Other Digital Collections
+collection: null
+homepage: >-
+  http://www.letrs.indiana.edu/cgi/t/text/text-idx?c=wright2;cc=wright2;sid=2fda8248a5b314bdf2fe730e6a46ca2d;tpl=home.tpl
+search_url: null
+description: null
+stats:
+  records_in_arc: 2839
+  years:
+    - 1805
+    - 1894
+  open_access_pct: 100
+  top_genres:
+    - Fiction
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: unreachable
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 100
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: PURL forwards to ID resolver, then bot check'
+include: true

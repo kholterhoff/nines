@@ -1,0 +1,31 @@
+name: Victorian Manuscripts from the Henry W. and Albert A. Berg Collection of The New York Public Library
+handle: AM_berg
+corpora_archive_id: 621d91d14e180ef646a7ae8b
+category: Other Digital Collections
+collection: Adam Matthew Digital
+homepage: https://www.amdigital.co.uk/primary-sources/literary-manuscripts-berg
+search_url: null
+description: null
+stats:
+  records_in_arc: 3192
+  years: null
+  open_access_pct: 0
+  top_genres:
+    - Correspondence
+    - Life Writing
+  top_types:
+    - Manuscript
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: Adam Matthew login wall (record id kept in returnUrl)'
+include: true

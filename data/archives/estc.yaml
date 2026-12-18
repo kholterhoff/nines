@@ -1,0 +1,35 @@
+name: English Short Title Catalogue
+handle: estc
+corpora_archive_id: 5f64ef97cdff55009fd2fe42
+category: Other Digital Collections
+collection: null
+homepage: https://data.cerl.org/estc?func=file&file_name=login-bl-list
+search_url: null
+description: null
+stats:
+  records_in_arc: 95850
+  years:
+    - 1782
+    - 1800
+  open_access_pct: 100
+  top_genres:
+    - Citation
+    - Travel Writing
+    - Nonfiction
+  top_types:
+    - Codex
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 100
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: lands on ESTC home; data.cerl.org/estc/{id} reaches record'
+include: true

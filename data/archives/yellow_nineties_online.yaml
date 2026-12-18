@@ -1,0 +1,35 @@
+name: The Yellow Nineties Online
+handle: yellow_nineties_online
+corpora_archive_id: 5f68de7587ac1c009f2d4404
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://1890s.ca
+search_url: null
+description: null
+stats:
+  records_in_arc: 795
+  years:
+    - 1894
+    - 2011
+  open_access_pct: 100
+  top_genres:
+    - Visual Art
+    - Fiction
+    - Paratext
+  top_types:
+    - Periodical
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true

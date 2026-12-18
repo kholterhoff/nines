@@ -1,0 +1,33 @@
+name: The London Stage Database
+handle: london_stage
+corpora_archive_id: 62194d9b4fe2c0a219b66e17
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://londonstagedatabase.uoregon.edu/
+search_url: null
+description: null
+stats:
+  records_in_arc: 9023
+  years:
+    - 2021
+    - 2021
+  open_access_pct: 100
+  top_genres:
+    - Performance
+    - Collection
+  top_types:
+    - Dataset
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 100
+    dead: 0
+  note: 'browser: human verification'
+include: true

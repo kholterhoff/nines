@@ -1,0 +1,35 @@
+name: William Morris Archive
+handle: morrisedition
+corpora_archive_id: 620d40a70b1a47d79dea36c6
+category: Peer-Reviewed Projects
+collection: null
+homepage: http://morrisedition.lib.uiowa.edu/index.html
+search_url: null
+description: null
+stats:
+  records_in_arc: 622
+  years:
+    - 1856
+    - 2007
+  open_access_pct: 100
+  top_genres:
+    - Poetry
+    - Visual Art
+    - Paratext
+  top_types:
+    - Codex
+    - Collection
+health:
+  checked: '2026-12-18'
+  homepage: unreachable
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true

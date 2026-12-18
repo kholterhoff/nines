@@ -1,0 +1,34 @@
+name: Caribbean Literature
+handle: cali
+corpora_archive_id: 6213ef118aed58d592c94fa2
+category: Other Digital Collections
+collection: Alexander Street Press
+homepage: https://www.proquest.com/litcollectioncali
+search_url: null
+description: null
+stats:
+  records_in_arc: 58112
+  years:
+    - 1938
+    - 2007
+  open_access_pct: 0
+  top_genres:
+    - Reference Works
+    - Unspecified
+    - Fiction
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 100
+    unverified: 0
+    dead: 0
+  note: null
+include: true

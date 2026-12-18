@@ -1,0 +1,22 @@
+# Site-wide settings for the NINES build.
+site:
+  title: NINES
+  subtitle: Nineteenth-Century Scholarship Online
+  tagline: One search across reputable nineteenth-century archives.
+  domain: nines.org          # written to dist/CNAME; set the DNS before relying on it
+  base_path: /               # change to /repo-name/ when serving from a github.io project URL
+
+# ARC's catalog, hosted on Corpora at Texas A&M (CoDHR).
+corpora:
+  host: https://corpora.dh.tamu.edu
+  corpus_id: 5f623b8eff276600a4f44553
+  nines_federation_id: 5f623f2952023c009d73107f
+  page_size: 1000            # max records per API call
+  window: 10000              # the API returns at most this many hits per query
+  delay_ms: 300              # pause between API calls; be a good neighbour
+
+# Which archives go into the static (Pagefind) index.
+# Everything else is still searchable through the live ARC catalog panel.
+core:
+  categories: ["Peer-Reviewed Projects"]
+  include_full_text: false   # roughly doubles the index for little gain (most texts are snippets)

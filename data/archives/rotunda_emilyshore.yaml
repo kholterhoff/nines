@@ -1,0 +1,34 @@
+name: 'Journal of Emily Shore: Revised and Expanded'
+handle: rotunda_emilyshore
+corpora_archive_id: 620d3ed60b1a47d79dea36b7
+category: Peer-Reviewed Projects
+collection: Rotunda Imprint, University of Virginia
+homepage: http://rotunda.upress.virginia.edu/EmilyShore/
+search_url: null
+description: null
+stats:
+  records_in_arc: 11
+  years:
+    - 1831
+    - 2006
+  open_access_pct: 18.2
+  top_genres:
+    - Life Writing
+    - Criticism
+  top_types:
+    - Manuscript
+    - Interactive Resource
+health:
+  checked: '2026-12-18'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: Rotunda subscriber login'
+include: true

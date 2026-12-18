@@ -1,0 +1,33 @@
+name: The Collected Letters of Samuel Taylor Coleridge
+handle: intelexColeridge
+corpora_archive_id: 5f6c8eafc8329400a01ac9d5
+category: Other Digital Collections
+collection: InteLex
+homepage: https://pinfo.nlx.com/collections/33
+search_url: null
+description: null
+stats:
+  records_in_arc: 2814
+  years:
+    - 1770
+    - 1832
+  open_access_pct: 0
+  top_genres:
+    - Correspondence
+  top_types:
+    - Manuscript
+    - Interactive Resource
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 100
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: InteLex subscriber-only notice, record id dropped'
+include: true

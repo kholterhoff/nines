@@ -1,0 +1,33 @@
+name: Dickinson Virtual Reference Shelf
+handle: dickinson
+corpora_archive_id: 5f64ef97cdff55009fd2fe4a
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://www.emilydickinson.org:443/
+search_url: null
+description: null
+stats:
+  records_in_arc: 600
+  years:
+    - 1890
+    - 1914
+  open_access_pct: 100
+  top_genres:
+    - Poetry
+    - Paratext
+  top_types:
+    - Codex
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true

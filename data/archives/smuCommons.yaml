@@ -1,0 +1,31 @@
+name: Southern Methodist University Library
+handle: smuCommons
+corpora_archive_id: 5f6c8eaec8329400a01ac9ad
+category: Other Digital Collections
+collection: null
+homepage: https://www.flickr.com/photos/smu_cul_digitalcollections/
+search_url: null
+description: null
+stats:
+  records_in_arc: 274
+  years:
+    - 1861
+    - 1909
+  open_access_pct: 100
+  top_genres:
+    - Visual Art
+  top_types: []
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: null
+include: true

@@ -1,0 +1,32 @@
+name: NYPL Digital Gallery
+handle: nypl
+corpora_archive_id: 62153d3c4fe2c0a219b56de6
+category: Other Digital Collections
+collection: New York Public Library
+homepage: https://digitalcollections.nypl.org/
+search_url: null
+description: null
+stats:
+  records_in_arc: 496
+  years:
+    - 1895
+    - 1921
+  open_access_pct: 100
+  top_genres:
+    - Visual Art
+  top_types:
+    - Still Image
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true

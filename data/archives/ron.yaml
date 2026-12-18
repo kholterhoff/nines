@@ -1,0 +1,32 @@
+name: Romanticism on the Net
+handle: ron
+corpora_archive_id: 5f6c8eafc8329400a01ac9c6
+category: Journals
+collection: null
+homepage: http://ravonjournal.org/
+search_url: null
+description: null
+stats:
+  records_in_arc: 500
+  years:
+    - 1996
+    - 2007
+  open_access_pct: 100
+  top_genres:
+    - Criticism
+  top_types:
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 100
+    dead: 0
+  note: 'browser: bot check'
+include: true

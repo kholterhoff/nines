@@ -1,0 +1,83 @@
+// Helpers used both by the Node build and in the browser.
+
+export const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// ARC's catalog sometimes stores text already HTML-escaped ("Copeland &amp; Day"); decode it once
+// so that esc() doesn't double it on display.
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+export function unescapeHtml(s) {
+  let t = String(s ?? "");
+  for (let k = 0; k < 3 && /&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(t); k++) {
+    t = t.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) =>
+      e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10))
+        : ENTITIES[e.toLowerCase()] ?? m);
+  }
+  return t;
+}
+export const clean = (s) => unescapeHtml(s).replace(/\s+/g, " ").trim();
+export const plural = (n, word) => `${Number(n).toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+
+const ROLES = {
+  AUT: "author", ART: "artist", EDT: "editor", PBL: "publisher", TRL: "translator", ETR: "etcher", EGR: "engraver",
+  RCP: "recipient", CRE: "creator", OWN: "owner", ILU: "illustrator", ILL: "illustrator", PHT: "photographer",
+  CMP: "composer", PRT: "printer", BKD: "book designer", ARC: "architect", CTG: "cartographer", LBT: "librettist",
+  CTB: "contributor", SCL: "sculptor", RPS: "repository", ACT: "actor", PRF: "performer", LYR: "lyricist",
+  ANN: "annotator", COM: "compiler", TRANS: "translator",
+};
+// "Rossetti, Dante Gabriel\n (AUT)" -> "Rossetti, Dante Gabriel (author)"
+export function cleanAgent(s) {
+  const t = clean(s);
+  return t.replace(/\s*\(([A-Z]{2,5})\)$/, (_, code) => (ROLES[code] ? ` (${ROLES[code]})` : ` (${code.toLowerCase()})`));
+}
+
+export function decadesOf(years) {
+  return [...new Set((years || []).map((y) => `${Math.floor(y / 10) * 10}s`))];
+}
+
+// Summarise an archive's link health (from data/archives/*.yaml) into short labels.
+export function healthSummary(a) {
+  const h = a.health || {};
+  const p = h.record_links_pct;
+  let links = "unknown";
+  if (p) {
+    const ok = (p.resolve || 0) + (p.likely_resolve || 0) + (p.fixable_by_rule || 0);
+    if (ok >= 60) links = "good";
+    else if ((p.dead || 0) >= 50) links = "broken";
+    else if ((p.paywall || 0) >= 50) links = "subscription";
+    else if ((p.unverified || 0) >= 50) links = "unverified";
+    else links = "mixed";
+  }
+  return { homepage: h.homepage || "unknown", links, checked: h.checked || null };
+}
+
+export const LINK_LABELS = {
+  good: "Links work",
+  mixed: "Some links work",
+  broken: "Most links broken",
+  subscription: "Subscription site",
+  unverified: "Links unverified",
+  unknown: "Not yet checked",
+};
+
+export function rewriteUrl(url, handle, rules) {
+  if (!url) return url;
+  for (const r of rules) {
+    if (r.archive !== "*" && r.archive !== handle) continue;
+    const re = r.re || (r.re = new RegExp(r.match));
+    if (re.test(url)) return url.replace(re, r.replace);
+  }
+  return url;
+}
+
+export const waybackUrl = (url) => `https://web.archive.org/web/2016/${url}`;
+
+// Where "search this archive" goes: the archive's own search if we know it,
+// otherwise a site-restricted web search.
+export function launcherUrl(archive, q) {
+  if (archive.search_url) return archive.search_url.replace("{q}", encodeURIComponent(q));
+  if (!archive.homepage) return null;
+  let host;
+  try { host = new URL(archive.homepage).host.replace(/^www\./, ""); } catch { return null; }
+  return `https://duckduckgo.com/?q=${encodeURIComponent(`${q} site:${host}`)}`;
+}

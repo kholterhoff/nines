@@ -1,0 +1,30 @@
+name: Victorian Review
+handle: jstor-victrevi
+corpora_archive_id: 621933454fe2c0a219b60384
+category: Journals
+collection: JSTOR
+homepage: https://www.jstor.org/journal/victrevi
+search_url: null
+description: null
+stats:
+  records_in_arc: 1027
+  years: null
+  open_access_pct: 0
+  top_genres:
+    - Criticism
+  top_types:
+    - Periodical
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 100
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 0
+  note: 'browser: JSTOR article page'
+include: true

@@ -1,0 +1,35 @@
+name: George Eliot Archive
+handle: eliot
+corpora_archive_id: 621e5ca24e180ef646a84648
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://georgeeliotarchive.org
+search_url: null
+description: null
+stats:
+  records_in_arc: 3125
+  years:
+    - 1841
+    - 1907
+  open_access_pct: 100
+  top_genres:
+    - Criticism
+    - Correspondence
+    - Visual Art
+  top_types:
+    - Periodical
+    - Manuscript
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 50
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 50
+  note: null
+include: true

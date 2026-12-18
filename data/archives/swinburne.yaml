@@ -1,0 +1,35 @@
+name: The Swinburne Project
+handle: swinburne
+corpora_archive_id: 5f68de7687ac1c009f2d4431
+category: Peer-Reviewed Projects
+collection: null
+homepage: https://webapp1.dlib.indiana.edu/swinburne/
+search_url: null
+description: null
+stats:
+  records_in_arc: 443
+  years:
+    - 1866
+    - 1904
+  open_access_pct: 100
+  top_genres:
+    - Poetry
+    - Correspondence
+    - Reference Works
+  top_types:
+    - Codex
+    - Interactive Resource
+health:
+  checked: '2026-12-18'
+  homepage: live
+  record_links_sampled: 8
+  record_links_pct:
+    resolve: 0
+    likely_resolve: 0
+    fixable_by_rule: 0
+    paywall: 0
+    generic_page: 0
+    unverified: 0
+    dead: 100
+  note: null
+include: true
