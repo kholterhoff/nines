@@ -212,7 +212,7 @@ export function aboutPage(ctx) {
     <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
     newest material. This includes free projects that never joined ARC, listed in the directory under Independent Projects and Reference and Teaching.</li>
   </ul>
-  <h2>Links that no longer work</h2>
+  <h2 id="links">Links that no longer work</h2>
   <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in the latest check, rerun every month.
   Some moved sites are fixed automatically with URL rules; where an archive's links are mostly broken, results offer an archived copy from the
   Internet Archive.</p>

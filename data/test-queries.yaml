@@ -1,0 +1,71 @@
+# Searches with the results a reader should get from the NINES core index. Run after a build with
+#   npm run test:search
+# Each check:
+#   q:        the search, as typed in the search box
+#   title:    a result whose title contains this text (case and accents ignored) ...
+#   archive:  ... or a result from this archive ...
+#   within:   ... must appear in the top N results (default 5)
+#   min/max:  bounds on the total number of results, to catch a shrunken or broken index
+#   same_as:  another search that must return the same number of results (e.g. accented spellings)
+#   known:    a problem we know about: reported, but it does not fail the run. Remove the flag once fixed.
+#   note:     why the check is here
+
+- q: goblin market
+  title: Goblin Market
+  within: 3
+
+- q: christina rossetti letters
+  title: letters of Christina Rossetti
+  within: 3
+  min: 1000
+
+- q: yellow book beardsley
+  archive: The Yellow Nineties Online
+  within: 3
+  min: 100
+
+- q: bronte
+  same_as: brontë
+  min: 10
+  note: accented and unaccented spellings should find the same records
+
+- q: jane eyre
+  title: Jane Eyre
+  within: 3
+
+- q: frankenstein
+  archive: Romantic Circles Editions
+  within: 3
+  min: 100
+
+- q: house of life
+  title: The House of Life
+  within: 3
+
+- q: swinburne
+  archive: The Swinburne Project
+  within: 3
+  min: 400
+
+- q: middlemarch
+  archive: George Eliot Archive
+  within: 3
+
+- q: livingstone zambezi
+  archive: Livingstone Online
+  within: 3
+
+- q: carlyle sartor resartus
+  min: 1
+
+- q: rossetti
+  archive: The Rossetti Archive
+  within: 5
+  min: 15000
+  note: the largest archive; a sharp drop means records went missing from the index
+
+- q: lyrical ballads
+  title: "Lyrical Ballads: An Electronic Scholarly Edition"
+  within: 3
+  known: true
+  note: the edition ranks 6th, behind titles that only contain "ballads" and "lyrics"; a phrase or title boost should fix it

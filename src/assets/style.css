@@ -176,3 +176,4 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
   padding: 0.25rem 0.45rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); }
 .adv-actions button[type="submit"] { padding: 0.5rem 1rem; }
 .chips-label { font-size: 0.85rem; color: var(--muted); align-self: center; }
+.facet-note { margin: 0 0 0.35rem; }

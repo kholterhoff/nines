@@ -71,6 +71,12 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
+      # Searches from data/test-queries.yaml; results go to the run's summary page. A failure marks the
+      # step but does not stop the deploy.
+      - name: Check search results
+        run: npm run test:search
+        continue-on-error: true
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

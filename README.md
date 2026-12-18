@@ -10,7 +10,7 @@ Humanities Research (CoDHR), used with their permission.
 
 | Part | How it works |
 |---|---|
-| **NINES core search** | About 115k records from the 46 peer-reviewed projects. [Pagefind](https://pagefind.app/) matches the text in the browser; filters and counts (year range, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
+| **NINES core search** | About 115k records from the 46 peer-reviewed projects. [Pagefind](https://pagefind.app/) matches the text in the browser; filters and counts (year range, record links, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
 | **Full ARC catalog** | Live queries to ARC's Corpora API (it allows cross-site requests) for all 850k+ NINES records, including library catalogs and subscription collections. Advanced search adds title, person and full-text fields (every word must match; quotes make a phrase; `word*` matches beginnings), a year range, genre, type, open access and date sorting. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). ARC's genre tags are uneven, so results show the genres they actually carry, and an empty advanced search offers the count without its genre, type and year limits. |
 | **Search inside the archives** | Sends the query to each archive's own search page, or to a web search limited to that site. |
 | **Archive directory** | One page per archive with coverage, open-access share and how well its record links still work. |
@@ -97,6 +97,24 @@ The **Link health** workflow runs this on the 3rd of each month (or by hand unde
 `link-health/<date>` branch for review. It opens a pull request if Settings → Actions → General → "Allow GitHub Actions
 to create and approve pull requests" is on, and otherwise an issue linking to the branch. Samples are small, so one
 archive moving between "Links work" and "Some links work" is normal; a jump to "Most links broken" is worth a look.
+
+## Checking search results
+
+`data/test-queries.yaml` lists searches with the results a reader should get, for example that "goblin market"
+puts a *Goblin Market* record first, or that "bronte" and "brontë" find the same records. After a build:
+
+```
+npm run test:search
+```
+
+runs them against the built index in Node (no browser needed) and prints each search's result count, where the
+expected record ranked and how long it took. Checks marked `known: true` are problems already recorded (such as
+*Lyrical Ballads* ranking 6th for "lyrical ballads"): they are reported but don't fail the run. Add a check before
+changing how results are ranked, and remove `known` once a fix makes it pass. The deploy workflow runs the same
+checks and puts the table on the run's summary page; a failure marks the run but doesn't stop the deploy.
+
+The **Record links** filter in the core search comes from each archive's latest link check (see "Link health"),
+not from checking each record.
 
 ## Publishing
 

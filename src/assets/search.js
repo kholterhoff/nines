@@ -1,5 +1,5 @@
 // Search page: Pagefind over the NINES core, live ARC catalog results, and per-archive search links.
-import { esc, cleanAgent, clean, plural, rewriteUrl, waybackUrl, launcherUrl } from "./shared.mjs";
+import { esc, cleanAgent, clean, plural, rewriteUrl, waybackUrl, launcherUrl, LINK_LABELS } from "./shared.mjs";
 
 const here = new URL(".", import.meta.url);
 const [config, archives, rules, vocab] = await Promise.all(
@@ -11,7 +11,7 @@ const byName = new Map(archives.map((a) => [a.name, a]));
 const byCorpora = new Map(archives.map((a) => [a.corpora_id, a]));
 const $ = (id) => document.getElementById(id);
 const PAGE = 20;
-const FACETS = [["archive", "Archive"], ["decade", "Decade"], ["genre", "Genre"], ["type", "Type"], ["person", "People"], ["access", "Access"]];
+const FACETS = [["links", "Record links"], ["archive", "Archive"], ["decade", "Decade"], ["genre", "Genre"], ["type", "Type"], ["person", "People"], ["access", "Access"]];
 
 // ---- state <-> URL -----------------------------------------------------------------------------
 // Advanced ARC fields, kept in the URL under these names.
@@ -110,6 +110,8 @@ function valuesOf(i, key) {
   const row = facets.rows[i];
   switch (key) {
     case "archive": return [facets.dict.archive[row[0]]];
+    // From the monthly link check of the record's archive (data/archives.json), not of the record itself.
+    case "links": return [LINK_LABELS[byName.get(facets.dict.archive[row[0]])?.health.links || "unknown"]];
     case "access": return [row[1] ? "Open access" : "Subscription"];
     case "decade": return row[3].map((d) => `${d * 10}s`);
     case "genre": return row[4].map((g) => facets.dict.genre[g]);
@@ -226,6 +228,7 @@ async function moreCore(run = coreRun) {
 $("core-more").addEventListener("click", () => moreCore());
 $("core-sort").addEventListener("change", (e) => { state.sort = e.target.value; writeUrl(true); searchCore(); });
 
+const LINK_ORDER = ["good", "mixed", "unverified", "subscription", "broken", "unknown"].map((k) => LINK_LABELS[k]);
 const openFacets = new Set();
 let personFind = "";
 const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -238,7 +241,9 @@ function renderFacets(counts) {
   const html = years + FACETS.map(([key, label]) => {
     const selected = state.filters[key] || [];
     let entries = Object.entries(counts[key] || {}).filter(([v, n]) => n > 0 || selected.includes(v));
-    entries.sort(key === "decade" ? (a, b) => parseInt(a[0]) - parseInt(b[0]) : (a, b) => b[1] - a[1]);
+    const rank = (v) => LINK_ORDER.indexOf(v);
+    entries.sort(key === "decade" ? (a, b) => parseInt(a[0]) - parseInt(b[0])
+      : key === "links" ? (a, b) => rank(a[0]) - rank(b[0]) : (a, b) => b[1] - a[1]);
     if (!entries.length) return key === "person" && !people ? `<fieldset><legend>${label}</legend><p class="small">Loading…</p></fieldset>` : "";
     // People can run to thousands, so they get a finder box and render (hidden) in full for it to search.
     const finder = key === "person" && entries.length > 8;
@@ -248,7 +253,8 @@ function renderFacets(counts) {
       <span>${esc(v)}</span> <span class="n">${n.toLocaleString()}</span></label></li>`).join("");
     const find = finder ? `<input type="search" class="facet-find" data-find="${key}" placeholder="Find a name" aria-label="Find a name" value="${esc(personFind)}">` : "";
     const more = entries.length > 8 ? `<button type="button" class="link" data-toggle="${key}">${openFacets.has(key) ? "Show fewer" : `Show all ${entries.length.toLocaleString()}`}</button>` : "";
-    return `<fieldset data-key="${key}"><legend>${label}</legend>${find}<ul>${items}</ul>${more}</fieldset>`;
+    const note = key === "links" ? `<p class="small facet-note">From this month's check of each archive. <a href="${base}about/#links">About link checks</a></p>` : "";
+    return `<fieldset data-key="${key}"><legend>${label}</legend>${note}${find}<ul>${items}</ul>${more}</fieldset>`;
   }).join("");
   const n = Object.values(state.filters).reduce((s, v) => s + v.length, 0) + (hasRange() ? 1 : 0);
   const clear = n ? `<button type="button" class="link" id="clear-filters">Clear filters</button>` : "";
