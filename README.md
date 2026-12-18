@@ -51,7 +51,12 @@ Each archive lives in `data/archives/<handle>.yaml`. Common edits:
 - **`description`**: a sentence or two shown on the archive's page.
 - **`homepage`**: the current address, when a project has moved.
 - **`search_url`**: the archive's own search, with `{q}` where the query goes, e.g. `https://example.org/search?q={q}`.
-  Check it in a browser first.
+  Without one, the site falls back to a web search limited to the archive's domain. To find candidates,
+  run `node scripts/find-search-forms.mjs` (add `--all` to recheck archives that already have one): it reads each
+  homepage's search form, runs it with a word from the archive's own record titles and with a nonsense word, and
+  writes what it found to `cache/search-forms.json`. Check a candidate in a browser, then record it with
+  `node scripts/set-search-url.mjs <handle> "<url>" "<how you checked it>"`, which also writes `search_verified`.
+  Don't use a search that isn't limited to the archive (a publisher-wide or Flickr-wide search, for instance).
 - **`include: false`**: hides an archive from the site.
 - **Adding an archive** that isn't in ARC: create a new YAML file with `name`, `handle`, `category`, `homepage` and
   `search_url`. It will appear in the directory and in "Search inside the archives".

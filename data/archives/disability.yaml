@@ -4,7 +4,8 @@ corpora_archive_id: 621567894fe2c0a219b5d3f0
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://www.nineteenthcenturydisability.org/
-search_url: null
+search_url: https://www.nineteenthcenturydisability.org/search?query_type=keyword&record_types%5B%5D=Item&query={q}
+search_verified: '2026-12-18 automated check: "blind" gave 9 mentions vs 0 for a nonsense query'
 description: null
 stats:
   records_in_arc: 47

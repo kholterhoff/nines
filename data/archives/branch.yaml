@@ -4,7 +4,8 @@ corpora_archive_id: 621547ac4fe2c0a219b5b4ec
 category: Journals
 collection: null
 homepage: https://branchcollective.org/
-search_url: null
+search_url: https://branchcollective.org/?s={q}
+search_verified: '2026-12-18 automated check: "second" gave 52 mentions vs 1 for a nonsense query'
 description: null
 stats:
   records_in_arc: 159

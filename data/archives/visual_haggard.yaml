@@ -4,7 +4,8 @@ corpora_archive_id: 5f623f2852023c009d731073
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://www.visualhaggard.org/
-search_url: null
+search_url: https://www.visualhaggard.org/search/?q={q}
+search_verified: '2026-12-18 from the site''s source: the Pagefind search page reads q (or search) from the URL'
 description: null
 stats:
   records_in_arc: 218

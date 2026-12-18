@@ -4,7 +4,8 @@ corpora_archive_id: 621e5ca24e180ef646a84648
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://georgeeliotarchive.org
-search_url: null
+search_url: https://georgeeliotarchive.org/search?query_type=keyword&query={q}
+search_verified: '2026-12-18 automated check: "sketch" gave 26 mentions vs 0 for a nonsense query'
 description: null
 stats:
   records_in_arc: 3125

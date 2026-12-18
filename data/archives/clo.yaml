@@ -4,7 +4,8 @@ corpora_archive_id: 5f64d826cdff55009fd2c643
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://carlyleletters.wcu.edu/
-search_url: null
+search_url: https://carlyleletters.wcu.edu/?s={q}
+search_verified: '2026-12-18 automated check: "aitken" gave 6 mentions vs 0 for a nonsense query'
 description: null
 stats:
   records_in_arc: 8096

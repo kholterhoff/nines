@@ -4,7 +4,8 @@ corpora_archive_id: 5f68de7687ac1c009f2d441b
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://lewisandclarkjournals.unl.edu/
-search_url: null
+search_url: https://lewisandclarkjournals.unl.edu/search?qfield=text&qtext={q}
+search_verified: '2026-12-18 automated check: "september" gave 387 mentions vs 0 for a nonsense query'
 description: null
 stats:
   records_in_arc: 1095

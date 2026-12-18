@@ -4,7 +4,8 @@ corpora_archive_id: 5f64ef98cdff55009fd2fe58
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://cather.unl.edu/
-search_url: null
+search_url: https://cather.unl.edu/search?q={q}
+search_verified: '2026-12-18 automated check: "ferris" gave 240 mentions vs 0 for a nonsense query'
 description: null
 stats:
   records_in_arc: 2989

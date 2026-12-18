@@ -4,7 +4,8 @@ corpora_archive_id: 5f64ef97cdff55009fd2fe4a
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://www.emilydickinson.org:443/
-search_url: null
+search_url: https://www.emilydickinson.org/search/node?keys={q}
+search_verified: '2026-12-18 automated check: "death" gave 38 mentions vs 0 for a nonsense query'
 description: null
 stats:
   records_in_arc: 600

@@ -4,7 +4,8 @@ corpora_archive_id: 62194d9b4fe2c0a219b66e17
 category: Peer-Reviewed Projects
 collection: null
 homepage: https://londonstagedatabase.uoregon.edu/
-search_url: null
+search_url: https://londonstagedatabase.uoregon.edu/results.php?keyword={q}
+search_verified: 2026-12-18 taken from the homepage's own search form (GET results.php, field keyword); results sit behind a browser check, so not result-tested
 description: null
 stats:
   records_in_arc: 9023

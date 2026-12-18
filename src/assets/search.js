@@ -280,11 +280,12 @@ $("panel-arc").addEventListener("click", (e) => {
 // ---- Search inside the archives ----------------------------------------------------------------
 function renderLauncher() {
   const usable = archives
-    .filter((a) => a.homepage && !["unreachable", "no url"].includes(a.health.homepage) && !a.health.homepage.startsWith("error"))
-    .sort((a, b) => (b.core - a.core) || (b.records || 0) - (a.records || 0));
+    // a verified search_url always counts; otherwise skip homepages the last check found dead
+    .filter((a) => a.search_url || (a.homepage && !["unreachable", "no url"].includes(a.health.homepage) && !a.health.homepage.startsWith("error")))
+    .sort((a, b) => (!!b.search_url - !!a.search_url) || (b.core - a.core) || (b.records || 0) - (a.records || 0));
   $("launcher").innerHTML = state.q
     ? usable.map((a) => `<li><a href="${esc(launcherUrl(a, state.q))}">${esc(a.name)}</a>
-        <span class="small">${a.search_url ? "archive search" : "site search"}${a.core ? " · core" : ""}</span></li>`).join("")
+        <span class="small">${a.search_url ? "the archive's own search" : "web search of the site"}${a.core ? " · core" : ""}</span></li>`).join("")
     : "<li>Enter a search above.</li>";
 }
 
