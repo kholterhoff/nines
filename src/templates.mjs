@@ -246,10 +246,6 @@ export function aboutPage(ctx) {
     ? ` Suggestions and corrections are welcome as <a href="${esc(ctx.site.repo)}/issues">issues on GitHub</a>.` : ""}</p>
   ${ctx.site.author ? `<p>Built by <a href="${esc(ctx.site.author.url)}">${esc(ctx.site.author.name)}</a>${(ctx.site.author.links || []).length
     ? ` (${ctx.site.author.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(", ")})` : ""}.</p>` : ""}
-  <h2 id="links">Links that no longer work</h2>
-  <p>Many records point to sites that have moved or closed. Each archive page shows how its links fared in the latest check, rerun every month.
-  Some moved sites are fixed automatically with URL rules; where an archive's links are mostly broken, results offer an archived copy from the
-  Internet Archive.</p>
   <h2>Credits</h2>
   <p>Catalog data: the Advanced Research Consortium (ARC) and its contributing projects, served from Corpora at Texas A&amp;M's Center of Digital
   Humanities Research, used with permission.</p>

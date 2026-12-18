@@ -284,7 +284,7 @@ function renderFacets(counts) {
       <span>${esc(v)}</span> <span class="n">${n.toLocaleString()}</span></label></li>`).join("");
     const find = finder ? `<input type="search" class="facet-find" data-find="${key}" placeholder="Find a name" aria-label="Find a name" value="${esc(personFind)}">` : "";
     const more = entries.length > 8 ? `<button type="button" class="link" data-toggle="${key}">${openFacets.has(key) ? "Show fewer" : `Show all ${entries.length.toLocaleString()}`}</button>` : "";
-    const note = key === "links" ? `<p class="small facet-note">From this month's check of each archive. <a href="${base}about/#links">About link checks</a></p>` : "";
+    const note = key === "links" ? `<p class="small facet-note">From this month's check of each archive.</p>` : "";
     return `<fieldset data-key="${key}"><legend>${label}</legend>${note}${find}<ul>${items}</ul>${more}</fieldset>`;
   }).join("");
   const n = Object.values(state.filters).reduce((s, v) => s + v.length, 0) + (hasRange() ? 1 : 0);
