@@ -2,7 +2,7 @@
 site:
   title: NINES
   subtitle: Nineteenth-Century Scholarship Online
-  tagline: One search across reputable nineteenth-century archives.
+  tagline: One search across {archives} nineteenth-century archives. # the build fills in {archives} with the number of archives in the directory
   domain: nines.org          # written to dist/CNAME; set the DNS before relying on it
   base_path: /               # for local builds; the GitHub workflow sets this from the Pages settings
   repo: https://github.com/kholterhoff/nines   # the About page sends suggestions to its issues
@@ -28,7 +28,7 @@ corpora:
   delay_ms: 300              # pause between API calls; be a good neighbour
 
 # Which archives go into the static (Pagefind) index.
-# Everything else is still searchable through the live ARC catalog panel.
+# The main search asks ARC live for every archive; this smaller set is the fallback index for when ARC is down.
 core:
   categories: ["Peer-Reviewed Projects"]
   include_full_text: false   # roughly doubles the index for little gain (most texts are snippets)

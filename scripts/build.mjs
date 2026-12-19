@@ -20,7 +20,10 @@ for (const a of archives) {
   a.health_summary = healthSummary(a);
 }
 
-fs.rmSync(DIST, { recursive: true, force: true });
+// --pages rebuilds the pages and small data files around the last full build's search index, which takes
+// most of the time; for work on the pages and scripts.
+const pagesOnly = process.argv.includes("--pages") && fs.existsSync(path.join(DIST, "data", "facets.json"));
+if (!pagesOnly) fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, "data"), { recursive: true });
 const write = (rel, html) => {
   const file = path.join(DIST, rel);
@@ -59,7 +62,7 @@ fs.writeFileSync(path.join(DIST, "data", "config.json"), JSON.stringify({ corpor
 // ---- Pagefind index of core records ------------------------------------------------------------
 // Pagefind does the text matching only. Its built-in facet counting takes seconds per search at this
 // size, so facets are computed in the browser from a compact table (data/facets.json) instead.
-const { index } = await pagefind.createIndex({ forceLanguage: "en" });
+const { index } = pagesOnly ? { index: null } : await pagefind.createIndex({ forceLanguage: "en" });
 let indexed = 0;
 const perArchive = {};
 const dict = { archive: [], genre: [], type: [] };
@@ -79,6 +82,23 @@ const personName = (agent) => {
   const name = raw.replace(/[\s;,]+$/, "").trim(); // some ARC names end in a stray ";"
   return role === "publisher" || !name || /^anonymous$/i.test(name) ? null : name;
 };
+// Records harvested from outside ARC also go into data/harvested.json, which the search page reads directly
+// and merges with ARC's live results: [archive, title, agents, date, first year, last year, url, genres, types, notes].
+const harvest = { archives: [], agents: [], genres: [], types: [], rows: [] };
+const harvestCode = { agents: new Map(), genres: new Map(), types: new Map() };
+const hcode = (kind, v) => {
+  const m = harvestCode[kind];
+  if (!m.has(v)) { m.set(v, harvest[kind].length); harvest[kind].push(v); }
+  return m.get(v);
+};
+// Accented words in the records, by unaccented form ("bronte" -> ["brontë"]): ARC's search tells them apart.
+// Only where the accented spelling is in real use beside the plain one: pairing "the" with a stray "thé" makes
+// ARC lose matches.
+const ACCENT_MIN = 3, ACCENT_SHARE = 0.25;
+const wordCount = new Map();
+const countAccents = (text) => {
+  for (const w of text.normalize("NFC").toLowerCase().match(/[\p{L}]+/gu) || []) if (w.length > 2) wordCount.set(w, (wordCount.get(w) || 0) + 1);
+};
 for (const a of archives.filter((x) => x.core)) {
   const file = path.join(ROOT, "cache", "records", `${a.file}.jsonl`);
   if (!fs.existsSync(file)) { console.warn(`no cached records for ${a.handle}; run npm run fetch`); continue; }
@@ -90,6 +110,15 @@ for (const a of archives.filter((x) => x.core)) {
     const url = rewriteUrl(r.url, a.handle, rules) || `${a.homepage || "#"}`;
     const title = clean(r.title) || "Untitled";
     r.date = clean(r.date) || null;
+    countAccents(`${title} ${agents.join(" ")}`);
+    if (a.harvest) {
+      if (harvest.archives.at(-1)?.name !== a.name) harvest.archives.push({ name: a.name, prefix: url });
+      const src = harvest.archives.at(-1);
+      while (!url.startsWith(src.prefix)) src.prefix = src.prefix.slice(0, -1);
+      harvest.rows.push([harvest.archives.length - 1, title, agents.map((x) => hcode("agents", x)), r.date || "", Math.min(...r.years, 9999) % 9999,
+        r.years.length ? Math.max(...r.years) : 0, url, r.genres.map((g) => hcode("genres", g)), r.types.map((t) => hcode("types", t)), r.text || ""]);
+    }
+    if (pagesOnly) { indexed++; perArchive[a.file]++; continue; }
     const content = [title, agents.join("; "), a.name, r.genres.join(", "), r.types.join(", "), r.disciplines.join(", "), r.date, r.text]
       .filter(Boolean).join("\n");
     // Pagefind merges records that share a URL, and many records point at the same page, so each
@@ -119,6 +148,15 @@ for (const a of archives.filter((x) => x.core)) {
     indexed++; perArchive[a.file]++;
   }
 }
+for (const row of harvest.rows) row[6] = row[6].slice(harvest.archives[row[0]].prefix.length);
+fs.writeFileSync(path.join(DIST, "data", "harvested.json"), JSON.stringify(harvest));
+const accents = {};
+for (const [w, n] of wordCount) {
+  const plain = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (plain !== w && n >= ACCENT_MIN && n >= (wordCount.get(plain) || 0) * ACCENT_SHARE) (accents[plain] ||= []).push(w);
+}
+fs.writeFileSync(path.join(DIST, "data", "accents.json"), JSON.stringify(accents));
+if (!pagesOnly) {
 await index.writeFiles({ outputPath: path.join(DIST, "pagefind") });
 await pagefind.close();
 
@@ -144,6 +182,8 @@ fs.writeFileSync(path.join(DIST, "data", "people.json"), JSON.stringify({
 }));
 if (ids.length !== indexed) console.warn(`facet table has ${ids.length} rows for ${indexed} records (duplicate records share a fragment)`);
 
+} // end of the full index build
+
 // ---- pages -------------------------------------------------------------------------------------
 // Harvested (non-ARC) core sources, credited on the home and About pages with the data version used.
 const harvested = archives.filter((a) => a.core && a.harvest && perArchive[a.file]).map((a) => {
@@ -151,9 +191,12 @@ const harvested = archives.filter((a) => a.core && a.harvest && perArchive[a.fil
   return { file: a.file, short: a.name.split(":")[0], credit: a.harvest.credit, license: a.harvest.license, license_url: a.harvest.license_url, version: a.harvest.version };
 });
 const ctx = {
-  site: config.site, base, archives: lean, indexed, harvested,
+  site: { ...config.site, tagline: config.site.tagline.replace("{archives}", lean.length) }, base, archives: lean, indexed, harvested,
   coreCount: archives.filter((a) => a.core).length,
-  arcCoreCount: archives.filter((a) => a.core && a.corpora_archive_id).length,
+  arcCount: archives.filter((a) => a.corpora_archive_id).length,
+  arcRecords: lean.filter((a) => a.corpora_id).reduce((n, a) => n + (a.records || 0), 0),
+  // Archives whose records the search covers: those in ARC's catalog and those harvested here.
+  searchable: archives.filter((a) => a.corpora_archive_id || (a.core && a.harvest)).length,
 };
 write("index.html", T.searchPage(ctx));
 write("archives/index.html", T.directoryPage(ctx));

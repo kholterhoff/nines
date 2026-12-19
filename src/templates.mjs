@@ -37,72 +37,57 @@ ${scripts.map((s) => `<script type="module" src="${b}${s}"></script>`).join("\n"
 }
 
 export function searchPage(ctx) {
+  const elsewhere = ctx.archives.length - ctx.searchable;
   const body = `
 <section class="hero">
   <h1>${esc(ctx.site.tagline)}</h1>
-  <form class="search-form" id="search-form" role="search">
-    <label class="visually-hidden" for="q">Search</label>
-    <input id="q" name="q" type="search" autocomplete="off" placeholder="Search titles, people, archives…" autofocus>
-    <button type="submit">Search</button>
+  <form id="search-form" role="search">
+    <div class="search-form">
+      <label class="visually-hidden" for="q">Search</label>
+      <input id="q" name="q" type="search" autocomplete="off" placeholder="Search titles, people, subjects…" autofocus>
+      <button type="submit">Search</button>
+    </div>
+    <p class="hero-note">Searches the records of ${ctx.searchable} archives, with links to search ${elsewhere} more on their own sites.</p>
+    <details class="advanced" id="more-options">
+      <summary>More options</summary>
+      <div class="adv-grid">
+        <label>Title words <input name="title" type="search" placeholder='e.g. "blessed damozel"'></label>
+        <label>Person <input name="by" type="search" placeholder="e.g. christina rossetti"></label>
+        <label>Words in the full text <input name="text" type="search" placeholder="where an archive supplies it"></label>
+        <fieldset class="years"><legend class="visually-hidden">Years</legend>
+          <label>From year <input name="from" type="number" min="400" max="2100" inputmode="numeric" placeholder="1837"></label>
+          <label>To year <input name="to" type="number" min="400" max="2100" inputmode="numeric" placeholder="1901"></label></fieldset>
+        <label>Genre <select name="genre"><option value="">Any genre</option></select></label>
+        <label>Type <select name="type"><option value="">Any type</option></select></label>
+        <label>Archive <select name="archive"><option value="">All ${ctx.searchable} archives</option></select></label>
+        <label class="check"><input name="open" type="checkbox" value="1"> Open access only</label>
+        <div class="adv-actions"><button type="submit">Search</button> <button type="button" class="link" id="clear-form">Clear everything</button></div>
+      </div>
+      <p class="small">Every word must match. Put a phrase in quotes, and end a word with * to match its beginning (<code>sonnet*</code>).</p>
+    </details>
   </form>
-  <p class="hero-note">Searches <strong>${fmt(ctx.indexed)}</strong> records from ${ctx.arcCoreCount} peer-reviewed projects${ctx.harvested.length ? ` and ${ctx.harvested.length === 1 ? esc(ctx.harvested[0].short) : `${ctx.harvested.length} open datasets`}` : ""},
-  the full ARC catalog, and the archives' own search pages. <a href="${ctx.base}?tab=arc">Advanced search</a></p>
 </section>
 
-<div class="tabs" role="tablist" id="tabs" hidden>
-  <button role="tab" id="tab-core" aria-controls="panel-core" aria-selected="true">NINES core <span class="count" data-count="core"></span></button>
-  <button role="tab" id="tab-arc" aria-controls="panel-arc" aria-selected="false">Full ARC catalog <span class="count" data-count="arc"></span></button>
-  <button role="tab" id="tab-launch" aria-controls="panel-launch" aria-selected="false">Search inside the archives</button>
-</div>
-
-<section id="panel-core" role="tabpanel" aria-labelledby="tab-core" class="panel" hidden>
-  <h2 class="visually-hidden">Results from the NINES core</h2>
+<section id="results" aria-label="Search results" hidden>
+  <h2 class="visually-hidden">Results</h2>
+  <div class="chips" id="chips"></div>
   <div class="results-layout">
-    <aside class="facets" id="core-facets" aria-label="Filter results"></aside>
+    <section class="facets" id="facets" aria-label="Filter results"></section>
     <div>
-      <div class="results-head"><p id="core-summary" aria-live="polite" tabindex="-1"></p>
-        <label class="sort">Sort <select id="core-sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
+      <div class="results-head"><p id="summary" aria-live="polite" tabindex="-1"></p>
+        <label class="sort">Sort <select id="sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
       </div>
-      <ol class="results" id="core-results"></ol>
-      <button class="more" id="core-more" hidden>Show more</button>
+      <div class="notice" id="notice" role="status" hidden></div>
+      <ol class="results" id="list"></ol>
+      <button class="more" id="more" type="button" hidden>Show more</button>
+      <section class="elsewhere" id="elsewhere" hidden>
+        <h2>Also search these archives</h2>
+        <p class="panel-note">Their records aren't in the results above. Each link runs your search on the archive's own site, or as a web
+        search limited to it.</p>
+        <ul class="launcher" id="elsewhere-list"></ul>
+      </section>
     </div>
   </div>
-</section>
-
-<section id="panel-arc" role="tabpanel" aria-labelledby="tab-arc" class="panel" hidden>
-  <h2 class="visually-hidden">Results from the full ARC catalog</h2>
-  <p class="panel-note">Live results from ARC's catalog of 850,000+ NINES records at Texas A&amp;M, including library catalogs and
-  subscription collections. Many older links no longer resolve; where an archive's links are known to be broken, an archived copy is offered.</p>
-  <details class="advanced" id="arc-advanced">
-    <summary>Advanced search</summary>
-    <form id="arc-adv-form" class="adv-grid">
-      <label>Title words <input name="arc_title" type="search" placeholder='e.g. damozel, or "blessed damozel"'></label>
-      <label>Person <input name="arc_person" type="search" placeholder="e.g. christina rossetti"></label>
-      <label class="wide">Words in the full text <input name="arc_text" type="search" placeholder="where the archive supplied text"></label>
-      <fieldset class="years"><legend>Years</legend>
-        <label>From <input name="arc_from" type="number" min="400" max="2100" inputmode="numeric" placeholder="1837"></label>
-        <label>to <input name="arc_to" type="number" min="400" max="2100" inputmode="numeric" placeholder="1901"></label></fieldset>
-      <label>Genre <select name="arc_genre"><option value="">Any genre</option></select></label>
-      <label>Type <select name="arc_type"><option value="">Any type</option></select></label>
-      <label>Sort <select name="arc_sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
-      <label class="check"><input name="arc_free" type="checkbox" value="1"> Open access only</label>
-      <div class="adv-actions"><button type="submit">Search ARC</button> <button type="reset" class="link" id="arc-adv-clear">Clear</button></div>
-    </form>
-    <p class="small">Every word in a field must match; put a phrase in quotes, and end a word with * to match its beginning
-    (<code>sonnet*</code>). Fields combine with the main search box above.</p>
-  </details>
-  <div class="results-head"><p id="arc-summary" aria-live="polite" tabindex="-1"></p></div>
-  <div class="chips" id="arc-archives"></div>
-  <div class="chips" id="arc-genres"></div>
-  <ol class="results" id="arc-results"></ol>
-  <button class="more" id="arc-more" hidden>Show more</button>
-</section>
-
-<section id="panel-launch" role="tabpanel" aria-labelledby="tab-launch" class="panel" hidden>
-  <h2 class="visually-hidden">Search inside the archives</h2>
-  <p class="panel-note">Run the same search on each archive's own site. These links use the archive's search page where we know it,
-  and otherwise a web search limited to that site.</p>
-  <ul class="launcher" id="launcher"></ul>
 </section>`;
   return layout(ctx, { body, active: "Search", scripts: ["search.js"] });
 }
@@ -115,15 +100,14 @@ export function directoryPage(ctx) {
   <h2><a href="${ctx.base}archives/${esc(a.file)}/">${esc(a.name)}</a></h2>
   <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${a.years[0]}–${a.years[1]}` : ""}${a.records != null ? ` · ${fmt(a.records)} ${a.records === 1 ? "record" : "records"}` : " · not in ARC's catalog"}</p>
   ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
-  <p class="badges"><span class="badge links-${esc(a.health.links)}">${esc(LINK_LABELS[a.health.links])}</span>${a.core ? '<span class="badge core">In NINES core index</span>' : ""}${a.open_access_pct === 100 ? '<span class="badge open">Open access</span>' : a.open_access_pct === 0 ? '<span class="badge">Subscription</span>' : ""}</p>
+  <p class="badges"><span class="badge links-${esc(a.health.links)}">${esc(LINK_LABELS[a.health.links])}</span>${a.corpora_id || a.core ? '<span class="badge core">In this site\'s search</span>' : ""}${a.open_access_pct === 100 ? '<span class="badge open">Open access</span>' : a.open_access_pct === 0 ? '<span class="badge">Subscription</span>' : ""}</p>
 </li>`)
     .join("\n");
   const body = `
 <section class="page-head">
   <h1>Archives</h1>
-  <p>${ctx.archives.length} collections: ${ctx.archives.filter((a) => a.corpora_id).length} contribute records through ARC's catalog, and
-  ${ctx.archives.filter((a) => !a.corpora_id).length} more free projects are linked directly. Projects marked <em>In NINES core index</em> are searchable
-  on this site; the rest are reached through the live ARC catalog or their own search.</p>
+  <p>${ctx.archives.length} archives. The ${ctx.searchable} marked <em>In this site's search</em> appear in <a href="${ctx.base}">search</a> results;
+  the other ${ctx.archives.length - ctx.searchable} are searched on their own sites.</p>
 </section>
 <form class="filters" id="dir-filters">
   <input type="search" id="dir-q" placeholder="Filter by name or subject" aria-label="Filter archives by name or description">
@@ -154,21 +138,16 @@ export function archivePage(ctx, a, indexedCount) {
     : !a.corpora_archive_id
     ? `<p>This project isn't in ARC's catalog, so there are no record links to test. Its homepage was ${a.health?.homepage === "live" ? "online" : String(a.health?.homepage).startsWith("blocks bots") ? "online but refused the automated check" : `not responding (${esc(a.health?.homepage || "unchecked")})`} when checked${a.health?.checked ? ` on ${esc(a.health.checked)}` : ""}.</p>`
     : "<p>Record links have not been checked yet.</p>";
-  const searchAction = a.core
+  const searchAction = a.core || a.corpora_archive_id
     ? `<form class="search-form compact" action="${ctx.base}" method="get">
         <input type="hidden" name="archive" value="${esc(a.name)}">
         <input name="q" type="search" placeholder="Search ${esc(a.name)}" aria-label="Search this archive's records">
         <button type="submit">Search records</button></form>`
-    : !a.corpora_archive_id
-    ? (searchTemplate(a) ? `<form class="search-form compact" data-search-template="${esc(searchTemplate(a))}" action="${esc(a.homepage)}" method="get">
+    : (searchTemplate(a) ? `<form class="search-form compact" data-search-template="${esc(searchTemplate(a))}" action="${esc(a.homepage)}" method="get">
         <input name="q" type="search" placeholder="Search ${esc(a.name)}" aria-label="Search this project's own site">
         <button type="submit">${a.search_url ? "Search the site" : "Search the site (web search)"}</button></form>
       <script>document.querySelector("[data-search-template]").addEventListener("submit", (e) => { e.preventDefault();
-        location.href = e.target.dataset.searchTemplate.replace("{q}", encodeURIComponent(e.target.q.value.trim())); });</script>` : "")
-    : `<form class="search-form compact" action="${ctx.base}" method="get">
-        <input type="hidden" name="tab" value="arc"><input type="hidden" name="arc_archive" value="${esc(a.corpora_archive_id)}">
-        <input name="q" type="search" placeholder="Search ${esc(a.name)} in the ARC catalog" aria-label="Search this archive in the ARC catalog">
-        <button type="submit">Search ARC catalog</button></form>`;
+        location.href = e.target.dataset.searchTemplate.replace("{q}", encodeURIComponent(e.target.q.value.trim())); });</script>` : "");
   const own = a.search_url
     ? `<p><a href="${esc(a.search_url.replace(/[?&][^?&]*\{q\}.*$/, ""))}">Use the archive's own search →</a></p>` : "";
   const body = `
@@ -192,7 +171,7 @@ export function archivePage(ctx, a, indexedCount) {
       ${a.corpora_archive_id ? `<dt>Records in ARC</dt><dd>${fmt(s.records_in_arc)}</dd>` : ""}
       ${a.period ? `<dt>Period covered</dt><dd>${esc(a.period)}</dd>` : ""}
       ${a.listed_by ? `<dt>Recommended by</dt><dd><a href="${esc(a.listed_by.url)}">${esc(a.listed_by.name)}</a></dd>` : ""}
-      ${indexedCount != null ? `<dt>In NINES core index</dt><dd>${fmt(indexedCount)}</dd>` : ""}
+      ${a.harvest && indexedCount != null ? `<dt>Records in this site's search</dt><dd>${fmt(indexedCount)}</dd>` : ""}
       ${a.harvest ? `<dt>Data</dt><dd><a href="${esc(a.harvest.data)}">Published by the project</a>, used under <a href="${esc(a.harvest.license_url)}">${esc(a.harvest.license)}</a>${a.harvest.version ? `; version ${esc(a.harvest.version)}` : ""}</dd>` : ""}
       ${s.years ? `<dt>Most records dated</dt><dd>${s.years[0]}–${s.years[1]}</dd>` : ""}
       ${s.open_access_pct != null ? `<dt>Open access</dt><dd>${s.open_access_pct}% of records</dd>` : ""}
@@ -211,17 +190,17 @@ export function aboutPage(ctx) {
   <h1>About</h1>
   <h2>How to use this site</h2>
   <p>This site brings ${ctx.archives.length} archives and resources for nineteenth-century studies together in one place, where you can find them,
-  search them and compare them. Search results come in three tabs:</p>
-  <ul>
-    <li><strong>NINES core.</strong> One search across ${fmt(ctx.indexed)} catalog records from ${ctx.arcCoreCount} peer-reviewed projects${ctx.harvested.length
-      ? ` and ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")}` : ""}.
-    You can narrow it by date, person, genre, type and archive. It runs entirely in your browser, using <a href="https://pagefind.app/">Pagefind</a>.</li>
-    <li><strong>Full ARC catalog.</strong> Live results from the Advanced Research Consortium's catalog at Texas A&amp;M, which also holds
-    library catalogs, journal indexes and subscription collections. <a href="${ctx.base}?tab=arc">Advanced search</a> lets you search by
-    title, person or full text, and filter by date, genre and type.</li>
-    <li><strong>Search inside the archives.</strong> Links that run your search on each archive's own site, so you reach its full text and
-    newest material.</li>
-  </ul>
+  search them and compare them.</p>
+  <p><strong>One search.</strong> The search box covers the records of ${ctx.searchable} archives at once, and puts the results in a single list. You can
+  narrow it by archive, date, person, genre, type, open access and whether an archive's links still work. Under <em>More options</em> you can search
+  by title, person or full text.</p>
+  <p><strong>${ctx.archives.length - ctx.searchable} more archives.</strong> These don't share their records, so they can't appear in the list. Below the results
+  you'll find links that run the same search on each one's own site, or as a web search limited to it.</p>
+  <p><strong>Where the records come from.</strong> Most come live from the Advanced Research Consortium's catalog at Texas A&amp;M, which holds about
+  ${fmt(Math.round(ctx.arcRecords / 1000) * 1000)} records from ${ctx.arcCount} archives, including library catalogs, journal indexes and subscription collections.${ctx.harvested.length
+    ? ` ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")} ${ctx.harvested.length === 1 ? "is" : "are"} added from data the project publishes.` : ""}
+  If that catalog can't be reached, the site falls back on its own copy of ${fmt(ctx.indexed)} records from ${ctx.coreCount} archives, searched
+  with <a href="https://pagefind.app/">Pagefind</a>, and tells you so.</p>
   <p>The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing each one's dates, size, subject,
   licence and whether its links still work.</p>
   <h2>An experiment in reviving NINES</h2>

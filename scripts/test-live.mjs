@@ -1,0 +1,82 @@
+// Runs searches through the site's search engine (src/assets/sources.js) against the live ARC catalog and the
+// data in dist/, then again with ARC "down". Needs a build and an internet connection; not part of the deploy.
+//   npm run test:live
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { ROOT } from "./lib.mjs";
+
+const dist = path.join(ROOT, "dist");
+const json = async (p) => JSON.parse(fs.readFileSync(path.join(dist, p), "utf8"));
+const { createSources } = await import(pathToFileURL(path.join(dist, "sources.js")).href);
+const opts = {
+  config: await json("data/config.json"), archives: await json("data/archives.json"), rules: await json("data/rewrites.json"),
+  vocab: await json("data/arc-vocab.json"), accents: await json("data/accents.json"), loadJson: json,
+};
+const S = createSources(opts);
+const ask = (o) => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", filters: {}, ...o });
+const ATCL = "At the Circulating Library: A Database of Victorian Fiction, 1837–1901";
+const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+const titles = (r, n = 5) => r.items.slice(0, n).map((x) => x.title.toLowerCase());
+const year = (x) => x.years.length ? x.years : [0];
+
+const checks = [
+  ["goblin market: the poem is first", { q: "goblin market" }, (r) => r.total > 100 && titles(r, 1)[0].startsWith("goblin market")],
+  ["the woman in white keeps every match, title first", { q: "the woman in white" }, (r) => r.total > 4000 && titles(r, 3).every((t) => t.includes("woman in white"))],
+  ["lyrical ballads", { q: "lyrical ballads" }, (r) => titles(r).every((t) => t.includes("lyrical"))],
+  ["author and title words together", { q: "rossetti goblin" }, (r) => r.total > 20 && r.total < 1000],
+  ["bronte finds Brontë", { q: "bronte" }, async (r) => r.total === (await S.search(ask({ q: "brontë" }))).total],
+  ["jane eyre: ARC and the circulating library in one list", { q: "jane eyre" }, (r) => new Set(r.items.map((x) => x.archiveName)).size > 2 && r.items.some((x) => x.archiveName === ATCL)],
+  ["title field", { title: "goblin market" }, (r) => r.total > 3 && r.items.every((x) => /goblin/i.test(x.title))],
+  ["person field", { by: "braddon", filters: { archive: [ATCL] } }, (r) => r.total > 50 && r.items.every((x) => /braddon/i.test(x.agents))],
+  ["full-text field leaves out archives without text", { text: "goblin" }, (r) => r.total > 0 && !r.counts.archive[ATCL]],
+  ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
+  ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
+  ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],
+  ["archive filter", { q: "poem", filters: { archive: ["The Rossetti Archive"] } }, (r) => r.total > 0 && r.items.every((x) => x.archiveName === "The Rossetti Archive") && Object.keys(r.counts.archive).length > 5],
+  ["link filter", { q: "swinburne", filters: { links: ["Links work"] } }, (r) => r.items.every((x) => x.archive.health.links === "good") && r.counts.links["Most links broken"] > 0],
+  ["access filter", { q: "swinburne", filters: { access: ["Open access"] } }, (r) => r.items.every((x) => x.access === "open") && r.counts.access.Subscription > 0],
+  ["decade filter", { q: "swinburne", filters: { decade: ["1860s"] } }, (r) => r.items.every((x) => x.years.some((y) => y >= 1860 && y < 1870)) && r.counts.decade["1870s"] > 0],
+  ["genre filter, both sources", { q: "love", filters: { genre: ["Fiction"] } }, (r) => r.total > 100 && r.counts.archive[ATCL] > 0],
+  ["person filter", { q: "goblin", filters: { person: ["Rossetti, Dante Gabriel"] } }, (r) => r.total > 0 && r.items.every((x) => /rossetti/i.test(x.agents))],
+  ["archive counts add up to the total", { q: "swinburne" }, (r) => Math.abs(sum(r.counts.archive) - r.total) <= r.total * 0.01],
+  ["a filter count matches what the filter gives", { q: "swinburne" }, async (r) => (await S.search(ask({ q: "swinburne", filters: { genre: ["Poetry"] } }))).total === r.counts.genre.Poetry],
+  ["no record has every word: any word, and it says so", { q: "xyzzyq swinburne" }, (r) => r.any && r.total > 100],
+  ["nothing at all", { q: "xyzzyqq" }, (r) => r.total === 0],
+  ["second page continues without repeats", { q: "keats" }, async (r) => { const two = [...(await r.next()), ...(await r.next())], all = [...r.items, ...two].map((x) => x.id).filter(Boolean); return two.length === 40 && new Set(all).size === all.length; }],
+  ["punctuation is harmless", { q: "what? (is) +this: \"" }, (r) => r.total > 0],
+];
+let failed = 0;
+async function run(sources, list) {
+  for (const [name, query, ok] of list) {
+    const t = performance.now();
+    let pass = false, note = "";
+    try {
+      const r = await sources.search(ask(query));
+      r.items = await r.next();
+      const ms = Math.round(performance.now() - t);
+      pass = await ok(r);
+      note = `${r.total.toLocaleString()} records, ${ms} ms${pass ? "" : `: ${titles(r).join(" | ")}`}`;
+    } catch (e) { note = e.stack; }
+    if (!pass) failed++;
+    console.log(`${pass ? "ok  " : "FAIL"}  ${name}  (${note})`);
+  }
+}
+await run(S, checks);
+
+// ARC unreachable: the site's own index answers.
+globalThis.window = globalThis; globalThis.document = { currentScript: null, querySelector: () => null };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u) => (String(u).startsWith("file:") ? new Response(fs.readFileSync(new URL(u))) : realFetch(u));
+const zlib = await import("node:zlib");
+const down = createSources({
+  ...opts, fetchFn: async () => { throw new Error("ARC is down"); },
+  loadPagefind: async () => { const dir = path.join(dist, "pagefind"); const pf = await import(pathToFileURL(path.join(dir, "pagefind.js")).href); await pf.options({ basePath: pathToFileURL(`${dir}/`).href }); await pf.init(); return pf; },
+  loadFragment: async (id) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dist, "pagefind", "fragment", `en_${id}.pf_fragment`))).toString("utf8").replace(/^pagefind_dcd/, "")),
+});
+await run(down, [
+  ["ARC down: goblin market", { q: "goblin market" }, (r) => r.partial && titles(r).some((t) => t.includes("goblin market"))],
+  ["ARC down: filters and counts", { q: "love", filters: { decade: ["1860s"] } }, (r) => r.partial && r.total > 0 && r.counts.decade["1870s"] > 0],
+]);
+console.log(failed ? `\n${failed} failed` : "\nall passed");
+process.exit(failed ? 1 : 0);

@@ -10,9 +10,10 @@ Humanities Research (CoDHR), used with their permission.
 
 | Part | How it works |
 |---|---|
-| **NINES core search** | About 143k records: 115k from ARC's 46 peer-reviewed projects, plus projects outside ARC whose open data is harvested (see below; so far At the Circulating Library's 28k novels). [Pagefind](https://pagefind.app/) matches the text in the browser. For an unquoted search of two or more words, records containing the exact phrase move to the front (so "lyrical ballads" puts the edition of *Lyrical Ballads* first); the ordinary results show at once and are reordered when the phrase search finishes, which can take a second for very common words. See `phraseQuery` in `src/shared.mjs`. filters and counts (year range, record links, archive, decade, genre, type, people, access) come from `data/facets.json`, a compact table built alongside the index, because Pagefind's own facet counting takes seconds per search at this size. The People filter has its own table, `data/people.json` (names on at least five records, publishers left out), which loads beside the first results so it never delays them. |
-| **Full ARC catalog** | Live queries to ARC's Corpora API (it allows cross-site requests) for all 850k+ NINES records, including library catalogs and subscription collections. Advanced search adds title, person and full-text fields (every word must match; quotes make a phrase; `word*` matches beginnings), a year range, genre, type, open access and date sorting. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). ARC's genre tags are uneven, so results show the genres they actually carry, and an empty advanced search offers the count without its genre, type and year limits. |
-| **Search inside the archives** | Sends the query to each archive's own search page, or to a web search limited to that site. |
+| **Search** | One box, one list of results and one set of filters for every archive that has records: ARC's, plus projects outside ARC whose open data is harvested (so far At the Circulating Library). The engine is `src/assets/sources.js`; the page around it is `src/assets/search.js`. It asks ARC's Corpora API live (the API allows cross-site requests) and searches the harvested records, `data/harvested.json`, in the browser, then merges the two with title matches first. Every word must match; quotes make a phrase; `word*` matches beginnings. If no record has every word, it shows records with any of them and says so. |
+| **More options** | Title, person, full text, years, genre, type, archive and open access, under the search box. Genre, type, archive and open access are the same settings as the filters beside the results. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). |
+| **Fallback** | If ARC can't be reached, the site's own [Pagefind](https://pagefind.app/) index of the core archives (about 143k records) answers instead, with a note that the results are partial. Filter counts then come from `data/facets.json` and `data/people.json`. |
+| **Also search these archives** | Archives with no records to search. Each link sends the query to the archive's own search page, or to a web search limited to its site. |
 | **Archive directory** | One page per archive with coverage, open-access share and how well its record links still work. |
 
 ## Layout
@@ -25,7 +26,9 @@ data/
 scripts/
   fetch-records.mjs    downloads core records from Corpora into cache/records/ (works around the API's 10k-hit cap)
   harvest.mjs          downloads open data from projects outside ARC into cache/records/ (adapters in harvesters/)
-  build.mjs            writes dist/: pages, the Pagefind index and JSON for the browser
+  build.mjs            writes dist/: pages, the Pagefind index and JSON for the browser (--pages skips the index)
+  test-search.mjs      checks the fallback index
+  test-live.mjs        checks the live search against ARC
   check-links.mjs      rechecks homepages and sampled record links; updates each archive's health: block
   find-search-forms.mjs  finds and tests candidate search_url values
   gather-about.mjs     collects archives' own About text as notes for descriptions
@@ -35,7 +38,7 @@ reports/link-health.md the latest link-health report
 src/
   templates.mjs        page templates
   shared.mjs           helpers used by both the build and the browser
-  assets/              search.js, directory.js, style.css
+  assets/              sources.js (search engine), search.js (search page), directory.js, style.css
 .github/workflows/deploy.yml       builds and publishes to GitHub Pages
 .github/workflows/link-health.yml  monthly link check, proposed as a pull request (or an issue)
 ```
@@ -46,7 +49,8 @@ src/
 npm install
 npm run fetch      # about 115k records from ARC; takes a while, results are cached in cache/
 npm run harvest    # open data from projects outside ARC (At the Circulating Library), also cached
-npm run build      # writes dist/
+npm run build      # writes dist/; about 13 minutes, nearly all of it the index
+node scripts/build.mjs --pages   # seconds: reuses the index already in dist/, for work on pages and styles
 npm run serve      # http://localhost:8790
 ```
 
@@ -70,11 +74,11 @@ Each archive lives in `data/archives/<handle>.yaml`. Common edits:
   Don't use a search that isn't limited to the archive (a publisher-wide or Flickr-wide search, for instance).
 - **`include: false`**: hides an archive from the site.
 - **Adding an archive** that isn't in ARC: create a new YAML file with `name`, `handle`, `category`, `homepage` and
-  `search_url`. It will appear in the directory and in "Search inside the archives".
+  `search_url`. It will appear in the directory and under "Also search these archives".
 
-Which archives get the full static index is set by `core.categories` in `data/config.yaml`.
+Which ARC archives go in the fallback index is set by `core.categories` in `data/config.yaml`.
 
-## Adding a project's own data to the core index
+## Adding a project's own data to the search
 
 Projects outside ARC can be indexed here when they publish their data under terms that allow it. Give the
 archive file a `harvest` block and write an adapter in `scripts/harvesters/<source>.mjs` that returns records in
@@ -92,8 +96,8 @@ harvest:
 ```
 
 `npm run harvest` fetches any source not yet in `cache/records/` (`--refresh` refetches all of them; naming a
-handle refetches just that one) and logs the data version in `cache/harvest.json`. The build then indexes it
-like any core archive, and the home, About and archive pages credit the source and its licence. The deploy
+handle refetches just that one) and logs the data version in `cache/harvest.json`. The build then adds it
+to the search and the fallback index, and the About and archive pages credit the source and its licence. The deploy
 workflow harvests missing sources on every run and refreshes them all in the weekly scheduled run. The link
 checker samples harvested records the same way it samples ARC's.
 
@@ -113,7 +117,7 @@ people to get in touch instead), so it stays a search link.
 ## Fixing broken links
 
 Add a rule to `data/rewrites.yaml` (a regular expression and its replacement) once you've confirmed in a browser that the
-new URL reaches the right record. Rules apply both to the core index and to live ARC results. Archives whose links are
+new URL reaches the right record. Rules apply to every search result. Archives whose links are
 mostly broken get an Internet Archive "archived copy" link in results.
 
 ## Link health
@@ -159,16 +163,28 @@ neil" ranking 38th, were fixed by ranking phrase matches first.) The checks use 
 changing how results are ranked, and remove `known` once a fix makes it pass. The deploy workflow runs the same
 checks and puts the table on the run's summary page; a failure marks the run but doesn't stop the deploy.
 
-The **Record links** filter in the core search comes from each archive's latest link check (see "Link health"),
+These checks cover the fallback index. The main search has its own, which need a build in `dist/` and a connection to ARC:
+
+```
+npm run test:live
+```
+
+They check ranking, filters, sorting and paging, and that the search still answers when ARC is down. Run them after
+changing `src/assets/sources.js`. The deploy doesn't run them, so an ARC outage can't mark it as failed.
+
+Addresses from before December 2026, when the search was split into three tabs (`?tab=arc&arc_title=…`), still work:
+`readUrl` in `search.js` translates them.
+
+The **Record links** filter comes from each archive's latest link check (see "Link health"),
 not from checking each record.
 
 ## Accessibility
 
-The site aims for WCAG 2.2 AA. As of December 2026 the search, ARC, archive-directory, archive and About pages
+The site aims for WCAG 2.2 AA. As of December 2026 the search, archive-directory, archive and About pages
 pass an [axe-core](https://github.com/dequelabs/axe-core) scan (WCAG 2.0–2.2 A/AA and best-practice rules) in
 both light and dark mode, have no sideways scrolling at 320 px wide, and were checked by keyboard: a skip link,
 filters that keep keyboard focus when the panel redraws (or move it to the results summary, a live region, when
-the control goes away), and tabs operated with the arrow keys. Not yet done: a full pass with a screen reader
+the control goes away). Not yet done: a full pass with a screen reader
 (VoiceOver/NVDA) and 200% text-only zoom. When changing the search page, keep focus where the reader was after
 anything redraws, and keep new buttons at 4.5:1 contrast in both colour schemes.
 

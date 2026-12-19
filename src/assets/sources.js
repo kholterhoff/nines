@@ -1,0 +1,361 @@
+// Where search results come from. The page (search.js) sees one list; behind it are three sources:
+//   1. ARC's live catalog (149 archives), which does the searching, filtering and counting on its own server;
+//   2. records harvested from projects outside ARC (data/harvested.json), searched here in the browser;
+//   3. the site's own Pagefind index of peer-reviewed projects, used only when ARC can't be reached.
+// 1 and 2 are merged into one ranked list. No page elements are touched here, so Node can test it
+// (scripts/test-live.mjs).
+import { clean, cleanAgent, rewriteUrl, LINK_LABELS, phraseQuery, phraseFirst } from "./shared.mjs";
+
+export const PAGE = 20;
+// Filters, in the order the page shows them.
+export const FACETS = [["links", "Record links"], ["archive", "Archive"], ["access", "Access"], ["decade", "Decade"],
+  ["genre", "Genre"], ["type", "Type"], ["person", "People"]];
+const ARC_TIMEOUT = 12000;
+
+// ---- text --------------------------------------------------------------------------------------
+export const fold = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// "Brontë's sonnet* "the last man"" -> [{phrase:"the last man"}, {word:"Brontë's"}, {word:"sonnet", prefix:true}]
+export function parseQuery(text) {
+  const out = [];
+  const rest = String(text || "").replace(/[“”]/g, '"').replace(/’/g, "'").replace(/"([^"]*)"/g, (_, p) => {
+    const phrase = p.replace(/[^\p{L}\p{M}\p{N}'\s-]/gu, " ").replace(/\s+/g, " ").trim();
+    if (phrase) out.push({ phrase });
+    return " ";
+  });
+  for (const raw of rest.split(/\s+/)) {
+    const prefix = /\p{N}\*$|\p{L}\*$/u.test(raw);
+    for (const word of raw.replace(/[^\p{L}\p{M}\p{N}'-]/gu, " ").split(/\s+/)) {
+      const w = word.replace(/^['-]+|['-]+$/g, "");
+      if (w) out.push({ word: w, prefix });
+    }
+  }
+  return out;
+}
+// ARC treats "brontë" and "bronte" as different words, so each word is sent with its other spellings
+// (data/accents.json lists the accented words found in the catalog records).
+function spellings(word, accents) {
+  const f = fold(word);
+  return [...new Set([word, f, ...(accents?.[f] || [])])];
+}
+const either = (list) => (list.length > 1 ? `(${list.join("|")})` : list[0]);
+// The query ARC gets: every word and phrase required ("+"), or any of them.
+export function arcQuery(text, accents, { any = false } = {}) {
+  const plus = any ? "" : "+";
+  return parseQuery(text).map((t) => plus + (t.phrase ? `"${t.phrase}"` : t.prefix ? `${t.word}*` : either(spellings(t.word, accents)))).join(" ");
+}
+// The whole search as one phrase, for finding titles that contain it; null when it has quotes or a "*" of its own.
+function asPhrase(text) {
+  const terms = parseQuery(text);
+  return terms.length && terms.every((t) => t.word && !t.prefix) ? `+"${terms.map((t) => t.word).join(" ")}"` : null;
+}
+const words = (t) => fold(t).replace(/['’]s\b/g, "").replace(/['’]/g, "").match(/[\p{L}\p{N}]+/gu) || [];
+const singular = (w) => (w.length > 3 ? w.replace(/(?<!s)s$/, "") : w);
+const padded = (t) => ` ${words(t).map(singular).join(" ")} `;
+// Does the (padded) text hold every word and phrase asked for?
+function matcher(text) {
+  const tests = parseQuery(text).map((t) => {
+    const p = padded(t.phrase || t.word);
+    return t.prefix ? ` ${fold(t.word)}` : p;
+  }).filter((p) => p.trim());
+  return (hay) => tests.every((p) => hay.includes(p));
+}
+// How well a title answers the search: 0 it is the title, 1 the title holds the phrase, 2 all the words, 3 less.
+function titleTier(title, q) {
+  const want = padded(q);
+  if (!want.trim()) return 3;
+  const full = padded(title), main = padded(String(title).split(/[:;,(\[]|\.\s/)[0]);
+  if (full === want || main === want) return 0;
+  if (full.includes(want)) return 1;
+  return want.trim().split(" ").every((w) => full.includes(` ${w} `)) ? 2 : 3;
+}
+
+// ---- search request ----------------------------------------------------------------------------
+// { q, title, by, text, from, to, sort: ""|"asc"|"desc", filters: { archive: [names], genre: [...], ... } }
+export const isEmpty = (s) => !s.q && !s.title && !s.by && !s.text && !s.from && !s.to && !Object.keys(s.filters).length;
+const decadeYears = (d) => { const y = parseInt(d, 10); return Array.from({ length: 10 }, (_, i) => y + i); };
+const add = (counts, key, value, n) => { if (value) (counts[key] ||= {})[value] = (counts[key][value] || 0) + n; };
+export const personName = (label) => {
+  const m = cleanAgent(label).match(/^(.*?)\s*\(([^()]*)\)$/);
+  const name = (m ? m[1] : cleanAgent(label)).replace(/[\s;,]+$/, "").trim();
+  return (m && m[2].trim().toLowerCase() === "publisher") || !name || /^anonymous$/i.test(name) ? null : name;
+};
+
+export function createSources({ config, archives, rules, vocab, accents, loadJson, loadPagefind, loadFragment, fetchFn = fetch }) {
+  const byCorpora = new Map(archives.filter((a) => a.corpora_id).map((a) => [a.corpora_id, a]));
+  const byName = new Map(archives.map((a) => [a.name, a]));
+  const linkLabel = (a) => LINK_LABELS[a?.health.links || "unknown"];
+  const vocabIds = (kind, names) => names.flatMap((n) => (vocab?.[kind] || []).find((v) => v.name === n)?.ids || []);
+  const nameOf = { genre: new Map(), type: new Map() };
+  for (const [key, kind] of [["genre", "genres"], ["type", "types"]]) for (const v of vocab?.[kind] || []) for (const id of v.ids) nameOf[key].set(id, v.name);
+
+  // ---- 1. ARC ----------------------------------------------------------------------------------
+  const API = `${config.corpora.host}/api/corpus/${config.corpora.corpus_id}/ArcArtifact/`;
+  // Request parameters for a search; null when its filters can't match anything in ARC.
+  // `except` leaves one filter out, to count that filter's own options.
+  function arcParams(s, { any = false, except = null } = {}) {
+    const p = new URLSearchParams({ "t_federations.id": config.corpora.nines_federation_id });
+    const f = Object.fromEntries(Object.entries(s.filters).filter(([k]) => k !== except));
+    const set = (key, text, opts) => { const v = arcQuery(text, accents, opts); if (v) p.set(key, v); };
+    if (s.q) set("q", s.q, { any });
+    if (s.title) set("q_title", s.title);
+    if (s.text) set("q_full_text_contents", s.text);
+    const people = (f.person || []).map((n) => `"${n.replace(/["\\]/g, " ")}"`);
+    const by = [s.by && arcQuery(s.by, accents), people.length && `+${either(people)}`].filter(Boolean).join(" ");
+    if (by) p.set("q_agents.label", by);
+    if (f.archive || f.links) {
+      const ids = [...byCorpora].filter(([, a]) => (!f.archive || f.archive.includes(a.name)) && (!f.links || f.links.includes(linkLabel(a)))).map(([id]) => id);
+      if (!ids.length) return null;
+      p.set("t_archive.id", ids.join("__"));
+    }
+    for (const [key, kind] of [["genre", "genres"], ["type", "types"]]) {
+      if (!f[key]) continue;
+      const ids = vocabIds(kind, f[key]);
+      if (!ids.length) return null;
+      p.set(`t_${kind}.id`, ids.join("__"));
+    }
+    if (f.access?.length === 1) p.set("t_free_culture", f.access[0] === "Open access" ? "1" : "0");
+    if (f.decade) p.set("t_years", f.decade.flatMap(decadeYears).join("__"));
+    // ARC puts undated records first when sorting by date, so a date sort keeps to dated records.
+    if (s.from || s.to || s.sort) p.set("r_years", `${s.from || 400}to${s.to || 2100}`);
+    if (s.sort) p.set("s_years", s.sort);
+    return p;
+  }
+  async function arcFetch(params) {
+    const res = await fetchFn(`${API}?${params}`, { signal: AbortSignal.timeout(ARC_TIMEOUT) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (typeof data?.meta?.total !== "number") throw new Error("unexpected reply");
+    return data;
+  }
+  const AGG = { archive: ["a_terms_archive", "archive.id"], links: ["a_terms_archive", "archive.id"], genre: ["a_terms_genre", "genres.id"],
+    type: ["a_terms_type", "types.id"], access: ["a_terms_access", "free_culture"], decade: ["a_histogram_decade", "years__10"], person: ["a_terms_person", "agents.label.raw"] };
+  function readCounts(aggs, keys, counts) {
+    for (const key of keys) {
+      const agg = aggs?.[AGG[key][0].replace(/^a_[a-z]+_/, "")] || {};
+      for (const [k, n] of Object.entries(agg)) {
+        if (!n) continue;
+        if (key === "archive") add(counts, key, byCorpora.get(k)?.name, n);
+        else if (key === "links") { if (byCorpora.has(k)) add(counts, key, linkLabel(byCorpora.get(k)), n); }
+        else if (key === "access") add(counts, key, k === "1" ? "Open access" : "Subscription", n);
+        else if (key === "decade") add(counts, key, `${parseInt(k, 10)}s`, n);
+        else if (key === "person") add(counts, key, personName(k), n);
+        else add(counts, key, nameOf[key].get(k), n);
+      }
+    }
+  }
+  const arcItem = (r) => {
+    const a = byCorpora.get(r.archive?.id);
+    return {
+      id: r.id, title: clean(r.title) || "Untitled", url: rewriteUrl(r.url || r.external_uri, a?.handle || r.archive?.handle, rules),
+      agents: (r.agents || []).slice(0, 4).map((x) => cleanAgent(x.label)).join("; "),
+      date: clean(r.date_label) || (r.years?.[0] ? String(r.years[0]) : ""), years: r.years || [],
+      archive: a || null, archiveName: clean(r.archive?.name || r.archive?.label),
+      types: (r.types || []).map((t) => nameOf.type.get(t.id) || clean(t.label)).join(", "), access: r.free_culture ? "open" : "subscription",
+    };
+  };
+  async function searchArc(s) {
+    const active = Object.keys(s.filters);
+    const run = async (any) => {
+      const params = arcParams(s, { any });
+      const counts = {};
+      // One request brings the results and the counts. A filter in use needs its own count, taken without it,
+      // so its other options show what adding them would bring.
+      const free = FACETS.map(([k]) => k).filter((k) => !active.includes(k));
+      const side = active.map(async (key) => {
+        const p = arcParams(s, { any, except: key });
+        if (!p) return;
+        p.delete("s_years"); p.set("page-size", "0"); p.set(...AGG[key]);
+        readCounts((await arcFetch(p)).meta.aggregations, [key], counts);
+      }).map((p) => p.catch(() => {})); // a missing count is not worth losing the results for
+      let data = { meta: { total: 0 }, records: [] }, lead = [];
+      if (params) {
+        // Records with the search in their title go first: the poem before articles that mention it. They are
+        // asked for separately because adding the phrase to the main search makes ARC drop some matches.
+        const phrase = s.sort || any ? null : parseQuery(s.q).length > 1 ? asPhrase(s.q) : arcQuery(s.q, accents);
+        if (phrase) {
+          const p = new URLSearchParams(params);
+          p.set("q_title", [phrase, p.get("q_title")].filter(Boolean).join(" ")); p.set("page-size", PAGE);
+          side.push(arcFetch(p).then((d) => { lead = d.records.map(arcItem); }).catch(() => {}));
+        }
+        for (const k of free) params.set(...AGG[k]);
+        params.set("page-size", PAGE); params.set("page", 1);
+        data = await arcFetch(params);
+        readCounts(data.meta.aggregations, free, counts);
+      }
+      await Promise.all(side);
+      lead = [0, 1, 2, 3].flatMap((t) => lead.filter((x) => titleTier(x.title, s.q) === t));
+      return { params, counts, data, lead };
+    };
+    let any = false, out = await run(false);
+    // Nothing has every word: show records with any of them, and say so.
+    if (!out.data.meta.total && s.q && parseQuery(s.q).length > 1) {
+      const loose = await run(true);
+      if (loose.data.meta.total) { out = loose; any = true; }
+    }
+    const { params, counts, data, lead } = out;
+    const seen = new Set(lead.map((x) => x.id));
+    const unseen = (records) => records.map(arcItem).filter((x) => !seen.has(x.id));
+    let page = 1;
+    const pages = Math.ceil(data.meta.total / PAGE);
+    return {
+      total: data.meta.total, counts, any, buffer: [...lead, ...unseen(data.records)],
+      async fill() {
+        if (page >= pages) return false;
+        const p = new URLSearchParams(params);
+        for (const k of [...p.keys()]) if (k.startsWith("a_")) p.delete(k);
+        p.set("page", page + 1);
+        const more = await arcFetch(p);
+        page++;
+        this.buffer.push(...unseen(more.records));
+        return true;
+      },
+    };
+  }
+
+  // ---- 2. harvested projects -------------------------------------------------------------------
+  let harvested = null;
+  function loadHarvested() {
+    harvested ||= loadJson("data/harvested.json").then((h) => ({
+      ...h,
+      rows: h.rows.map(([arch, title, agents, date, first, last, url, genres, types, text]) => {
+        const src = h.archives[arch], a = byName.get(src.name), names = agents.map((i) => h.agents[i]);
+        return {
+          archive: a, title, agents: names, date, first, last: last || first, url: src.prefix + url,
+          genres: genres.map((g) => h.genres[g]), types: types.map((t) => h.types[t]),
+          hayTitle: padded(title), hayBy: padded(names.join(" ; ")), hay: padded([title, ...names, text, src.name].filter(Boolean).join(" ; ")),
+        };
+      }),
+    })).catch((e) => { harvested = null; throw e; });
+    return harvested;
+  }
+  const harvestedValues = (r, key) => {
+    switch (key) {
+      case "archive": return [r.archive.name];
+      case "links": return [linkLabel(r.archive)];
+      case "access": return ["Open access"];
+      case "decade": { const out = []; if (r.first) for (let d = Math.floor(r.first / 10); d <= Math.floor(r.last / 10); d++) out.push(`${d * 10}s`); return out; }
+      case "genre": return r.genres;
+      case "type": return r.types;
+      case "person": return [...new Set(r.agents.map(personName).filter(Boolean))];
+    }
+    return [];
+  };
+  async function searchHarvested(s) {
+    const none = { total: 0, counts: {}, buffer: [], fill: async () => false };
+    if (s.text) return none; // these projects supply no full text
+    const { rows } = await loadHarvested();
+    const q = matcher(s.q), title = matcher(s.title), by = matcher(s.by);
+    const sel = Object.entries(s.filters).map(([k, v]) => [k, new Set(v)]);
+    const dated = s.from || s.to || s.sort, counts = {}, hits = [];
+    for (const r of rows) {
+      if (!q(r.hay) || !title(r.hayTitle) || !by(r.hayBy)) continue;
+      if (dated && (!r.first || r.last < (+s.from || 0) || r.first > (+s.to || 9999))) continue;
+      const failed = sel.filter(([k, set]) => !harvestedValues(r, k).some((v) => set.has(v))).map(([k]) => k);
+      if (failed.length > 1) continue;
+      for (const [key] of FACETS) {
+        if (failed.length && failed[0] !== key) continue; // a row only one filter excludes still counts for that filter
+        for (const v of harvestedValues(r, key)) add(counts, key, v, 1);
+      }
+      if (!failed.length) hits.push(r);
+    }
+    if (s.sort) hits.sort((a, b) => (s.sort === "asc" ? a.first - b.first : b.last - a.last));
+    else if (s.q) { const t = new Map(hits.map((r) => [r, titleTier(r.title, s.q)])); hits.sort((a, b) => t.get(a) - t.get(b)); }
+    return {
+      total: hits.length, counts, fill: async () => false,
+      buffer: hits.map((r) => ({ title: r.title, url: r.url, agents: r.agents.slice(0, 4).join("; "), date: r.date, years: [r.first, r.last].filter(Boolean),
+        archive: r.archive, archiveName: r.archive.name, types: r.types.join(", "), access: "open" })),
+    };
+  }
+
+  // ---- 1 + 2, merged ---------------------------------------------------------------------------
+  function merge(arc, own, s) {
+    const counts = {};
+    for (const c of [arc.counts, own.counts]) for (const [key, values] of Object.entries(c)) for (const [v, n] of Object.entries(values)) add(counts, key, v, n);
+    let sinceOwn = 0, ownRun = 0;
+    const takeOwn = () => {
+      const a = arc.buffer[0], b = own.buffer[0];
+      if (!b) return false;
+      if (!a) return true;
+      if (s.sort) return s.sort === "asc" ? Math.min(...b.years) < Math.min(...a.years) : Math.max(...b.years) > Math.max(...a.years);
+      // By how well the title fits; equals take turns, three from ARC's 149 archives to one.
+      const ta = titleTier(a.title, s.q || s.title), tb = titleTier(b.title, s.q || s.title);
+      return tb < ta ? ownRun < 3 : tb === ta && sinceOwn >= 3;
+    };
+    return {
+      total: arc.total + own.total, counts, any: arc.any, partial: false,
+      async next() {
+        const items = [];
+        while (items.length < PAGE) {
+          while (!arc.buffer.length && (await arc.fill())); // a page can be all repeats of the leading records
+          if (!arc.buffer.length && !own.buffer.length) break;
+          if (takeOwn()) { items.push(own.buffer.shift()); sinceOwn = 0; ownRun++; } else { items.push(arc.buffer.shift()); sinceOwn++; ownRun = 0; }
+        }
+        return items;
+      },
+    };
+  }
+
+  // ---- 3. the site's own index, when ARC is down -----------------------------------------------
+  // Pagefind matches the text; filters and counts come from data/facets.json (one row per record, keyed by
+  // Pagefind's fragment id), because Pagefind's own facet counting takes seconds at this size.
+  let table = null;
+  const loadTable = () => (table ||= Promise.all([loadJson("data/facets.json"), loadJson("data/people.json")]).then(([f, people]) => {
+    f.index = new Map(f.ids.map((id, i) => [id, i])); f.people = people; return f;
+  }).catch((e) => { table = null; throw e; }));
+  async function searchOwnIndex(s) {
+    const [pf, t] = await Promise.all([loadPagefind(), loadTable()]);
+    const values = (i, key) => {
+      const row = t.rows[i];
+      switch (key) {
+        case "archive": return [t.dict.archive[row[0]]];
+        case "links": return [linkLabel(byName.get(t.dict.archive[row[0]]))];
+        case "access": return [row[1] ? "Open access" : "Subscription"];
+        case "decade": return row[3].map((d) => `${d * 10}s`);
+        case "genre": return row[4].map((g) => t.dict.genre[g]);
+        case "type": return row[5].map((x) => t.dict.type[x]);
+        case "person": return (t.people.rows[i] || []).map((p) => t.people.names[p]);
+      }
+      return [];
+    };
+    const rowsFor = async (q) => (await pf.search(q)).results.map((r) => t.index.get(r.id.replace(/^en_/, ""))).filter((i) => i !== undefined);
+    // This index can't search a title or a name by itself, so those words are looked for anywhere in the record.
+    const q = [s.q, s.title, s.by, s.text].filter(Boolean).join(" ").replace(/\*/g, "");
+    let rows = q ? await rowsFor(q) : t.rows.map((_, i) => i);
+    const phrase = s.sort ? null : phraseQuery(q);
+    if (phrase) rows = phraseFirst(rows, new Set(await rowsFor(phrase)), (i) => i);
+    if (s.from || s.to || s.sort) rows = rows.filter((i) => { const [, , first] = t.rows[i], last = t.rows[i][6] || first; return first && last >= (+s.from || 0) && first <= (+s.to || 9999); });
+    const sel = Object.entries(s.filters).map(([k, v]) => [k, new Set(v)]);
+    const counts = {}, hits = [];
+    for (const i of rows) {
+      const failed = sel.filter(([k, set]) => !values(i, k).some((v) => set.has(v))).map(([k]) => k);
+      if (failed.length > 1) continue;
+      for (const [key] of FACETS) if (!failed.length || failed[0] === key) for (const v of values(i, key)) add(counts, key, v, 1);
+      if (!failed.length) hits.push(i);
+    }
+    if (s.sort) hits.sort((a, b) => (s.sort === "asc" ? 1 : -1) * (t.rows[a][2] - t.rows[b][2]));
+    let shown = 0;
+    return {
+      total: hits.length, counts, any: false, partial: true,
+      async next() {
+        const batch = hits.slice(shown, shown + PAGE);
+        shown += batch.length;
+        return (await Promise.all(batch.map((i) => loadFragment(t.ids[i])))).map(({ meta }) => ({
+          title: meta.title, url: meta.link, agents: meta.agents, date: meta.date, years: [], archive: byName.get(meta.archive), archiveName: meta.archive, types: meta.types, access: meta.access,
+        }));
+      },
+    };
+  }
+
+  return {
+    preload: () => loadHarvested().catch(() => {}),
+    async search(s) {
+      const own = searchHarvested(s).catch(() => ({ total: 0, counts: {}, buffer: [], fill: async () => false, failed: true }));
+      let arc;
+      try { arc = await searchArc(s); } catch { return searchOwnIndex(s); }
+      const local = await own;
+      // A loose ("any word") ARC search gives way to harvested records that do have every word.
+      if (arc.any && local.total) arc = { total: 0, counts: {}, buffer: [], fill: async () => false, any: false };
+      return merge(arc, local, s);
+    },
+  };
+}
