@@ -29,8 +29,7 @@ function layout(ctx, { title, body, active, scripts = [] }) {
 ${body}
 </main>
 <footer class="site-footer">
-  <p>Catalog data from the <a href="https://arc.dh.tamu.edu/">Advanced Research Consortium</a> (ARC), hosted at Texas A&amp;M's
-  <a href="https://codhr.dh.tamu.edu/">Center of Digital Humanities Research</a>. Records link to the archives that hold them.</p>
+  <p>Records link to the archives that hold them. For sources and credits, see <a href="${b}about/">About</a>.</p>
 </footer>
 ${scripts.map((s) => `<script type="module" src="${b}${s}"></script>`).join("\n")}
 </body>
@@ -224,7 +223,10 @@ export function aboutPage(ctx) {
   licence and whether its links still work.</p>
   <h2>An experiment in reviving NINES</h2>
   <p>This site is an experiment and a working prototype. It aims to revive and expand one part of NINES (Networked Infrastructure for
-  Nineteenth-Century Electronic Scholarship), which is currently on hiatus.</p>
+  Nineteenth-Century Electronic Scholarship), which is currently on hiatus. NINES is part of the
+  <a href="https://arc.dh.tamu.edu/">Advanced Research Consortium</a> (ARC), hosted at Texas A&amp;M University's
+  <a href="https://codhr.dh.tamu.edu/">Center of Digital Humanities Research</a> (CoDHR). The records from NINES's projects on
+  this site come from ARC's catalog, used with permission, and each one links to the archive that holds it.</p>
   <p>NINES was more than a search engine. It set out to connect the material archive of the nineteenth century to digital research
   in the twenty-first, and its work had <a href="https://ar-c.org/nines/">several components</a>:</p>
   <ul>
