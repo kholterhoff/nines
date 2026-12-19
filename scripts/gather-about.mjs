@@ -44,7 +44,7 @@ async function gather(a) {
   return out;
 }
 
-const archives = loadArchives().filter((a) => a.homepage && (!args.includes("--core") || isCore(a, config)) && (!only.length || only.includes(a.handle)));
+const archives = loadArchives().filter((a) => a.homepage && !a.no_automated_checks && (!args.includes("--core") || isCore(a, config)) && (!only.length || only.includes(a.handle)));
 const results = [];
 const queue = [...archives];
 await Promise.all(Array.from({ length: 6 }, async () => {

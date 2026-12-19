@@ -167,7 +167,7 @@ function writeHealth(a, health) {
   fs.writeFileSync(file, next);
 }
 
-const archives = loadArchives().filter((a) => a.include !== false && (!only.length || only.includes(a.handle)));
+const archives = loadArchives().filter((a) => a.include !== false && !a.no_automated_checks && (!only.length || only.includes(a.handle)));
 console.log(`checking ${archives.length} archives, ${SAMPLE} record links each`);
 const results = [];
 const queue = [...archives];

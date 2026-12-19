@@ -140,3 +140,10 @@
   match: '^https?://www\.rc\.umd\.edu/(editions/.*)$'
   replace: 'https://web.archive.org/web/2016/http://www.rc.umd.edu/$1'
   verified: "2026-12-19, the Internet Archive's index shows a good copy near 2016 of every page this rule covers; 60 of 63 opened at random showed the right text, two more were right under a different title, and the last (Poems 1773) got the rule above"
+
+# Nineteenth-Century Serials Edition: each issue has a new address, some with the date in it and most with an arbitrary number.
+- archive: ncse
+  match: '^https?://ncse-viewpoint\.cch\.kcl\.ac\.uk/\?href=(\w+/\d{4}/\d\d/\d\d)&page=1&view=document$'
+  replace: 'https://ncse.ac.uk/periodicals/$1/'
+  ids: links/ncse.json
+  verified: "2026-12-19, matched by journal, date and edition from the site's own issue lists (saved by hand, because the site asks automated tools to stay out) and, for three journals, from the Internet Archive's index of its addresses. The arbitrary numbers run in date order under this matching. 79 of 4,278 records had no certain match. Five opened in a browser by a person, two of them from the 1832-33 months when two journals share a date, and all were the right issue"

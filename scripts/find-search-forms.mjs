@@ -130,7 +130,7 @@ async function probe(a) {
   return out;
 }
 
-const archives = loadArchives().filter((a) => a.include && a.homepage && (ALL || !a.search_url) && (!only.length || only.includes(a.handle)));
+const archives = loadArchives().filter((a) => a.include && a.homepage && !a.no_automated_checks && (ALL || !a.search_url) && (!only.length || only.includes(a.handle)));
 console.log(`probing ${archives.length} archives`);
 const results = [];
 let i = 0;

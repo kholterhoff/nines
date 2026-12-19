@@ -155,6 +155,9 @@ adding it to `data/rewrites.yaml`. Options: `--sample 20` for more links per arc
 files alone, or name handles to check just those. Per-link details go to `cache/link-check.json`. A run on named handles writes `cache/link-health-partial.md` and
 `cache/link-check-partial.json` instead, leaving the full report alone.
 
+Some sites' robots.txt asks every automated tool to stay out (Nineteenth-Century Serials Edition). Add
+`no_automated_checks:` with the reason to such an archive's file, and the scripts that visit sites skip it.
+
 Some sites turn every automated request away. *19*, for example, sits behind an Anubis "making sure you're not a
 bot" page, so the checker can only ever call its links *unverified*. For such a site, open its record links in a
 browser and record the result by hand as `health.browser_check` (`checked`, `sampled`, `record_links_pct`, `note`;
