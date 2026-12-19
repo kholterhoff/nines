@@ -47,6 +47,7 @@ const checks = [
   ["William Morris Archive opens the Internet Archive's copy", { filters: { archive: ["William Morris Archive"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/web\.archive\.org\/web\/20120701\//.test(x.url))],
   ["Brooklyn Museum photos open a copy, or a search for the title", { filters: { archive: ["The Brooklyn Museum on Flickr Commons"] } }, (r) => r.total > 900 && r.items.every((x) => lost(x) || /^https:\/\/(commons\.wikimedia\.org|web\.archive\.org)\//.test(x.url))],
   ["Review 19 opens at its new address", { filters: { archive: ["Review 19"] } }, (r) => r.total > 350 && r.items.every((x) => !lost(x) && /^https:\/\/www\.review19\.org\/view_doc\.php\?index=\d+$/.test(x.url))],
+  ["Victorian Studies Bibliography opens saved citations, or is lost", { q: "strawopolis", filters: { archive: ["Victorian Studies Bibliography"] } }, (r) => r.total > 0 && r.items.some((x) => !lost(x)) && r.items.every((x) => lost(x) || /^https:\/\/web\.archive\.org\/web\/\d{14}\/http:\/\/www\.letrs\./.test(x.url))],
   ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
   ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
   ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],

@@ -298,3 +298,11 @@
   match: '^https?://(?:www\.)?nbol-19\.org/(.*)$'
   replace: 'https://www.review19.org/$1'
   verified: 2026-12-19, the site moved and kept its page numbers; 28 reviews opened and all had the right title
+
+# The Victorian Studies Bibliography: Indiana's old server is off, and the permanent links still forward to it. The list has the
+# citations that the Internet Archive saved, in 2006 and 2010. Records that are not in the list count as lost.
+- archive: victbib
+  match: '^https?://(?:purl\.dlib\.indiana\.edu/iudl/victbib/(?:VictBib|VICTBIB)|www\.letrs\.indiana\.edu/cgi/b/bib/bib-idx\?.*q1=VICTBIB)([\w-]+).*$'
+  replace: 'https://web.archive.org/web/$1'
+  ids: links/victbib.json
+  verified: 2026-12-19, matched by citation number; 16 saved pages opened and all had the right title and a full citation

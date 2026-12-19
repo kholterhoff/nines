@@ -102,7 +102,7 @@ function copyLinks(record) {
 function resultItem(record) {
   const { title, url, agents, date, archive, archiveName, types, access } = record;
   const from = archive?.name ? `<a href="${base}archives/${esc(archive.file)}/">${esc(archive.name)}</a>` : esc(clean(archiveName));
-  const broken = url && archive && (archive.health.links === "broken" || isLostLink(url, archive.handle, rules));
+  const broken = url && archive && (isLostLink(url, archive.handle, rules) || (archive.health.links === "broken" && !isArchivedCopy(url)));
   return `<li class="result">
   <h3>${broken ? esc(title || "Untitled") : `<a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a>`}</h3>
   ${agents ? `<p class="agents">${esc(agents)}</p>` : ""}
