@@ -246,6 +246,8 @@ export function aboutPage(ctx) {
   are free to use. The site is built from ARC's catalog, used with permission, and from data the projects publish openly. It is a static
   site: it costs nothing to host and needs no server to keep running.${ctx.site.repo
     ? ` Suggestions and corrections are welcome as <a href="${esc(ctx.site.repo)}/issues">issues on GitHub</a>.` : ""}</p>
+  ${ctx.site.repo ? `<p>To talk about the revival of NINES, what this site should become, or archives it should include, join the
+  <a href="${esc(ctx.site.repo)}/discussions">discussion on GitHub</a>. Reading is open to everyone; posting needs a free GitHub account.</p>` : ""}
   ${ctx.site.author ? `<p>Built by <a href="${esc(ctx.site.author.url)}">${esc(ctx.site.author.name)}</a>${(ctx.site.author.links || []).length
     ? ` (${ctx.site.author.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(", ")})` : ""}.</p>` : ""}
   <h2>Credits</h2>
