@@ -80,6 +80,21 @@ export const personName = (label) => {
   return (m && m[2].trim().toLowerCase() === "publisher") || !name || /^anonymous$/i.test(name) ? null : name;
 };
 
+// Archives whose own name or description has every word of the search, best first. Archives that supply no records
+// come before the others: this is the only way they can appear among the results.
+const SMALL = new Set("the a an of and in on at to for by from with his her its or".split(" "));
+export function matchArchives(archives, text) {
+  const terms = parseQuery(text).flatMap((t) => fold(t.phrase || t.word).replace(/'s?\b/g, "").split(/[^\p{L}\p{N}]+/u)).filter((w) => w && !SMALL.has(w))
+    // "letters" also finds "Letter"; short words have to match whole, so "art" doesn't find "Arthur"
+    .map((w) => (w.length > 4 ? new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/s$/, "")}`, "u") : new RegExp(`(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`, "u")));
+  if (!terms.length) return [];
+  return archives.map((a) => {
+    const name = fold(a.name), about = fold(a.description);
+    if (!terms.every((t) => t.test(name) || t.test(about))) return null;
+    return { a, score: terms.filter((t) => t.test(name)).length * 10 / terms.length + (a.corpora_id || a.core ? 0 : 5) };
+  }).filter(Boolean).sort((x, y) => y.score - x.score || x.a.name.localeCompare(y.a.name)).map((x) => x.a);
+}
+
 export function createSources({ config, archives, rules, vocab, accents, loadJson, loadPagefind, loadFragment, fetchFn = fetch }) {
   const byCorpora = new Map(archives.filter((a) => a.corpora_id).map((a) => [a.corpora_id, a]));
   const byName = new Map(archives.map((a) => [a.name, a]));

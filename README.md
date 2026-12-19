@@ -10,7 +10,8 @@ Humanities Research (CoDHR), used with their permission.
 
 | Part | How it works |
 |---|---|
-| **Search** | One box, one list of results and one set of filters for every archive that has records: ARC's, plus projects outside ARC whose open data is harvested (so far At the Circulating Library). The engine is `src/assets/sources.js`; the page around it is `src/assets/search.js`. It asks ARC's Corpora API live (the API allows cross-site requests) and searches the harvested records, `data/harvested.json`, in the browser, then merges the two with title matches first. Every word must match; quotes make a phrase; `word*` matches beginnings. If no record has every word, it shows records with any of them and says so. |
+| **Search** | One box, one list of results and one set of filters for every archive that has records: ARC's, plus projects outside ARC whose open data is harvested (At the Circulating Library and Digital Victorian Periodical Poetry). The engine is `src/assets/sources.js`; the page around it is `src/assets/search.js`. It asks ARC's Corpora API live (the API allows cross-site requests) and searches the harvested records, `data/harvested.json`, in the browser, then merges the two with title matches first. Every word must match; quotes make a phrase; `word*` matches beginnings. If no record has every word, it shows records with any of them and says so. |
+| **Matching archives** | Up to three archives whose own name or description has every word of the search, shown above the records with a "show all" button (`matchArchives` in `sources.js`). Archives that supply no records come first, since they can't appear any other way. |
 | **More options** | Title, person, full text, years, genre, type, archive and open access, under the search box. Genre, type, archive and open access are the same settings as the filters beside the results. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). |
 | **Fallback** | If ARC can't be reached, the site's own [Pagefind](https://pagefind.app/) index of the core archives (about 143k records) answers instead, with a note that the results are partial. Filter counts then come from `data/facets.json` and `data/people.json`. |
 | **Also search these archives** | Archives with no records to search. Each link sends the query to the archive's own search page, or to a web search limited to its site. |
@@ -48,7 +49,7 @@ src/
 ```bash
 npm install
 npm run fetch      # about 115k records from ARC; takes a while, results are cached in cache/
-npm run harvest    # open data from projects outside ARC (At the Circulating Library), also cached
+npm run harvest    # open data from projects outside ARC (see below), also cached
 npm run build      # writes dist/; about 13 minutes, nearly all of it the index
 node scripts/build.mjs --pages   # seconds: reuses the index already in dist/, for work on pages and styles
 npm run serve      # http://localhost:8790
@@ -113,6 +114,7 @@ people to get in touch instead), so it stays a search link.
 | Source | Data | Licence | Records |
 |---|---|---|---|
 | At the Circulating Library | official snapshots (authors.csv, titles.csv); pseudonyms and maiden names are searchable | CC BY 4.0 | 27,869 novels |
+| Digital Victorian Periodical Poetry | its poem listing for each periodical (the downloadable data has no titles or poets); periodicals and pseudonyms are searchable. Non-commercial licence, so ask the project before this site ever carries advertising or charges | CC BY-NC 4.0 | 19,383 poems |
 
 ## Fixing broken links
 

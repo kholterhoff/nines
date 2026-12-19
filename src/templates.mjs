@@ -78,6 +78,11 @@ export function searchPage(ctx) {
         <label class="sort">Sort <select id="sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
       </div>
       <div class="notice" id="notice" role="status" hidden></div>
+      <section class="matches" id="matches" aria-labelledby="matches-head" hidden>
+        <h3 id="matches-head">Matching archives</h3>
+        <ul id="matches-list"></ul>
+        <button type="button" class="link" id="matches-more" hidden></button>
+      </section>
       <ol class="results" id="list"></ol>
       <button class="more" id="more" type="button" hidden>Show more</button>
       <section class="elsewhere" id="elsewhere" hidden>

@@ -8,7 +8,7 @@ import { ROOT } from "./lib.mjs";
 
 const dist = path.join(ROOT, "dist");
 const json = async (p) => JSON.parse(fs.readFileSync(path.join(dist, p), "utf8"));
-const { createSources } = await import(pathToFileURL(path.join(dist, "sources.js")).href);
+const { createSources, matchArchives } = await import(pathToFileURL(path.join(dist, "sources.js")).href);
 const opts = {
   config: await json("data/config.json"), archives: await json("data/archives.json"), rules: await json("data/rewrites.json"),
   vocab: await json("data/arc-vocab.json"), accents: await json("data/accents.json"), loadJson: json,
@@ -16,6 +16,7 @@ const opts = {
 const S = createSources(opts);
 const ask = (o) => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", filters: {}, ...o });
 const ATCL = "At the Circulating Library: A Database of Victorian Fiction, 1837–1901";
+const DVPP = "Digital Victorian Periodical Poetry";
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const titles = (r, n = 5) => r.items.slice(0, n).map((x) => x.title.toLowerCase());
 const year = (x) => x.years.length ? x.years : [0];
@@ -27,6 +28,8 @@ const checks = [
   ["author and title words together", { q: "rossetti goblin" }, (r) => r.total > 20 && r.total < 1000],
   ["bronte finds Brontë", { q: "bronte" }, async (r) => r.total === (await S.search(ask({ q: "brontë" }))).total],
   ["jane eyre: ARC and the circulating library in one list", { q: "jane eyre" }, (r) => new Set(r.items.map((x) => x.archiveName)).size > 2 && r.items.some((x) => x.archiveName === ATCL)],
+  ["periodical poems: found by poet", { by: "hemans", filters: { archive: [DVPP] } }, (r) => r.total > 100 && r.items.every((x) => /hemans/i.test(x.agents) && x.date)],
+  ["periodical poems: found by periodical", { q: "household words", filters: { archive: [DVPP] } }, (r) => r.total > 100],
   ["title field", { title: "goblin market" }, (r) => r.total > 3 && r.items.every((x) => /goblin/i.test(x.title))],
   ["person field", { by: "braddon", filters: { archive: [ATCL] } }, (r) => r.total > 50 && r.items.every((x) => /braddon/i.test(x.agents))],
   ["full-text field leaves out archives without text", { text: "goblin" }, (r) => r.total > 0 && !r.counts.archive[ATCL]],
@@ -47,6 +50,14 @@ const checks = [
   ["punctuation is harmless", { q: "what? (is) +this: \"" }, (r) => r.total > 0],
 ];
 let failed = 0;
+// Archives shown above the records: [search, names that must be among the first three], or none at all.
+for (const [q, want] of [["darwin", ["Darwin Correspondence Project"]], ["dickens letters", ["The Charles Dickens Letters Project"]], ["rossetti archive", ["The Rossetti Archive"]],
+  ["periodical poetry", [DVPP, "The Periodical Poetry Index"]], ["goblin market", null], ["the woman in white", null], ["the", null]]) {
+  const got = matchArchives(opts.archives, q).map((a) => a.name);
+  const pass = want ? want.every((n) => got.slice(0, 3).includes(n)) : !got.length;
+  if (!pass) failed++;
+  console.log(`${pass ? "ok   " : "FAIL "} matching archives: ${q}  (${got.length}${pass ? "" : `: ${got.slice(0, 5).join(" | ")}`})`);
+}
 async function run(sources, list) {
   for (const [name, query, ok] of list) {
     const t = performance.now();

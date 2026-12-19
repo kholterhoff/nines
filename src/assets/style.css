@@ -201,3 +201,14 @@ main:focus { outline: none; }
 .elsewhere .launcher { columns: 2 260px; }
 .results-layout > div { min-width: 0; }
 .adv-grid select { min-width: 0; width: 100%; }
+
+/* Archives that match the search themselves, above the records */
+.matches { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.7rem 1rem; margin: 0.5rem 0 0.75rem; }
+.matches h3 { font-size: 1rem; margin: 0 0 0.4rem; }
+.matches ul { list-style: none; margin: 0; padding: 0; }
+.matches li { padding: 0.3rem 0; }
+.matches li + li { border-top: 1px solid var(--rule); }
+.matches p { margin: 0; }
+.match-name { font-weight: 600; }
+.match-about { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#results[aria-busy="true"] .matches { opacity: 0.5; }

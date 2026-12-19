@@ -1,6 +1,6 @@
 // Search page: one box, one list of results, one set of filters. Where the results come from is in sources.js.
 import { esc, clean, plural, waybackUrl, launcherUrl, LINK_LABELS } from "./shared.mjs";
-import { createSources, FACETS, PAGE, fold, isEmpty, parseQuery } from "./sources.js";
+import { createSources, FACETS, PAGE, fold, isEmpty, matchArchives, parseQuery } from "./sources.js";
 
 const here = new URL(".", import.meta.url);
 const loadJson = (p) => fetch(new URL(p, here)).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
@@ -140,6 +140,7 @@ async function run() {
   $("results").setAttribute("aria-busy", "true");
   $("summary").textContent = "Searching…";
   $("notice").hidden = true;
+  if (!shown) $("matches").hidden = true;
   let r, items;
   try {
     r = await sources.search(structuredClone(state));
@@ -148,6 +149,7 @@ async function run() {
     if (id !== current) return;
     console.error(err);
     renderElsewhere();
+    renderMatches({});
     $("results").removeAttribute("aria-busy");
     $("list").innerHTML = ""; $("facets").innerHTML = ""; $("more").hidden = true; results = null; shown = 0;
     $("summary").textContent = "The search couldn't be reached just now. Please try again in a moment.";
@@ -155,6 +157,7 @@ async function run() {
   }
   if (id !== current) return;
   renderElsewhere();
+  renderMatches(r.counts);
   results = r; shown = items.length;
   $("results").removeAttribute("aria-busy");
   $("list").innerHTML = items.map(resultItem).join("");
@@ -270,6 +273,30 @@ $("facets").addEventListener("click", (e) => {
   const t = e.target.dataset?.toggle;
   if (t) { expanded.has(t) ? expanded.delete(t) : expanded.add(t); renderFacets(lastCounts); }
 });
+
+// ---- archives that match the search themselves --------------------------------------------------
+const MATCHES = 3;
+let allMatches = false, matchedFor = "";
+function renderMatches(counts) {
+  const q = [state.q, state.title, state.by].filter(Boolean).join(" ");
+  if (q !== matchedFor) { allMatches = false; matchedFor = q; }
+  const found = state.filters.archive ? [] : matchArchives(archives, q);
+  $("matches").hidden = !found.length;
+  $("matches-list").innerHTML = found.slice(0, allMatches ? Infinity : MATCHES).map((a) => {
+    const about = `${base}archives/${esc(a.file)}/`, down = !a.homepage || a.health.links === "site_down";
+    const n = counts.archive?.[a.name], own = !a.corpora_id && !a.core, url = own && !down && launcherUrl(a, q);
+    const p = new URLSearchParams(location.search);
+    p.append("archive", a.name);
+    const action = n ? `<a href="?${esc(p)}">${n === 1 ? "Its 1 record" : `Its ${n.toLocaleString()} records`} in these results</a>`
+      : url ? `<a href="${esc(url)}">Search it for “${esc(q)}”</a>${a.search_url ? "" : " (web search of its site)"}` : "";
+    return `<li><a class="match-name" href="${down ? about : esc(a.homepage)}">${esc(a.name)}</a>
+  ${a.description ? `<p class="match-about">${esc(a.description)}</p>` : ""}
+  <p class="small">${[action, `<a href="${about}">About this archive</a>`].filter(Boolean).join(" · ")}</p></li>`;
+  }).join("");
+  $("matches-more").hidden = found.length <= MATCHES;
+  $("matches-more").textContent = allMatches ? "Show fewer archives" : `Show all ${found.length} matching archives`;
+}
+$("matches-more").addEventListener("click", () => { allMatches = !allMatches; renderMatches(lastCounts); });
 
 // ---- archives the list can't include -----------------------------------------------------------
 // They supply no records, so the same search is offered on their own sites, likeliest first.
