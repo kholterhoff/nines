@@ -33,6 +33,7 @@ const checks = [
   ["title field", { title: "goblin market" }, (r) => r.total > 3 && r.items.every((x) => /goblin/i.test(x.title))],
   ["person field", { by: "braddon", filters: { archive: [ATCL] } }, (r) => r.total > 50 && r.items.every((x) => /braddon/i.test(x.agents))],
   ["full-text field leaves out archives without text", { text: "goblin" }, (r) => r.total > 0 && !r.counts.archive[ATCL]],
+  ["Pfaff's: repaired links go to the new pages", { by: "fitz-james", filters: { archive: ["The Vault at Pfaff's"] } }, (r) => r.total > 20 && r.items.filter((x) => /^https:\/\/pfaffs\.web\.lehigh\.edu\/node\/\d+$/.test(x.url)).length > r.items.length / 2],
   ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
   ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
   ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],
@@ -41,7 +42,7 @@ const checks = [
   ["mostly broken links are left out, and counted", { q: "dickens" }, async (r) => { const all = await S.search(ask({ q: "dickens", broken: "show" })); return !r.counts.archive["Caribbean Literature"] && sum(r.counts.hidden) > 100 && sum(r.counts.hidden) === r.counts.links["Most links broken"] && all.total === r.total + sum(r.counts.hidden) && !all.counts.hidden; }],
   ["Visual Haggard illustrations are found, under their archive", { q: "cleopatra", filters: { archive: ["Visual Haggard"] } }, (r) => r.total > 20 && r.items.some((x) => /illustrations\//.test(x.url)) && r.items.every((x) => x.archiveName === "Visual Haggard")],
   ["no record is listed twice", { by: "haggard" }, async (r) => { const all = [...r.items]; for (let i = 0; i < 5; i++) all.push(...(await r.next())); return new Set(all.map((x) => x.url)).size > all.length * 0.95 && all.every((x) => x.archiveName); }],
-  ["choosing such an archive shows its records", { filters: { archive: ["The Vault at Pfaff's"] } }, (r) => r.total > 4000 && !r.counts.hidden && r.items.every((x) => x.archiveName === "The Vault at Pfaff's")],
+  ["choosing such an archive shows its records", { filters: { archive: ["Nineteenth-Century Serials Edition"] } }, (r) => r.total > 4000 && !r.counts.hidden && r.items.every((x) => x.archiveName === "Nineteenth-Century Serials Edition")],
   ["leaving them out loses nothing else", { q: "poetry" }, async (r) => (await S.search(ask({ q: "poetry", broken: "show" }))).total === r.total + sum(r.counts.hidden)],
   ["access filter", { q: "swinburne", filters: { access: ["Open access"] } }, (r) => r.items.every((x) => x.access === "open") && r.counts.access.Subscription > 0],
   ["decade filter", { q: "swinburne", filters: { decade: ["1860s"] } }, (r) => r.items.every((x) => x.years.some((y) => y >= 1860 && y < 1870)) && r.counts.decade["1870s"] > 0],
@@ -92,7 +93,7 @@ const down = createSources({
 });
 await run(down, [
   ["ARC down: goblin market", { q: "goblin market" }, (r) => r.partial && titles(r).some((t) => t.includes("goblin market"))],
-  ["ARC down: mostly broken links are left out, and counted", { q: "whitman" }, async (r) => { const all = await down.search(ask({ q: "whitman", broken: "show" })); return r.partial && sum(r.counts.hidden) > 0 && all.total === r.total + sum(r.counts.hidden); }],
+  ["ARC down: mostly broken links are left out, and counted", { q: "byron" }, async (r) => { const all = await down.search(ask({ q: "byron", broken: "show" })); return r.partial && sum(r.counts.hidden) > 0 && all.total === r.total + sum(r.counts.hidden); }],
   ["ARC down: filters and counts", { q: "love", filters: { decade: ["1860s"] } }, (r) => r.partial && r.total > 0 && r.counts.decade["1870s"] > 0],
 ]);
 console.log(failed ? `\n${failed} failed` : "\nall passed");

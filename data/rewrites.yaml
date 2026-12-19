@@ -97,3 +97,9 @@
   match: '^https?://(?:www\.)?whitmanarchive\.org/criticism/bibliography/search\.html\?(.+)$'
   replace: 'https://whitmanarchive.org/commentary/bibliography?$1'
   verified: 2026-12-19, the old search page gives "not found"; the bibliography search is now at /commentary/bibliography with the same author and year fields; one rewritten link opened by hand listed the right entry (Muccigrosso, 1968); the live site blocks automated checks
+
+- archive: Pfaffs
+  match: '^https?://digital\.lib\.lehigh\.edu/pfaffs/([wp]\d+)$'
+  replace: 'https://pfaffs.web.lehigh.edu/node/$1'
+  ids: links/pfaffs.json
+  verified: "2026-12-19, the rebuilt site gave every page a new number. Matched from its own lists of works and people: by title plus position (old and new numbers run in the same order), or by title, year and author; people by name. 48 of 48 works and 12 of 12 people opened at random were right. About 250 records had no certain match and are left out"

@@ -25,7 +25,7 @@ export function loadArchives() {
 
 export function loadRewrites() {
   const rules = yaml.load(fs.readFileSync(path.join(ROOT, "data", "rewrites.yaml"), "utf8")) || [];
-  return rules.map((r) => ({ ...r, re: new RegExp(r.match) }));
+  return rules.map((r) => ({ ...r, re: new RegExp(r.match), ids: r.ids && JSON.parse(fs.readFileSync(path.join(ROOT, "data", r.ids), "utf8")) }));
 }
 
 export { rewriteUrl } from "../src/shared.mjs";

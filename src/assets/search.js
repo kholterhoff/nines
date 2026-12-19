@@ -1,5 +1,5 @@
 // Search page: one box, one list of results, one set of filters. Where the results come from is in sources.js.
-import { esc, clean, plural, waybackUrl, copySearches, launcherUrl, LINK_LABELS } from "./shared.mjs";
+import { esc, clean, plural, waybackUrl, copySearches, isLostLink, launcherUrl, LINK_LABELS } from "./shared.mjs";
 import { createSources, FACETS, PAGE, fold, hidesBroken, isEmpty, matchArchives, parseQuery } from "./sources.js";
 
 const here = new URL(".", import.meta.url);
@@ -102,7 +102,7 @@ function copyLinks(record) {
 function resultItem(record) {
   const { title, url, agents, date, archive, archiveName, types, access } = record;
   const from = archive?.name ? `<a href="${base}archives/${esc(archive.file)}/">${esc(archive.name)}</a>` : esc(clean(archiveName));
-  const broken = url && archive?.health.links === "broken";
+  const broken = url && archive && (archive.health.links === "broken" || isLostLink(url, archive.handle, rules));
   return `<li class="result">
   <h3>${broken ? esc(title || "Untitled") : `<a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a>`}</h3>
   ${agents ? `<p class="agents">${esc(agents)}</p>` : ""}

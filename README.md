@@ -121,6 +121,11 @@ people to get in touch instead), so it stays a search link.
 Add a rule to `data/rewrites.yaml` (a regular expression and its replacement) once you've confirmed in a browser that the
 new URL reaches the right record. Rules apply to every search result.
 
+When a rebuilt site gave every page a new number, no pattern can repair the links. Then the rule also names a list of old
+and new numbers (`ids: links/pfaffs.json`, in `data/links/`), and `$1` in the replacement becomes the new number. Records
+missing from the list had no certain match: they stay in the results, but without a title link, and offer searches for a
+copy instead.
+
 Archives labelled "Most links broken" are left out of search results unless the reader clicks "Show them" or picks one of
 those archives; the results say how many records were left out. When shown, their titles aren't links: each record offers
 searches for a copy (WorldCat, HathiTrust, Google Books) and the original link. Add `archived_copies: true` to an archive

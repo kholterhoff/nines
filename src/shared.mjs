@@ -64,15 +64,20 @@ export const LINK_LABELS = {
   unknown: "Not yet checked",
 };
 
-export function rewriteUrl(url, handle, rules) {
-  if (!url) return url;
+// The rule for a link, and what the rule makes of it. A rule with `ids` looks the old page's number ($1) up in a list of
+// new ones; a link that isn't in the list has no known new address, so it stays as it was and counts as lost.
+function applyRules(url, handle, rules) {
   for (const r of rules) {
     if (r.archive !== "*" && r.archive !== handle) continue;
-    const re = r.re || (r.re = new RegExp(r.match));
-    if (re.test(url)) return url.replace(re, r.replace);
+    const m = url.match((r.re ||= new RegExp(r.match)));
+    if (!m) continue;
+    if (!r.ids) return { url: url.replace(r.re, r.replace) };
+    return r.ids[m[1]] ? { url: r.replace.replace("$1", r.ids[m[1]]) } : { url, lost: true };
   }
-  return url;
+  return { url };
 }
+export const rewriteUrl = (url, handle, rules) => (url ? applyRules(url, handle, rules).url : url);
+export const isLostLink = (url, handle, rules) => !!url && !!applyRules(url, handle, rules).lost;
 
 export const waybackUrl = (url) => `https://web.archive.org/web/2016/${url}`;
 
