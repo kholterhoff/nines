@@ -3,10 +3,10 @@ handle: brooklynCommons
 corpora_archive_id: 5f68de7587ac1c009f2d43fe
 category: Other Digital Collections
 collection: null
-homepage: http://www.flickr.com/people/brooklyn_museum/
-search_url: null
-description: Photographs from the Brooklyn Museum's collections, mostly from the 1890s, shared on Flickr Commons.
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+homepage: https://commons.wikimedia.org/wiki/Category:Photographs_from_the_Goodyear_Archival_Collection
+search_url: 'https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=%22Brooklyn%20Museum%22%20{q}'
+description: Photographs from the Brooklyn Museum's archives, mostly from the 1890s and 1900, first shared on Flickr Commons. Its Flickr page is gone, so records open copies elsewhere where they can be found.
+description_source: written 2026-12-18 from general knowledge of the project; updated 2026-12-19 from the copies on Wikimedia Commons
 stats:
   records_in_arc: 1014
   years:
@@ -18,16 +18,16 @@ stats:
   top_types:
     - Still Image
 health:
-  checked: '2026-12-18'
-  homepage: error 404
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 1014
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 18
     paywall: 0
-    generic_page: 0
+    generic_page: 41
     unverified: 0
-    dead: 100
-  note: null
+    dead: 41
+  note: Where several photos share a title, the link opens a search that shows them all
 include: true

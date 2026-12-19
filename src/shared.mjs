@@ -81,6 +81,7 @@ function applyRules(url, handle, rules) {
 export const rewriteUrl = (url, handle, rules) => (url ? applyRules(url, handle, rules).url : url);
 export const isLostLink = (url, handle, rules) => !!url && !!applyRules(url, handle, rules).lost;
 
+export const isTitleSearch = (url) => /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:MediaSearch\?/.test(url || "");
 export const isArchivedCopy = (url) => /^https:\/\/web\.archive\.org\//.test(url || "");
 export const waybackUrl = (url) => `https://web.archive.org/web/2016/${url}`;
 

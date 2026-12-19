@@ -13,6 +13,16 @@
   replace: 'https://rossettiarchive.iath.virginia.edu/$1'
   verified: 2026-12-18, the old host already redirects here; rewriting skips the hop
 
+# The Brooklyn Museum on Flickr Commons: the Flickr page is gone. Many photos share one title, so the list gives a single
+# photo only where it can be identified, by Flickr number, by the museum's image number or by a title used once. Otherwise it gives
+# a Wikimedia Commons search for the title, if Commons has photos with it. Photos that are not in the list count as lost.
+# This has to come before the next rule, which covers every flickr.com address.
+- archive: brooklynCommons
+  match: '^https?://www\.flickr\.com/photos/brooklyn_museum/(\d+)/?$'
+  replace: 'https://$1'
+  ids: links/brooklyn-commons.json
+  verified: "2026-12-19, 184 identified and 413 searches. 11 of the 94 that open the museum's saved pages were opened: all had the right title and 10 still showed the photo"
+
 - archive: '*'
   match: '^http://(www\.)?(jstor\.org|muse\.jhu\.edu|flickr\.com|blakearchive\.org|eapoe\.org|visualhaggard\.org)/(.*)$'
   replace: 'https://$1$2/$3'

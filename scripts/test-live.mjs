@@ -45,6 +45,7 @@ const checks = [
   ["Lord Byron and His Times opens the new page for each book", { filters: { archive: ["Lord Byron and His Times"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/lordbyron\.org\/(monograph|contents)\.php\?doc=/.test(x.url))],
   ["The Yellow Nineties: pictures open the live site, texts the copy that has them", { filters: { archive: ["The Yellow Nineties Online"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/(1890s\.ca\/[^/]+\/$|web\.archive\.org\/web\/\d{14}\/)/.test(x.url))],
   ["William Morris Archive opens the Internet Archive's copy", { filters: { archive: ["William Morris Archive"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/web\.archive\.org\/web\/20120701\//.test(x.url))],
+  ["Brooklyn Museum photos open a copy, or a search for the title", { filters: { archive: ["The Brooklyn Museum on Flickr Commons"] } }, (r) => r.total > 900 && r.items.every((x) => lost(x) || /^https:\/\/(commons\.wikimedia\.org|web\.archive\.org)\//.test(x.url))],
   ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
   ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
   ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],
