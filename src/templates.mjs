@@ -47,7 +47,7 @@ export function searchPage(ctx) {
       <input id="q" name="q" type="search" autocomplete="off" placeholder="Search titles, people, subjects…" autofocus>
       <button type="submit">Search</button>
     </div>
-    <p class="hero-note">Searches the records of ${ctx.searchable} archives, with links to search ${elsewhere} more on their own sites.</p>
+    <p class="hero-note">Searches the ${ctx.searchable} archives that share their records, with links to search the other ${elsewhere} on their own sites.</p>
     <details class="advanced" id="more-options">
       <summary>More options</summary>
       <div class="adv-grid">
@@ -194,8 +194,6 @@ export function aboutPage(ctx) {
   <p><strong>One search.</strong> The search box covers the records of ${ctx.searchable} archives at once, and puts the results in a single list. You can
   narrow it by archive, date, person, genre, type, open access and whether an archive's links still work. Under <em>More options</em> you can search
   by title, person or full text.</p>
-  <p><strong>${ctx.archives.length - ctx.searchable} more archives.</strong> These don't share their records, so they can't appear in the list. Below the results
-  you'll find links that run the same search on each one's own site, or as a web search limited to it.</p>
   <p><strong>Where the records come from.</strong> Most come live from the Advanced Research Consortium's catalog at Texas A&amp;M, which holds about
   ${fmt(Math.round(ctx.arcRecords / 1000) * 1000)} records from ${ctx.arcCount} archives, including library catalogs, journal indexes and subscription collections.${ctx.harvested.length
     ? ` ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")} ${ctx.harvested.length === 1 ? "is" : "are"} added from data the project publishes.` : ""}
