@@ -3,7 +3,7 @@ handle: fbtee_stn
 corpora_archive_id: 5f6c8eafc8329400a01ac9b7
 category: Peer-Reviewed Projects
 collection: null
-homepage: https://ahc.leeds.ac.uk/english-research-innovation
+homepage: https://fbtee.westernsydney.edu.au/main/
 search_url: null
 description: A database of the trade of the Société typographique de Neuchâtel, a Swiss publisher and wholesaler, showing which books it sold, to whom and where across Europe from 1769 to 1794. The project's own site no longer loads.
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
@@ -20,16 +20,28 @@ stats:
   top_types:
     - Codex
 health:
-  checked: '2026-12-18'
-  homepage: live
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: blocks bots (403/429)
+  record_links_sampled: 8
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 100
-    dead: 0
+    unverified: 0
+    dead: 100
   note: 'browser: 403 on interface path'
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 8
+    record_links_pct:
+      resolve: 0
+      likely_resolve: 0
+      fixable_by_rule: 0
+      paywall: 0
+      generic_page: 0
+      unverified: 0
+      dead: 100
+    note: The site moved to fbtee.westernsydney.edu.au (a URL rule follows it), but its database was offline for a security update when checked; a site notice from October 2026 says it will return in several weeks.
 include: true

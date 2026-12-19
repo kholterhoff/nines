@@ -20,16 +20,28 @@ stats:
   top_types:
     - Manuscript
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: blocks bots (403/429)
-  record_links_sampled: 10
+  record_links_sampled: 3
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
-    paywall: 0
+    paywall: 100
     generic_page: 0
-    unverified: 100
+    unverified: 0
     dead: 0
   note: 'browser: Rotunda subscriber login'
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 3
+    record_links_pct:
+      resolve: 0
+      likely_resolve: 0
+      fixable_by_rule: 0
+      paywall: 100
+      generic_page: 0
+      unverified: 0
+      dead: 0
+    note: Links reach Rotunda's subscriber login.
 include: true

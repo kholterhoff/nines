@@ -20,16 +20,28 @@ stats:
     - Manuscript
     - Interactive Resource
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: blocks bots (403/429)
-  record_links_sampled: 10
+  record_links_sampled: 5
   record_links_pct:
-    resolve: 0
+    resolve: 100
     likely_resolve: 0
     fixable_by_rule: 0
     paywall: 0
     generic_page: 0
-    unverified: 100
+    unverified: 0
     dead: 0
   note: 'browser: Rotunda subscriber login'
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 5
+    record_links_pct:
+      resolve: 100
+      likely_resolve: 0
+      fixable_by_rule: 0
+      paywall: 0
+      generic_page: 0
+      unverified: 0
+      dead: 0
+    note: 'This edition is free to read: all 5 sampled pages open.'
 include: true

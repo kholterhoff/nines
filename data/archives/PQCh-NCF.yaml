@@ -18,16 +18,28 @@ stats:
   top_types:
     - Codex
 health:
-  checked: '2026-12-18'
-  homepage: blocks bots (403/429)
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 4
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
-    paywall: 0
+    paywall: 100
     generic_page: 0
-    unverified: 100
+    unverified: 0
     dead: 0
   note: 'browser: ProQuest record page'
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 4
+    record_links_pct:
+      resolve: 0
+      likely_resolve: 0
+      fixable_by_rule: 0
+      paywall: 100
+      generic_page: 0
+      unverified: 0
+      dead: 0
+    note: ProQuest's gateway opens the right book for all 4 sampled (One of Our Conquerors, Sanditon, Middlemarch, Jude the Obscure); reading the text needs a library login.
 include: true

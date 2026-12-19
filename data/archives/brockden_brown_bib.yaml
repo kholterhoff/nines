@@ -19,16 +19,28 @@ stats:
     - Codex
     - Periodical
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: live
-  record_links_sampled: 10
+  record_links_sampled: 30
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
+    dead: 0
   note: null
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 30
+    record_links_pct:
+      resolve: 0
+      likely_resolve: 0
+      fixable_by_rule: 100
+      paywall: 0
+      generic_page: 0
+      unverified: 0
+      dead: 0
+    note: The bibliography moved to /bibliography?section=secondary and keeps its entry anchors; all 30 sampled entries are on that page.
 include: true

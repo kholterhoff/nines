@@ -37,3 +37,50 @@
   match: '^https?://(?:www\.)?19\.bbk\.ac\.uk/(?:index\.php/19/issue/(?:view/\d+|archive)|index\.htmhtml)$'
   replace: 'https://19.bbk.ac.uk/issues/'
   verified: 2026-12-18, the 19 issue-level records point to old issue pages that no longer exist; the new list of all issues is the closest page (issue numbers changed, so no direct mapping)
+
+- archive: clo
+  match: '^https?://carlyleletters\.duke(?:upress\.edu/content/vol(\d+)/#|journals\.org/cgi/content/full/(\d+)/\d+/)(lt-[\w-]+)$'
+  replace: 'https://carlyleletters.wcu.edu/volume/$1$2/$3'
+  verified: '2026-12-19, the Carlyle Letters Online moved from Duke University Press to Western Carolina University; content/vol9/#lt-18360728-TC-JSM-01 opens Carlyle to John Stuart Mill, 28 July 1836, at volume/9/lt-18360728-TC-JSM-01; 46 sampled letter IDs all exist in the new site''s letter index (a made-up control does not)'
+
+- archive: clo
+  match: '^https?://carlyleletters\.duke(?:upress\.edu/content/vol(\d+)/?|journals\.org/content/vol(\d+)/issue\d+/index\.dtl)$'
+  replace: 'https://carlyleletters.wcu.edu/volume/$1$2'
+  verified: 2026-12-19, volume-level records open that volume's viewer on the new site (volumes 1-50 exist)
+
+- archive: poetess
+  match: '^https?://www\.poetessarchive\.org/(.*)$'
+  replace: 'https://poetessarchive.org/$1'
+  verified: 2026-12-19, the www host no longer answers but the bare domain serves the same pages; 30/30 sampled records (annuals, Forget Me Not, criticism) open the right page
+
+- archive: brockden_brown_bib
+  match: '^https?://(?:www\.)?brockdenbrown\.cah\.ucf\.edu/bibliography\.php#(.+)$'
+  replace: 'https://brockdenbrown.cah.ucf.edu/bibliography?section=secondary#$1'
+  verified: 2026-12-19, the site was rebuilt as a JavaScript app and the bibliography moved to /bibliography?section=secondary, which keeps the old entry anchors; 30/30 sampled anchors are on that page
+
+- archive: lilly
+  match: '^https?://www\.iucat\.iu\.edu/uhtbin/cgisirsi/.*[?&]searchdata1=\^C(\d+).*$'
+  replace: 'https://iucat.iu.edu/catalog/$1'
+  verified: 2026-12-19, IU's old SirsiDynix catalog links carry the catalog key, which the current IUCAT uses as the record id (^C1410800 -> catalog/1410800, "The palace martyr! a satire"); 30/30 sampled records open the matching title
+
+- archive: ncaw
+  match: '^https?://(?:www\.)?19thc-artworldwide\.org/index\.php/(\w+index)(?:/\d+)?$'
+  replace: 'https://www.19thc-artworldwide.org/$1'
+  verified: 2026-12-19, issue tables of contents dropped /index.php and the trailing number (autumn02index/181 -> autumn02index, "Volume 1, Issue 2")
+- archive: ncaw
+  match: '^https?://(?:www\.)?19thc-artworldwide\.org/index\.php/(\w+/\d+-.+)$'
+  replace: 'https://www.19thc-artworldwide.org/$1'
+  verified: 2026-12-19, articles dropped /index.php and the server redirects numbered slugs to the article (autumn02/257-gustave-planche-... -> "Marijke Jonker on Gustave Planche"); sampled articles open
+
+- archive: orlando
+  match: '^https?://orlando\.cambridge\.org/public/svPeople\?person_id=(\w+)$'
+  replace: 'https://orlando.cambridge.org/profiles/$1'
+  verified: 2026-12-19, Orlando moved to a new Cambridge platform; person pages are now /profiles/<person_id> with the same ids; 8/8 sampled opened the matching writer's profile (full entries need a subscription)
+- archive: rotunda_typee
+  match: '^https?://rotunda\.upress\.virginia\.edu:8080/(.*)$'
+  replace: 'https://rotunda.upress.virginia.edu/$1'
+  verified: 2026-12-19, the :8080 port no longer answers; the same paths on the standard port reach Rotunda's subscriber login
+- archive: fbtee_stn
+  match: '^https?://fbtee\.uws\.edu\.au/(.*)$'
+  replace: 'https://fbtee.westernsydney.edu.au/$1'
+  verified: 2026-12-19, the university renamed its domain; the database itself was offline for a security update (site notice, October 2026), so record pages could not be confirmed yet
