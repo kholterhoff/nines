@@ -293,3 +293,8 @@
   replace: 'https://$1'
   ids: links/yellow-nineties.json
   verified: "2026-12-19, matched by page name to the site's own list of pages, and every matching live page opened to compare titles; 12 of the 2021 copies opened, all with their full text"
+
+- archive: nbol19
+  match: '^https?://(?:www\.)?nbol-19\.org/(.*)$'
+  replace: 'https://www.review19.org/$1'
+  verified: 2026-12-19, the site moved and kept its page numbers; 28 reviews opened and all had the right title

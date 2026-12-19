@@ -3,10 +3,10 @@ handle: nbol19
 corpora_archive_id: 5f64ef97cdff55009fd2fe44
 category: Journals
 collection: null
-homepage: http://www.nbol-19.org/
+homepage: https://www.review19.org/
 search_url: null
-description: Review 19, a site of reviews of new books in nineteenth-century studies from the NBOL-19 project. The site no longer loads.
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+description: Review 19, a site of reviews of new books in nineteenth-century studies from the NBOL-19 project.
+description_source: written 2026-12-18 from general knowledge of the project; updated 2026-12-19 after visiting the site at its new address
 stats:
   records_in_arc: 388
   years:
@@ -18,16 +18,16 @@ stats:
   top_types:
     - Periodical
 health:
-  checked: '2026-12-18'
-  homepage: unreachable
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 28
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
+    dead: 0
   note: null
 include: true
