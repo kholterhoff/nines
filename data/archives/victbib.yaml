@@ -32,4 +32,5 @@ health:
     unverified: 0
     dead: 88
   note: The links that work open copies in the Internet Archive
+  lost_links_marked: true
 include: true

@@ -16,7 +16,7 @@ stats:
   top_types:
     - Periodical
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: unreachable
   record_links_sampled: 10
   record_links_pct:
@@ -27,5 +27,5 @@ health:
     generic_page: 0
     unverified: 0
     dead: 100
-  note: null
+  note: The old site does not answer, and no new address was found
 include: true

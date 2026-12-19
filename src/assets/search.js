@@ -93,6 +93,7 @@ form.addEventListener("submit", (e) => {
 $("clear-form").addEventListener("click", () => { state = blank(); writeUrl(); run(); form.elements.q.focus(); });
 
 // ---- results -----------------------------------------------------------------------------------
+// `marked` means an archive's lost records are known one by one, so its other links can be trusted.
 // A record whose link is probably broken gets no link on its title; it offers places to look for a copy instead.
 function copyLinks(record) {
   const { url, archive } = record, found = copySearches(record);
@@ -102,7 +103,7 @@ function copyLinks(record) {
 function resultItem(record) {
   const { title, url, agents, date, archive, archiveName, types, access } = record;
   const from = archive?.name ? `<a href="${base}archives/${esc(archive.file)}/">${esc(archive.name)}</a>` : esc(clean(archiveName));
-  const broken = url && archive && (isLostLink(url, archive.handle, rules) || (archive.health.links === "broken" && !isArchivedCopy(url)));
+  const broken = url && archive && (isLostLink(url, archive.handle, rules) || (archive.health.links === "broken" && !archive.health.marked));
   return `<li class="result">
   <h3>${broken ? esc(title || "Untitled") : `<a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a>`}</h3>
   ${agents ? `<p class="agents">${esc(agents)}</p>` : ""}

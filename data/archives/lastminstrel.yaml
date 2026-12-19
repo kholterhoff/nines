@@ -31,4 +31,5 @@ health:
     unverified: 0
     dead: 60
   note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
+  lost_links_marked: true
 include: true

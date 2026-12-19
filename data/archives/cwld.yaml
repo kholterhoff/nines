@@ -3,10 +3,10 @@ handle: cwld
 corpora_archive_id: 5f68de7687ac1c009f2d441e
 category: Other Digital Collections
 collection: Alexander Street Press
-homepage: http://solomon.cwld.alexanderstreet.com/
+homepage: https://search.alexanderstreet.com/cwld
 search_url: null
 description: Letters, diaries and memoirs written during the American Civil War, from Alexander Street Press, now part of ProQuest (subscription).
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+description_source: written 2026-12-18 from general knowledge of the project; link details checked 2026-12-19
 stats:
   records_in_arc: 25857
   years:
@@ -19,8 +19,8 @@ stats:
   top_types:
     - Manuscript
 health:
-  checked: '2026-12-18'
-  homepage: unreachable
+  checked: '2026-12-19'
+  homepage: live
   record_links_sampled: 10
   record_links_pct:
     resolve: 0
@@ -30,5 +30,5 @@ health:
     generic_page: 0
     unverified: 0
     dead: 100
-  note: null
+  note: The collection moved; the old letter and diary numbers could not be matched to the new site
 include: true

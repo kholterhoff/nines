@@ -3,10 +3,10 @@ handle: UVaPress_VLCS
 corpora_archive_id: 5f64ef98cdff55009fd2fe5e
 category: Other Digital Collections
 collection: University of Virginia Press
-homepage: http://www.upress.virginia.edu/browse/series/victorian.html
+homepage: https://www.upress.virginia.edu/series/vlcs/
 search_url: null
 description: Books in the University of Virginia Press's Victorian Literature and Culture Series of scholarly monographs.
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+description_source: written 2026-12-18 from general knowledge of the project; updated 2026-12-19 from the press's own series page
 stats:
   records_in_arc: 50
   years:
@@ -21,16 +21,16 @@ stats:
     - Codex
     - Periodical
 health:
-  checked: '2026-12-18'
-  homepage: error 404
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 50
   record_links_pct:
-    resolve: 10
+    resolve: 16
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 58
     paywall: 0
-    generic_page: 0
+    generic_page: 26
     unverified: 0
-    dead: 90
-  note: null
+    dead: 0
+  note: Some records only ever linked to the series page
 include: true

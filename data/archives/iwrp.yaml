@@ -3,10 +3,10 @@ handle: iwrp
 corpora_archive_id: 5f623f2852023c009d73106f
 category: Other Digital Collections
 collection: Alexander Street Press
-homepage: http://asp6new.alexanderstreet.com/iwrp/iwrp.index.map.aspx
+homepage: https://www.proquest.com/iwprp
 search_url: null
 description: Poetry by Irish women of the Romantic period, edited by Stephen C. Behrendt, from Alexander Street Press, now part of ProQuest (subscription).
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+description_source: written 2026-12-18 from general knowledge of the project; link details checked 2026-12-19
 stats:
   records_in_arc: 2347
   years:
@@ -20,16 +20,16 @@ stats:
   top_types:
     - Codex
 health:
-  checked: '2026-12-18'
-  homepage: error 504
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 30
   record_links_pct:
     resolve: 0
     likely_resolve: 0
     fixable_by_rule: 0
-    paywall: 0
-    generic_page: 0
+    paywall: 97
+    generic_page: 3
     unverified: 0
-    dead: 100
-  note: null
+    dead: 0
+  note: Links open on ProQuest. One was opened by hand and had the right title
 include: true

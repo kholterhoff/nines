@@ -306,3 +306,27 @@
   replace: 'https://web.archive.org/web/$1'
   ids: links/victbib.json
   verified: 2026-12-19, matched by citation number; 16 saved pages opened and all had the right title and a full citation
+
+# Alexander Street's poetry and fiction collections are now on ProQuest. The publisher's link service still turns the old record
+# numbers into ProQuest pages. It has no pages for single dictionary entries, so those count as lost: they are the number ranges below.
+- archive: cali
+  match: '^https?://www\.aspresolver\.com/aspresolver\.asp\?CALI;(?:100077871[5-9]|10007787[2-9]\d|1000778[8-9]\d{2}|1000779\d{3}|100078[0-5]\d{3}|1000786[0-7]\d{2}|10007868[0-1]\d|100078682[0-6]|100085344[4-9]|10008534[5-9]\d|1000853[5-9]\d{2}|100085[4-9]\d{3}|100086[0-5]\d{3}|10008660\d{2}|10008661[0-2]\d|100086613[0-7]|10008661[4-9]\d|1000866[2-9]\d{2}|1000867[0-4]\d{2}|10008675[0-6]\d|100089915[4-9]|10008991[6-9]\d|1000899[2-9]\d{2}|100090[0-3]\d{3}|1000904[0-5]\d{2}|10009046[0-3]\d|100090464[0-2]|100090584[2-9]|10009058[5-9]\d|10009059\d{2}|100090[6-9]\d{3}|1000910[0-4]\d{2}|10009105[0-4]\d|100091055[0-2]|1001126739|10011267[4-9]\d|1001126[8-9]\d{2}|100112[7-9]\d{3}|100113[0-2]\d{3}|10011330\d{2}|10011331[0-5]\d|100113316[0-5]|100113317[1-9]|10011331[8-9]\d|1001133[2-9]\d{2}|100113[4-8]\d{3}|1001139[0-5]\d{2}|10011396[0-7]\d)$'
+  lost: true
+- archive: cali
+  match: '^http://www\.aspresolver\.com/(.*)$'
+  replace: 'https://www.aspresolver.com/$1'
+  verified: 2026-12-19, of 110 numbers sent to the link service 27 of the 28 outside the dictionaries had their own ProQuest page; none of the 82 dictionary entries did. One ProQuest page opened by hand, with the right title
+- archive: iwrp
+  match: '^http://asp6new\.alexanderstreet\.com/iwrp/iwrp\.object\.details\.aspx\?dorpid=(\d+)$'
+  replace: 'https://www.aspresolver.com/aspresolver.asp?IWRP;$1'
+  verified: 2026-12-19, 29 of 30 numbers had their own ProQuest page and the other a page for its book. One ProQuest page opened by hand, with the right title
+- archive: swrp
+  match: '^http://asp6new\.alexanderstreet\.com/swrp/swrp\.object\.details\.aspx\?dorpid=(\d+)$'
+  replace: 'https://www.aspresolver.com/aspresolver.asp?SWRP;$1'
+  verified: "2026-12-19, 23 of 30 numbers had their own ProQuest page; the rest open the collection's front page. One ProQuest page opened by hand, with the right title"
+
+- archive: UVaPress_VLCS
+  match: '^https?://www\.upress\.virginia\.edu/((?:books|browse)/.*)$'
+  replace: 'https://www.upress.virginia.edu/$1'
+  ids: links/virginia-press.json
+  verified: 2026-12-19, matched by title; every new book page was opened and names the right author or editor

@@ -50,7 +50,7 @@ export function healthSummary(a) {
   }
   // Projects that aren't in ARC's catalog have no record links to sample; report whether the site is up.
   if (!p && h.checked && !h.record_links_sampled) links = h.homepage === "live" || String(h.homepage).startsWith("blocks bots") ? "site_up" : "site_down";
-  return { homepage: h.homepage || "unknown", links, checked: h.checked || null };
+  return { homepage: h.homepage || "unknown", links, marked: h.lost_links_marked || undefined, checked: h.checked || null };
 }
 
 export const LINK_LABELS = {
