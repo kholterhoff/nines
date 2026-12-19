@@ -27,3 +27,13 @@
   match: '^https?://(?:www\.)?emilydickinson\.org/nosearch/(.*)$'
   replace: 'https://archive.emilydickinson.org/nosearch/$1'
   verified: '2026-12-18, the reference-shelf pages moved to the archive host when the site was redesigned; nosearch/vrs/poems1896/pages/p96_112-113.htm opens that page of "Poems by Emily Dickinson, Third Series" there and 404s on the main host'
+
+- archive: nineteen
+  match: '^https?://(?:www\.)?19\.bbk\.ac\.uk/(?:index\.php/19/article/view/|articles/(?:10\.16995/ntn\.)?|article/view/ntn\.)(\d+)(?:/\d+)?/?$'
+  replace: 'https://19.bbk.ac.uk/articles/10.16995/ntn.$1/'
+  verified: 2026-12-18, the journal moved from its old OJS site to the Open Library of Humanities platform, where the old article number is the DOI suffix (index.php/19/article/view/500 -> articles/10.16995/ntn.500/, "Florence Marryat, Theatricality and Perfomativity"); all 194 article records in ARC were opened and reach the right article
+
+- archive: nineteen
+  match: '^https?://(?:www\.)?19\.bbk\.ac\.uk/(?:index\.php/19/issue/(?:view/\d+|archive)|index\.htmhtml)$'
+  replace: 'https://19.bbk.ac.uk/issues/'
+  verified: 2026-12-18, the 19 issue-level records point to old issue pages that no longer exist; the new list of all issues is the closest page (issue numbers changed, so no direct mapping)

@@ -138,14 +138,28 @@ const KINDS = ["resolve", "likely_resolve", "fixable_by_rule", "paywall", "gener
 function newHealth(r, old) {
   const n = r.links.length;
   const pct = Object.fromEntries(KINDS.map((k) => [k, n ? Math.round((100 * r.links.filter((l) => l.kind === k).length) / n) : 0]));
-  return { checked: today, homepage: r.homepage, record_links_sampled: n, record_links_pct: n ? pct : null, note: old?.note ?? null };
+  const health = { checked: today, homepage: r.homepage, record_links_sampled: n, record_links_pct: n ? pct : null, note: old?.note ?? null };
+  // Some sites (e.g. those behind an Anubis or Cloudflare challenge) turn every automated request away, so their
+  // links can only be confirmed by opening them in a browser. Such a check is recorded by hand as
+  // health.browser_check; it stands in for the automated result while that result is mostly "unverified" and the
+  // browser check is under a year old, so re-check those sites in a browser once a year.
+  const b = old?.browser_check;
+  if (b) {
+    health.browser_check = b;
+    const fresh = (Date.parse(today) - Date.parse(b.checked)) / 864e5 < 365;
+    if (fresh && (!n || pct.unverified >= 50)) {
+      health.record_links_sampled = b.sampled;
+      health.record_links_pct = b.record_links_pct;
+    }
+  }
+  return health;
 }
 
 // Replace the health: block in place, leaving the rest of the file (and its formatting) alone.
 function writeHealth(a, health) {
   const file = path.join(ROOT, "data", "archives", `${a.file}.yaml`);
   const text = fs.readFileSync(file, "utf8");
-  const block = yaml.dump({ health }, { lineWidth: -1 });
+  const block = yaml.dump({ health }, { lineWidth: -1, noRefs: true });
   const existing = /^health:(?: .*)?\n(?:[ \t].*\n|\n)*/m; // a block, or a one-line "health: null"
   const next = existing.test(text)
     ? text.replace(existing, block)

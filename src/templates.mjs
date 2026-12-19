@@ -147,7 +147,10 @@ export function archivePage(ctx, a, indexedCount) {
         ["paywall", "behind a subscription login"], ["generic_page", "land on a general page"], ["unverified", "unverified"], ["dead", "broken"],
       ].filter(([k]) => p[k]).map(([k, label]) => `<span class="seg seg-${k}" style="flex:${p[k]}" title="${p[k]}% ${label}"></span>`).join("")}</div>
       <ul class="legend">${Object.entries(p).filter(([, v]) => v).map(([k, v]) => `<li><span class="dot seg-${k}"></span>${v}% ${esc({ resolve: "reach the record", likely_resolve: "probably reach it", fixable_by_rule: "fixed by a URL rule", paywall: "subscription login", generic_page: "general page", unverified: "unverified", dead: "broken" }[k])}</li>`).join("")}</ul>
-      <p class="small">Based on ${a.health.record_links_sampled} sampled links, checked ${esc(a.health.checked)}.${a.health.note ? ` ${esc(a.health.note)}.` : ""}</p>`
+      <p class="small">${a.health.browser_check && JSON.stringify(a.health.record_links_pct) === JSON.stringify(a.health.browser_check.record_links_pct)
+        ? `Based on ${a.health.record_links_sampled} links opened in a browser on ${esc(a.health.browser_check.checked)}; the site turns away
+          automated checks.${a.health.browser_check.note ? ` ${esc(a.health.browser_check.note)}` : ""}`
+        : `Based on ${a.health.record_links_sampled} sampled links, checked ${esc(a.health.checked)}.`}${a.health.note ? ` ${esc(a.health.note)}.` : ""}</p>`
     : !a.corpora_archive_id
     ? `<p>This project isn't in ARC's catalog, so there are no record links to test. Its homepage was ${a.health?.homepage === "live" ? "online" : String(a.health?.homepage).startsWith("blocks bots") ? "online but refused the automated check" : `not responding (${esc(a.health?.homepage || "unchecked")})`} when checked${a.health?.checked ? ` on ${esc(a.health.checked)}` : ""}.</p>`
     : "<p>Record links have not been checked yet.</p>";

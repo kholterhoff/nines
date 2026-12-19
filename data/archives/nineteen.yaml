@@ -3,8 +3,8 @@ handle: nineteen
 corpora_archive_id: 5f64ef97cdff55009fd2fe40
 category: Journals
 collection: null
-homepage: https://www.19.bbk.ac.uk/
-search_url: null
+homepage: https://19.bbk.ac.uk/
+search_url: https://19.bbk.ac.uk/search/?article_search={q}
 description: '19: Interdisciplinary Studies in the Long Nineteenth Century, an open-access journal from Birkbeck''s Centre for Nineteenth-Century Studies, University of London.'
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
 stats:
@@ -20,16 +20,28 @@ stats:
     - Periodical
     - Interactive Resource
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: blocks bots (403/429)
-  record_links_sampled: 10
+  record_links_sampled: 216
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 90
     paywall: 0
-    generic_page: 0
-    unverified: 100
-    dead: 0
-  note: 'browser: 404 Page Not Found'
+    generic_page: 9
+    unverified: 0
+    dead: 1
+  note: null
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 216
+    record_links_pct:
+      resolve: 0
+      likely_resolve: 0
+      fixable_by_rule: 90
+      paywall: 0
+      generic_page: 9
+      unverified: 0
+      dead: 1
+    note: All 216 record links were opened. The journal moved to the Open Library of Humanities platform; 194 article links reach their articles through a URL rule, 19 issue links go to the list of issues, and 3 forum-response PDFs from issue 8 were not carried over.
 include: true

@@ -131,6 +131,13 @@ adding it to `data/rewrites.yaml`. Options: `--sample 20` for more links per arc
 files alone, or name handles to check just those. Per-link details go to `cache/link-check.json`. A run on named handles writes `cache/link-health-partial.md` and
 `cache/link-check-partial.json` instead, leaving the full report alone.
 
+Some sites turn every automated request away. *19*, for example, sits behind an Anubis "making sure you're not a
+bot" page, so the checker can only ever call its links *unverified*. For such a site, open its record links in a
+browser and record the result by hand as `health.browser_check` (`checked`, `sampled`, `record_links_pct`, `note`;
+see `data/archives/nineteen.yaml`). While the automated result is mostly *unverified* and the browser check is under a
+year old, the monthly check keeps the browser figures, and the archive page says they come from a browser check.
+Re-check such sites in a browser once a year.
+
 The **Link health** workflow runs this on the 3rd of each month (or by hand under Actions) and puts the changes on a
 `link-health/<date>` branch for review. It opens a pull request if Settings → Actions → General → "Allow GitHub Actions
 to create and approve pull requests" is on, and otherwise an issue linking to the branch. Samples are small, so one
