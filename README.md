@@ -119,8 +119,17 @@ people to get in touch instead), so it stays a search link.
 ## Fixing broken links
 
 Add a rule to `data/rewrites.yaml` (a regular expression and its replacement) once you've confirmed in a browser that the
-new URL reaches the right record. Rules apply to every search result. Archives whose links are
-mostly broken get an Internet Archive "archived copy" link in results.
+new URL reaches the right record. Rules apply to every search result.
+
+Archives labelled "Most links broken" are left out of search results unless the reader clicks "Show them" or picks one of
+those archives; the results say how many records were left out. When shown, their titles aren't links: each record offers
+searches for a copy (WorldCat, HathiTrust, Google Books) and the original link. Add `archived_copies: true` to an archive
+file to offer an Internet Archive link too; do that only after finding that most of a sample of its records were saved.
+Once a rule fixes an archive's links, run the link checker on it: the new label brings its records back.
+
+A few ARC records don't say which archive they belong to (1,364 Visual Haggard illustrations). `corpora.unattached` in
+`data/config.yaml` says how to find them; `npm run fetch` files them under their archive and the search page reads them
+from `data/harvested.json`.
 
 ## Link health
 

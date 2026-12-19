@@ -1,6 +1,6 @@
 // Search page: one box, one list of results, one set of filters. Where the results come from is in sources.js.
-import { esc, clean, plural, waybackUrl, launcherUrl, LINK_LABELS } from "./shared.mjs";
-import { createSources, FACETS, PAGE, fold, isEmpty, matchArchives, parseQuery } from "./sources.js";
+import { esc, clean, plural, waybackUrl, copySearches, launcherUrl, LINK_LABELS } from "./shared.mjs";
+import { createSources, FACETS, PAGE, fold, hidesBroken, isEmpty, matchArchives, parseQuery } from "./sources.js";
 
 const here = new URL(".", import.meta.url);
 const loadJson = (p) => fetch(new URL(p, here)).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
@@ -26,8 +26,8 @@ const sources = createSources({
 });
 
 // ---- state <-> URL -----------------------------------------------------------------------------
-const FIELDS = ["q", "title", "by", "text", "from", "to", "sort"];
-const blank = () => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", filters: {} });
+const FIELDS = ["q", "title", "by", "text", "from", "to", "sort", "broken"];
+const blank = () => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", broken: "", filters: {} });
 let state = blank();
 const yearOk = (v) => (/^\d{3,4}$/.test(v) ? v : "");
 function tidyYears() {
@@ -48,6 +48,7 @@ function readUrl() {
   const old = p.get("arc_archive") && archives.find((a) => a.corpora_id === p.get("arc_archive"));
   if (old) state.filters.archive ||= [old.name];
   if (!["asc", "desc"].includes(state.sort)) state.sort = "";
+  if (state.broken !== "show") state.broken = "";
   tidyYears();
 }
 function writeUrl() {
@@ -92,15 +93,22 @@ form.addEventListener("submit", (e) => {
 $("clear-form").addEventListener("click", () => { state = blank(); writeUrl(); run(); form.elements.q.focus(); });
 
 // ---- results -----------------------------------------------------------------------------------
-function resultItem({ title, url, agents, date, archive, archiveName, types, access }) {
+// A record whose link is probably broken gets no link on its title; it offers places to look for a copy instead.
+function copyLinks(record) {
+  const { url, archive } = record, found = copySearches(record);
+  const other = [archive.archived_copies && `<a href="${esc(waybackUrl(url))}">Archived copy</a> (if one was saved)`, `<a href="${esc(url)}">Original link</a> (probably broken)`];
+  return `<p class="small">${[found.length && `Find a copy: ${found.map(([name, u]) => `<a href="${esc(u)}">${name}</a>`).join(", ")}`, ...other].filter(Boolean).join(" · ")}</p>`;
+}
+function resultItem(record) {
+  const { title, url, agents, date, archive, archiveName, types, access } = record;
   const from = archive?.name ? `<a href="${base}archives/${esc(archive.file)}/">${esc(archive.name)}</a>` : esc(clean(archiveName));
   const broken = url && archive?.health.links === "broken";
   return `<li class="result">
-  <h3><a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a></h3>
+  <h3>${broken ? esc(title || "Untitled") : `<a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a>`}</h3>
   ${agents ? `<p class="agents">${esc(agents)}</p>` : ""}
   <p class="meta">${[date && esc(date), from, types && esc(types)].filter(Boolean).join(" · ")}
   ${access === "subscription" ? '<span class="badge">Subscription</span>' : ""}</p>
-  ${broken ? `<p class="small"><a href="${esc(waybackUrl(url))}">Archived copy</a> (the original link is likely broken)</p>` : ""}
+  ${broken ? copyLinks(record) : ""}
 </li>`;
 }
 // What is limiting the results, each with a button to drop it.
@@ -115,7 +123,7 @@ $("chips").addEventListener("click", (e) => {
   const b = e.target.closest("[data-drop]");
   if (!b) return;
   const key = b.dataset.drop;
-  if (key === "all") state = { ...blank(), q: state.q, sort: state.sort };
+  if (key === "all") state = { ...blank(), q: state.q, sort: state.sort, broken: state.broken };
   else if (key === "years") state.from = state.to = "";
   else if (state.filters[key]) setFilter(key, state.filters[key].filter((v) => v !== b.dataset.value));
   else state[key] = "";
@@ -140,6 +148,7 @@ async function run() {
   $("results").setAttribute("aria-busy", "true");
   $("summary").textContent = "Searching…";
   $("notice").hidden = true;
+  if (!shown) $("hidden-records").hidden = true;
   if (!shown) $("matches").hidden = true;
   let r, items;
   try {
@@ -150,6 +159,7 @@ async function run() {
     console.error(err);
     renderElsewhere();
     renderMatches({});
+    $("hidden-records").hidden = true;
     $("results").removeAttribute("aria-busy");
     $("list").innerHTML = ""; $("facets").innerHTML = ""; $("more").hidden = true; results = null; shown = 0;
     $("summary").textContent = "The search couldn't be reached just now. Please try again in a moment.";
@@ -169,12 +179,29 @@ async function run() {
     if (state.title || state.by || state.text) notes.push("Title, person and full-text words were looked for anywhere in each record.");
   }
   if (r.any) notes.push("No record has all of these words, so these have at least one of them.");
-  if (!r.total) notes.push(emptyAdvice());
+  if (!r.total) notes.push(emptyAdvice(!!r.counts.hidden));
   $("notice").innerHTML = notes.map((n) => `<p>${esc(n)}</p>`).join("");
   $("notice").hidden = !notes.length;
+  renderHidden(r.counts);
   renderFacets(r.counts);
 }
-function emptyAdvice() {
+// How many records were left out because their links are broken, with a button to bring them in, or to leave them out again.
+function renderHidden(counts) {
+  const n = Object.values(counts.hidden || {}).reduce((a, b) => a + b, 0);
+  const showing = state.broken === "show" && !state.filters.archive && !state.filters.links && counts.links?.[LINK_LABELS.broken];
+  $("hidden-records").hidden = !n && !showing;
+  $("hidden-text").textContent = showing ? `Including ${plural(showing, "record")} from archives where most links are broken.`
+    : n ? `${plural(n, "more record")} ${n === 1 ? "is" : "are"} hidden, from archives where most links are broken.` : "";
+  $("hidden-toggle").textContent = `${showing ? "Hide" : "Show"} ${(showing || n) === 1 ? "it" : "them"}`;
+}
+$("hidden-toggle").addEventListener("click", () => {
+  state.broken = hidesBroken(state) ? "show" : "";
+  writeUrl();
+  run();
+  $("summary").focus({ preventScroll: true });
+});
+function emptyAdvice(hidden) {
+  if (hidden) return "The only matches are in archives where most links are broken.";
   return Object.keys(state.filters).length || state.from || state.to || state.title || state.by || state.text
     ? "Try removing one of the limits above: archives tag genres and dates unevenly, and only some supply full text."
     : "Check the spelling, try fewer words, or search the archives below on their own sites.";
@@ -284,10 +311,10 @@ function renderMatches(counts) {
   $("matches").hidden = !found.length;
   $("matches-list").innerHTML = found.slice(0, allMatches ? Infinity : MATCHES).map((a) => {
     const about = `${base}archives/${esc(a.file)}/`, down = !a.homepage || a.health.links === "site_down";
-    const n = counts.archive?.[a.name], own = !a.corpora_id && !a.core, url = own && !down && launcherUrl(a, q);
+    const left = counts.hidden?.[a.name], n = left || counts.archive?.[a.name], own = !a.corpora_id && !a.core, url = own && !down && launcherUrl(a, q);
     const p = new URLSearchParams(location.search);
     p.append("archive", a.name);
-    const action = n ? `<a href="?${esc(p)}">${n === 1 ? "Its 1 record" : `Its ${n.toLocaleString()} records`} in these results</a>`
+    const action = n ? `<a href="?${esc(p)}">${n === 1 ? "Its 1 record" : `Its ${n.toLocaleString()} records`} ${left ? "with mostly broken links" : "in these results"}</a>`
       : url ? `<a href="${esc(url)}">Search it for “${esc(q)}”</a>${a.search_url ? "" : " (web search of its site)"}` : "";
     return `<li><a class="match-name" href="${down ? about : esc(a.homepage)}">${esc(a.name)}</a>
   ${a.description ? `<p class="match-about">${esc(a.description)}</p>` : ""}

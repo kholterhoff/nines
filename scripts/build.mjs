@@ -40,7 +40,7 @@ const lean = archives.map((a) => ({
   file: a.file, name: a.name, handle: a.handle, corpora_id: a.corpora_archive_id, category: a.category,
   collection: a.collection, description: a.description || null, homepage: a.homepage, search_url: a.search_url, core: a.core,
   records: a.stats?.records_in_arc ?? (a.harvest ? harvestManifest[a.handle]?.records ?? null : null), years: a.stats?.years ?? null, open_access_pct: a.stats?.open_access_pct ?? null,
-  health: a.health_summary,
+  health: a.health_summary, archived_copies: a.archived_copies || undefined,
 }));
 fs.writeFileSync(path.join(DIST, "data", "archives.json"), JSON.stringify(lean));
 // Genre and type menus for the ARC advanced search; the last good copy is kept in cache/ for offline builds.
@@ -82,7 +82,7 @@ const personName = (agent) => {
   const name = raw.replace(/[\s;,]+$/, "").trim(); // some ARC names end in a stray ";"
   return role === "publisher" || !name || /^anonymous$/i.test(name) ? null : name;
 };
-// Records harvested from outside ARC also go into data/harvested.json, which the search page reads directly
+// Records harvested from outside ARC, and those ARC holds without naming their archive, also go into data/harvested.json, which the search page reads directly
 // and merges with ARC's live results: [archive, title, agents, date, first year, last year, url, genres, types, notes].
 const harvest = { archives: [], agents: [], genres: [], types: [], rows: [] };
 const harvestCode = { agents: new Map(), genres: new Map(), types: new Map() };
@@ -111,7 +111,7 @@ for (const a of archives.filter((x) => x.core)) {
     const title = clean(r.title) || "Untitled";
     r.date = clean(r.date) || null;
     countAccents(`${title} ${agents.join(" ")}`);
-    if (a.harvest) {
+    if (a.harvest || r.unattached) {
       if (harvest.archives.at(-1)?.name !== a.name) harvest.archives.push({ name: a.name, prefix: url });
       const src = harvest.archives.at(-1);
       while (!url.startsWith(src.prefix)) src.prefix = src.prefix.slice(0, -1);

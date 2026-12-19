@@ -1,6 +1,7 @@
 // Where search results come from. The page (search.js) sees one list; behind it are three sources:
 //   1. ARC's live catalog (149 archives), which does the searching, filtering and counting on its own server;
-//   2. records harvested from projects outside ARC (data/harvested.json), searched here in the browser;
+//   2. records harvested from projects outside ARC, and a few ARC can't attribute (data/harvested.json), searched
+//      here in the browser;
 //   3. the site's own Pagefind index of peer-reviewed projects, used only when ARC can't be reached.
 // 1 and 2 are merged into one ranked list. No page elements are touched here, so Node can test it
 // (scripts/test-live.mjs).
@@ -70,7 +71,11 @@ function titleTier(title, q) {
 }
 
 // ---- search request ----------------------------------------------------------------------------
-// { q, title, by, text, from, to, sort: ""|"asc"|"desc", filters: { archive: [names], genre: [...], ... } }
+// { q, title, by, text, from, to, sort: ""|"asc"|"desc", broken: ""|"show", filters: { archive: [names], genre: [...], ... } }
+// Records of archives whose links are mostly broken are left out unless the reader asks for them, by broken: "show"
+// or by choosing an archive or a kind of record link. counts.hidden says how many each such archive has.
+const isBroken = (a) => a?.health.links === "broken";
+export const hidesBroken = (s) => s.broken !== "show" && !s.filters.archive && !s.filters.links;
 export const isEmpty = (s) => !s.q && !s.title && !s.by && !s.text && !s.from && !s.to && !Object.keys(s.filters).length;
 const decadeYears = (d) => { const y = parseInt(d, 10); return Array.from({ length: 10 }, (_, i) => y + i); };
 const add = (counts, key, value, n) => { if (value) (counts[key] ||= {})[value] = (counts[key][value] || 0) + n; };
@@ -117,11 +122,12 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     const people = (f.person || []).map((n) => `"${n.replace(/["\\]/g, " ")}"`);
     const by = [s.by && arcQuery(s.by, accents), people.length && `+${either(people)}`].filter(Boolean).join(" ");
     if (by) p.set("q_agents.label", by);
-    if (f.archive || f.links) {
-      const ids = [...byCorpora].filter(([, a]) => (!f.archive || f.archive.includes(a.name)) && (!f.links || f.links.includes(linkLabel(a)))).map(([id]) => id);
-      if (!ids.length) return null;
-      p.set("t_archive.id", ids.join("__"));
-    }
+    const hide = hidesBroken(s) && except !== "links";
+    // Archives are always named, even when all are wanted: the records ARC has not attached to any archive
+    // (config.yaml, corpora.unattached) come from data/harvested.json instead, with their archive.
+    const ids = [...byCorpora].filter(([, a]) => !(hide && isBroken(a)) && (!f.archive || f.archive.includes(a.name)) && (!f.links || f.links.includes(linkLabel(a)))).map(([id]) => id);
+    if (!ids.length) return null;
+    p.set("t_archive.id", ids.join("__"));
     for (const [key, kind] of [["genre", "genres"], ["type", "types"]]) {
       if (!f[key]) continue;
       const ids = vocabIds(kind, f[key]);
@@ -144,13 +150,18 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
   }
   const AGG = { archive: ["a_terms_archive", "archive.id"], links: ["a_terms_archive", "archive.id"], genre: ["a_terms_genre", "genres.id"],
     type: ["a_terms_type", "types.id"], access: ["a_terms_access", "free_culture"], decade: ["a_histogram_decade", "years__10"], person: ["a_terms_person", "agents.label.raw"] };
-  function readCounts(aggs, keys, counts) {
+  function readCounts(aggs, keys, counts, hide = false) {
     for (const key of keys) {
       const agg = aggs?.[AGG[key][0].replace(/^a_[a-z]+_/, "")] || {};
       for (const [k, n] of Object.entries(agg)) {
         if (!n) continue;
         if (key === "archive") add(counts, key, byCorpora.get(k)?.name, n);
-        else if (key === "links") { if (byCorpora.has(k)) add(counts, key, linkLabel(byCorpora.get(k)), n); }
+        else if (key === "links") {
+          const a = byCorpora.get(k);
+          if (!a) continue;
+          add(counts, key, linkLabel(a), n);
+          if (hide && isBroken(a)) add(counts, "hidden", a.name, n);
+        }
         else if (key === "access") add(counts, key, k === "1" ? "Open access" : "Subscription", n);
         else if (key === "decade") add(counts, key, `${parseInt(k, 10)}s`, n);
         else if (key === "person") add(counts, key, personName(k), n);
@@ -169,7 +180,9 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     };
   };
   async function searchArc(s) {
-    const active = Object.keys(s.filters);
+    const hide = hidesBroken(s);
+    // Leaving out broken links limits the results as a "Record links" filter would, and is counted like one.
+    const active = [...Object.keys(s.filters), ...(hide ? ["links"] : [])];
     const run = async (any) => {
       const params = arcParams(s, { any });
       const counts = {};
@@ -180,7 +193,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
         const p = arcParams(s, { any, except: key });
         if (!p) return;
         p.delete("s_years"); p.set("page-size", "0"); p.set(...AGG[key]);
-        readCounts((await arcFetch(p)).meta.aggregations, [key], counts);
+        readCounts((await arcFetch(p)).meta.aggregations, [key], counts, hide);
       }).map((p) => p.catch(() => {})); // a missing count is not worth losing the results for
       let data = { meta: { total: 0 }, records: [] }, lead = [];
       if (params) {
@@ -202,8 +215,8 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
       return { params, counts, data, lead };
     };
     let any = false, out = await run(false);
-    // Nothing has every word: show records with any of them, and say so.
-    if (!out.data.meta.total && s.q && parseQuery(s.q).length > 1) {
+    // Nothing has every word, not even among the hidden records: show records with any of them, and say so.
+    if (!out.data.meta.total && !out.counts.hidden && s.q && parseQuery(s.q).length > 1) {
       const loose = await run(true);
       if (loose.data.meta.total) { out = loose; any = true; }
     }
@@ -261,16 +274,18 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     const { rows } = await loadHarvested();
     const q = matcher(s.q), title = matcher(s.title), by = matcher(s.by);
     const sel = Object.entries(s.filters).map(([k, v]) => [k, new Set(v)]);
-    const dated = s.from || s.to || s.sort, counts = {}, hits = [];
+    const hide = hidesBroken(s), dated = s.from || s.to || s.sort, counts = {}, hits = [];
     for (const r of rows) {
       if (!q(r.hay) || !title(r.hayTitle) || !by(r.hayBy)) continue;
       if (dated && (!r.first || r.last < (+s.from || 0) || r.first > (+s.to || 9999))) continue;
       const failed = sel.filter(([k, set]) => !harvestedValues(r, k).some((v) => set.has(v))).map(([k]) => k);
+      if (hide && isBroken(r.archive)) failed.push("links");
       if (failed.length > 1) continue;
       for (const [key] of FACETS) {
         if (failed.length && failed[0] !== key) continue; // a row only one filter excludes still counts for that filter
         for (const v of harvestedValues(r, key)) add(counts, key, v, 1);
       }
+      if (hide && failed[0] === "links") add(counts, "hidden", r.archive.name, 1);
       if (!failed.length) hits.push(r);
     }
     if (s.sort) hits.sort((a, b) => (s.sort === "asc" ? a.first - b.first : b.last - a.last));
@@ -340,11 +355,14 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     if (phrase) rows = phraseFirst(rows, new Set(await rowsFor(phrase)), (i) => i);
     if (s.from || s.to || s.sort) rows = rows.filter((i) => { const [, , first] = t.rows[i], last = t.rows[i][6] || first; return first && last >= (+s.from || 0) && first <= (+s.to || 9999); });
     const sel = Object.entries(s.filters).map(([k, v]) => [k, new Set(v)]);
-    const counts = {}, hits = [];
+    const hide = hidesBroken(s), counts = {}, hits = [];
     for (const i of rows) {
       const failed = sel.filter(([k, set]) => !values(i, k).some((v) => set.has(v))).map(([k]) => k);
+      const name = values(i, "archive")[0], hidden = hide && isBroken(byName.get(name));
+      if (hidden) failed.push("links");
       if (failed.length > 1) continue;
       for (const [key] of FACETS) if (!failed.length || failed[0] === key) for (const v of values(i, key)) add(counts, key, v, 1);
+      if (hidden && failed.length === 1) add(counts, "hidden", name, 1);
       if (!failed.length) hits.push(i);
     }
     if (s.sort) hits.sort((a, b) => (s.sort === "asc" ? 1 : -1) * (t.rows[a][2] - t.rows[b][2]));

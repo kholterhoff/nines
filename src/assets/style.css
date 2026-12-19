@@ -196,6 +196,7 @@ main:focus { outline: none; }
 #chips:empty { display: none; }
 .notice { background: var(--accent-soft); border-radius: var(--radius); padding: 0.6rem 0.9rem; margin: 0.25rem 0 0.75rem; }
 .notice p { margin: 0.15rem 0; }
+.hidden-records { margin: 0 0 0.75rem; color: var(--muted); }
 .elsewhere { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 0.5rem; }
 .elsewhere h2 { font-size: 1.2rem; margin: 1rem 0 0.3rem; }
 .elsewhere .launcher { columns: 2 260px; }

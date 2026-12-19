@@ -88,9 +88,19 @@ async function fetchAll(filter, total, sink, label) {
 
 async function fetchArchive(a) {
   const base = { "t_archive.id": a.corpora_archive_id };
-  const total = (await api({ ...base, "page-size": 0 })).meta.total;
+  let total = (await api({ ...base, "page-size": 0 })).meta.total;
   const sink = new Map();
   await fetchAll(base, total, sink, a.handle);
+  // Records ARC holds without saying which archive they belong to (config.yaml, corpora.unattached).
+  const extra = (config.corpora.unattached || []).find((u) => u.archive === a.handle);
+  if (extra) {
+    const found = new Map(), n = (await api({ ...extra.query, "page-size": 0 })).meta.total;
+    await fetchAll(extra.query, n, found, a.handle);
+    let added = 0;
+    for (const [id, r] of found) if (!sink.has(id) && r.url?.includes(extra.url)) { sink.set(id, { ...r, unattached: true }); added++; }
+    total += added;
+    console.log(`${a.handle}: ${added} more that ARC has not attached to the archive`);
+  }
   const file = path.join(outDir, `${a.file}.jsonl`);
   fs.writeFileSync(file, [...sink.values()].map((r) => JSON.stringify(r)).join("\n") + "\n");
   const gap = total - sink.size;

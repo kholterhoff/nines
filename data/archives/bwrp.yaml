@@ -19,6 +19,7 @@ stats:
     - Translation
   top_types:
     - Codex
+archived_copies: true # 2026-12-19: the Internet Archive had 5 of 5 sampled records
 health:
   checked: '2026-12-18'
   homepage: unreachable

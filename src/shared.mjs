@@ -76,6 +76,17 @@ export function rewriteUrl(url, handle, rules) {
 
 export const waybackUrl = (url) => `https://web.archive.org/web/2016/${url}`;
 
+// Where else to look for a record whose own link is broken: library catalogs, searched for its title and first person.
+export function copySearches({ title, agents }) {
+  const words = String(title || "").replace(/["“”\[\]:;*?]/g, " ").split(/\s+/).filter(Boolean).slice(0, 12).join(" ").replace(/[\s.,:;/]+$/, "");
+  if (!words || words === "Untitled") return [];
+  const who = String(agents || "").split("; ").find((x) => x && !/\((publisher|printer|repository|owner)\)$/.test(x)) || "";
+  const name = who.replace(/\s*\([^()]*\)$/, "").split(",")[0].trim();
+  const q = encodeURIComponent([words, /^(anonymous|unknown)$/i.test(name) ? "" : name].filter(Boolean).join(" "));
+  return [["WorldCat", `https://search.worldcat.org/search?q=${q}`], ["HathiTrust", `https://catalog.hathitrust.org/Search/Home?lookfor=${q}`],
+    ["Google Books", `https://www.google.com/search?tbm=bks&q=${q}`]];
+}
+
 // Where "search this archive" goes: the archive's own search if we know it,
 // otherwise a site-restricted web search.
 // The search template for an archive: its own search if known, otherwise a web search limited to its site.

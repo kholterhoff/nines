@@ -26,6 +26,14 @@ corpora:
   page_size: 1000            # max records per API call
   window: 10000              # the API returns at most this many hits per query
   delay_ms: 300              # pause between API calls; be a good neighbour
+  # Records ARC holds without saying which archive they belong to, so its archive filter can't find them. They are
+  # fetched by this query, kept if their address contains `url`, and searched here under the archive they came from.
+  unattached:
+    - archive: visual_haggard
+      url: visualhaggard.org/illustrations/
+      query:
+        q_agents.label: '+"Haggard, H. Rider"'
+        t_types.id: 5f64d834cdff55009fd2c6a8 # Illustration
 
 # Which archives go into the static (Pagefind) index.
 # The main search asks ARC live for every archive; this smaller set is the fallback index for when ARC is down.
