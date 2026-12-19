@@ -195,8 +195,7 @@ export function aboutPage(ctx) {
   narrow it by archive, date, person, genre, type, open access and whether an archive's links still work. Under <em>More options</em> you can search
   by title, person or full text.</p>
   <p><strong>Where the records come from.</strong> Most come live from the Advanced Research Consortium's catalog at Texas A&amp;M, which holds about
-  ${fmt(Math.round(ctx.arcRecords / 1000) * 1000)} records from ${ctx.arcCount} archives, including library catalogs, journal indexes and subscription collections.${ctx.harvested.length
-    ? ` ${ctx.harvested.map((h) => `<a href="${ctx.base}archives/${esc(h.file)}/">${esc(h.short)}</a>`).join(", ")} ${ctx.harvested.length === 1 ? "is" : "are"} added from data the project publishes.` : ""}
+  ${fmt(Math.round(ctx.arcRecords / 1000) * 1000)} records from ${ctx.arcCount} archives, including library catalogs, journal indexes and subscription collections.
   If that catalog can't be reached, the site falls back on its own copy of ${fmt(ctx.indexed)} records from ${ctx.coreCount} archives, searched
   with <a href="https://pagefind.app/">Pagefind</a>, and tells you so.</p>
   <p>The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing each one's dates, size, subject,
@@ -223,10 +222,10 @@ export function aboutPage(ctx) {
     : "get in touch with Laura Mandell at Texas A&amp;M University"}.</p>
   <h2>About this site</h2>
   <p>Besides the projects NINES brought together through ARC, the directory includes other reputable nineteenth-century archives that
-  are free to use. The site is built from ARC's catalog, used with permission, and from data the projects publish openly.${ctx.site.repo
+  are free to use.${ctx.site.repo
     ? ` Suggestions and corrections are welcome as <a href="${esc(ctx.site.repo)}/issues">issues on GitHub</a>.` : ""}</p>
   ${ctx.site.repo ? `<p>To talk about the revival of NINES, what this site should become, or archives it should include, join the
-  <a href="${esc(ctx.site.repo)}/discussions">discussion on GitHub</a>. Reading is open to everyone; posting needs a free GitHub account.</p>` : ""}
+  <a href="${esc(ctx.site.repo)}/discussions">discussion on GitHub</a>.</p>` : ""}
   ${ctx.site.author ? `<p>Built by <a href="${esc(ctx.site.author.url)}">${esc(ctx.site.author.name)}</a>${(ctx.site.author.links || []).length
     ? ` (${ctx.site.author.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(", ")})` : ""}.</p>` : ""}
   <h2>Credits</h2>
