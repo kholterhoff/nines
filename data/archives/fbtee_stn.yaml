@@ -22,7 +22,7 @@ stats:
 health:
   checked: '2026-12-19'
   homepage: blocks bots (403/429)
-  record_links_sampled: 8
+  record_links_sampled: 3
   record_links_pct:
     resolve: 0
     likely_resolve: 0
@@ -34,7 +34,7 @@ health:
   note: 'browser: 403 on interface path'
   browser_check:
     checked: '2026-12-19'
-    sampled: 8
+    sampled: 3
     record_links_pct:
       resolve: 0
       likely_resolve: 0

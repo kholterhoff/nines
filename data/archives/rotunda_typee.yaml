@@ -22,7 +22,7 @@ stats:
 health:
   checked: '2026-12-19'
   homepage: blocks bots (403/429)
-  record_links_sampled: 3
+  record_links_sampled: 1
   record_links_pct:
     resolve: 0
     likely_resolve: 0
@@ -34,7 +34,7 @@ health:
   note: assumed same as Rotunda
   browser_check:
     checked: '2026-12-19'
-    sampled: 3
+    sampled: 1
     record_links_pct:
       resolve: 0
       likely_resolve: 0
@@ -43,5 +43,5 @@ health:
       generic_page: 0
       unverified: 0
       dead: 0
-    note: The old :8080 addresses no longer answer; a URL rule sends them to the standard port, which reaches Rotunda's subscriber login.
+    note: One link was opened. The old :8080 address no longer answers; a URL rule sends it to the standard port, which reaches Rotunda's subscriber login.
 include: true
