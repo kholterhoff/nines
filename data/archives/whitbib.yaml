@@ -3,7 +3,7 @@ handle: whitbib
 corpora_archive_id: 620acb7aa27a570807baf035
 category: Peer-Reviewed Projects
 collection: Whitman Archive
-homepage: http://www.whitmanarchive.org/bibliography/
+homepage: https://whitmanarchive.org/commentary/bibliography
 search_url: null
 description: A bibliography of scholarship about Walt Whitman, part of the Walt Whitman Archive.
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
@@ -19,16 +19,28 @@ stats:
   top_types:
     - Codex
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: blocks bots (403/429)
-  record_links_sampled: 10
+  record_links_sampled: 1
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
-    unverified: 100
+    unverified: 0
     dead: 0
-  note: 'browser: Cloudflare check'
+  note: null
+  browser_check:
+    checked: '2026-12-19'
+    sampled: 1
+    record_links_pct:
+      resolve: 0
+      likely_resolve: 0
+      fixable_by_rule: 100
+      paywall: 0
+      generic_page: 0
+      unverified: 0
+      dead: 0
+    note: A person opened one link at its new address and it listed the right entry (Muccigrosso, "Whitman and the Adolescent Mind", 1968). The bibliography search moved, and a URL rule follows it. Links open a search by author and year, which may list several entries.
 include: true

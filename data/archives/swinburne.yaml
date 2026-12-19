@@ -3,7 +3,7 @@ handle: swinburne
 corpora_archive_id: 5f68de7687ac1c009f2d4431
 category: Peer-Reviewed Projects
 collection: null
-homepage: https://webapp1.dlib.indiana.edu/swinburne/
+homepage: https://swinburne.luddy.indiana.edu/
 search_url: null
 description: An archive of the poetry and letters of Algernon Charles Swinburne, hosted by Indiana University's digital library.
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
@@ -21,16 +21,16 @@ stats:
     - Codex
     - Interactive Resource
 health:
-  checked: '2026-12-18'
-  homepage: blocks bots (403/429)
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 40
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
+    dead: 0
   note: null
 include: true

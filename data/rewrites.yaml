@@ -84,3 +84,16 @@
   match: '^https?://fbtee\.uws\.edu\.au/(.*)$'
   replace: 'https://fbtee.westernsydney.edu.au/$1'
   verified: 2026-12-19, the university renamed its domain; the database itself was offline for a security update (site notice, October 2026), so record pages could not be confirmed yet
+
+- archive: swinburne
+  match: '^https?://(?:www\.)?purl\.org/swinburnearchive/xml/([\w-]+)/?$'
+  replace: 'https://swinburne.luddy.indiana.edu/$1.html'
+  verified: 2026-12-19, the /xml/ PURLs now give "not found"; the project moved to swinburne.luddy.indiana.edu and keeps its ids; of all 443 records, 442 pages exist and 441 contain the record's title
+- archive: louisa_whitman
+  match: '^https?://(?:www\.)?whitmanarchive\.org/biography/correspondence/cw/tei/([a-z]+\.\d+)\.html$'
+  replace: 'https://whitmanarchive.org/item/$1'
+  verified: 2026-12-19, the old letter pages give "not found"; letters are now at /item/<id>; the Internet Archive has working captures since 2024 for 169 of 171 ids, and 12/12 compared titles match; one letter (duk.00547) opened by hand on the live site, which blocks automated checks
+- archive: whitbib
+  match: '^https?://(?:www\.)?whitmanarchive\.org/criticism/bibliography/search\.html\?(.+)$'
+  replace: 'https://whitmanarchive.org/commentary/bibliography?$1'
+  verified: 2026-12-19, the old search page gives "not found"; the bibliography search is now at /commentary/bibliography with the same author and year fields; one rewritten link opened by hand listed the right entry (Muccigrosso, 1968); the live site blocks automated checks
