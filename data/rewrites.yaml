@@ -103,3 +103,40 @@
   replace: 'https://pfaffs.web.lehigh.edu/node/$1'
   ids: links/pfaffs.json
   verified: "2026-12-19, the rebuilt site gave every page a new number. Matched from its own lists of works and people: by title plus position (old and new numbers run in the same order), or by title, year and author; people by name. 48 of 48 works and 12 of 12 people opened at random were right. About 250 records had no certain match and are left out"
+
+# Romantic Circles Editions: the rebuilt site dropped most of the older editions, so those records open the Internet
+# Archive's copy of the old page. Pages that still exist on the new site go there instead.
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/editions/southey_letters/letterEEd\.26\.(chrono|genIntro)\.html$'
+  replace: 'https://romantic-circles.org/editions/southey_letters/editions.southey_letters.$1.html'
+  verified: 2026-12-19, both pages opened on the new site with the right titles
+
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/editions/southey_letters/Part_One/letterEEd\.26\.partOneIntro\.html$'
+  replace: 'https://romantic-circles.org/editions/southey_letters/part1/introduction'
+  verified: 2026-12-19, opens "Introduction, Part One"
+
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/editions/southey_letters/Part_Two/letterEEd\.26\.partTwoIntro\.html$'
+  replace: 'https://romantic-circles.org/editions/southey_letters/part2/introduction'
+  verified: 2026-12-19, opens "Introduction, Part Two"
+
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/editions/(?:oceanides/poems/(?:bibliography|introduction)|prison/HTML/poetryEEd\.28appendix|frankenstein/(?:1818v1/(?:textual|tp)|Chars/savillewalton)|southey_letters/Part_(?:One|Two)/letterEEd\.26\.letterlistPart(?:One|Two))\.html$'
+  lost: true
+  verified: 2026-12-19, the Internet Archive has no copy of these 8 pages and no equivalent was found on the new site
+
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/(editions/(?:contemps/barbauld/poems1773/index|southey_letters/Part_Two/HTML/letterEEd\.26\.441)\.html)$'
+  replace: 'https://web.archive.org/web/20130601/http://www.rc.umd.edu/$1'
+  verified: 2026-12-19, both opened; the copies nearest 2016 are saved error pages, so these use 2013
+
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/(editions/southey_letters/Part_Three/HTML/letterEEd\.26\.(?:1002|1013|1178|1260)\.html)$'
+  replace: 'https://web.archive.org/web/2020/https://romantic-circles.org/$1'
+  verified: 2026-12-19, these four letters were saved only from the newer address, in late 2020
+
+- archive: rc_editions
+  match: '^https?://www\.rc\.umd\.edu/(editions/.*)$'
+  replace: 'https://web.archive.org/web/2016/http://www.rc.umd.edu/$1'
+  verified: "2026-12-19, the Internet Archive's index shows a good copy near 2016 of every page this rule covers; 60 of 63 opened at random showed the right text, two more were right under a different title, and the last (Poems 1773) got the rule above"

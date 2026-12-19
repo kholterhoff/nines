@@ -34,6 +34,7 @@ const checks = [
   ["person field", { by: "braddon", filters: { archive: [ATCL] } }, (r) => r.total > 50 && r.items.every((x) => /braddon/i.test(x.agents))],
   ["full-text field leaves out archives without text", { text: "goblin" }, (r) => r.total > 0 && !r.counts.archive[ATCL]],
   ["Pfaff's: repaired links go to the new pages", { by: "fitz-james", filters: { archive: ["The Vault at Pfaff's"] } }, (r) => r.total > 20 && r.items.filter((x) => /^https:\/\/pfaffs\.web\.lehigh\.edu\/node\/\d+$/.test(x.url)).length > r.items.length / 2],
+  ["Romantic Circles Editions: dropped pages open the Internet Archive's copy", { q: "southey bedford", filters: { archive: ["Romantic Circles Editions"] } }, (r) => r.total > 100 && r.items.every((x) => x.url.startsWith("https://web.archive.org/web/2016/http://www.rc.umd.edu/editions/"))],
   ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
   ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
   ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],

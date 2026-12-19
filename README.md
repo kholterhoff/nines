@@ -124,7 +124,11 @@ new URL reaches the right record. Rules apply to every search result.
 When a rebuilt site gave every page a new number, no pattern can repair the links. Then the rule also names a list of old
 and new numbers (`ids: links/pfaffs.json`, in `data/links/`), and `$1` in the replacement becomes the new number. Records
 missing from the list had no certain match: they stay in the results, but without a title link, and offer searches for a
-copy instead.
+copy instead. A rule with `lost: true` in place of `replace` does the same for pages known to be gone.
+
+When a site dropped its old pages altogether, a rule can point to the Internet Archive's copies (Romantic Circles Editions
+does). Check first that nearly every page was saved: its CDX index lists all saved pages under an address. Results label
+these links "Internet Archive copy".
 
 Archives labelled "Most links broken" are left out of search results unless the reader clicks "Show them" or picks one of
 those archives; the results say how many records were left out. When shown, their titles aren't links: each record offers

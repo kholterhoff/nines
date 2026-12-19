@@ -56,7 +56,7 @@ try {
 }
 fs.writeFileSync(path.join(DIST, "data", "arc-vocab.json"), JSON.stringify(vocab));
 fs.writeFileSync(path.join(DIST, "data", "rewrites.json"),
-  JSON.stringify(rules.map(({ archive, match, replace, ids }) => ({ archive, match, replace, ids }))));
+  JSON.stringify(rules.map(({ archive, match, replace, ids, lost }) => ({ archive, match, replace, ids, lost }))));
 fs.writeFileSync(path.join(DIST, "data", "config.json"), JSON.stringify({ corpora: config.corpora, base }));
 
 // ---- Pagefind index of core records ------------------------------------------------------------

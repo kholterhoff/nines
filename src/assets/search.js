@@ -1,5 +1,5 @@
 // Search page: one box, one list of results, one set of filters. Where the results come from is in sources.js.
-import { esc, clean, plural, waybackUrl, copySearches, isLostLink, launcherUrl, LINK_LABELS } from "./shared.mjs";
+import { esc, clean, plural, waybackUrl, copySearches, isLostLink, isArchivedCopy, launcherUrl, LINK_LABELS } from "./shared.mjs";
 import { createSources, FACETS, PAGE, fold, hidesBroken, isEmpty, matchArchives, parseQuery } from "./sources.js";
 
 const here = new URL(".", import.meta.url);
@@ -107,7 +107,7 @@ function resultItem(record) {
   <h3>${broken ? esc(title || "Untitled") : `<a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a>`}</h3>
   ${agents ? `<p class="agents">${esc(agents)}</p>` : ""}
   <p class="meta">${[date && esc(date), from, types && esc(types)].filter(Boolean).join(" · ")}
-  ${access === "subscription" ? '<span class="badge">Subscription</span>' : ""}</p>
+  ${access === "subscription" ? '<span class="badge">Subscription</span>' : ""}${!broken && isArchivedCopy(url) ? ' <span class="badge">Internet Archive copy</span>' : ""}</p>
   ${broken ? copyLinks(record) : ""}
 </li>`;
 }
