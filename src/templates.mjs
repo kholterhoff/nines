@@ -243,8 +243,7 @@ export function aboutPage(ctx) {
     : "get in touch with Laura Mandell at Texas A&amp;M University"}.</p>
   <h2>About this site</h2>
   <p>Besides the projects NINES brought together through ARC, the directory includes other reputable nineteenth-century archives that
-  are free to use. The site is built from ARC's catalog, used with permission, and from data the projects publish openly. It is a static
-  site: it costs nothing to host and needs no server to keep running.${ctx.site.repo
+  are free to use. The site is built from ARC's catalog, used with permission, and from data the projects publish openly.${ctx.site.repo
     ? ` Suggestions and corrections are welcome as <a href="${esc(ctx.site.repo)}/issues">issues on GitHub</a>.` : ""}</p>
   ${ctx.site.repo ? `<p>To talk about the revival of NINES, what this site should become, or archives it should include, join the
   <a href="${esc(ctx.site.repo)}/discussions">discussion on GitHub</a>. Reading is open to everyone; posting needs a free GitHub account.</p>` : ""}
