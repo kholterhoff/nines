@@ -13,7 +13,7 @@ site:
     name: Kate Holterhoff
     url: https://kateholterhoff.com/
     links:
-      - { label: Bluesky, url: "https://bsky.app/profile/kateholterhoff.bsky.social" }
+      - { label: Bluesky, url: "https://bsky.app/profile/kateholterhoff.com" }
       - { label: LinkedIn, url: "https://linkedin.com/in/kateholterhoff" }
       - { label: X, url: "https://twitter.com/KateHolterhoff" }
       - { label: GitHub, url: "https://github.com/kholterhoff" }
