@@ -21,16 +21,16 @@ stats:
     - Codex
     - Collection
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: live
-  record_links_sampled: 10
+  record_links_sampled: 622
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 98
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
-  note: null
+    dead: 2
+  note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
 include: true

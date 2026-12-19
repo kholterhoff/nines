@@ -3,7 +3,7 @@ handle: lastminstrel
 corpora_archive_id: 62193bb84fe2c0a219b63f4b
 category: Peer-Reviewed Projects
 collection: null
-homepage: http://scottminstrel.cath.vt.edu/index.php?
+homepage: https://web.archive.org/web/20210527/http://scottminstrel.cath.vt.edu/index.php
 search_url: null
 description: An edition of Walter Scott's 1805 poem The Lay of the Last Minstrel.
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
@@ -19,16 +19,16 @@ stats:
   top_types:
     - Interactive Resource
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: unreachable
-  record_links_sampled: 10
+  record_links_sampled: 15
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 40
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
-  note: null
+    dead: 60
+  note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
 include: true

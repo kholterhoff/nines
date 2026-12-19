@@ -100,7 +100,7 @@ export function copySearches({ title, agents }) {
 // The search template for an archive: its own search if known, otherwise a web search limited to its site.
 export function searchTemplate(archive) {
   if (archive.search_url) return archive.search_url;
-  if (!archive.homepage) return null;
+  if (!archive.homepage || isArchivedCopy(archive.homepage)) return null; // a saved home page has no site to search
   let host;
   try { host = new URL(archive.homepage).host.replace(/^www\./, ""); } catch { return null; }
   return `https://duckduckgo.com/?q={q}+site%3A${encodeURIComponent(host)}`;
@@ -108,7 +108,7 @@ export function searchTemplate(archive) {
 
 export function launcherUrl(archive, q) {
   if (archive.search_url) return archive.search_url.replace("{q}", encodeURIComponent(q));
-  if (!archive.homepage) return null;
+  if (!archive.homepage || isArchivedCopy(archive.homepage)) return null; // a saved home page has no site to search
   let host;
   try { host = new URL(archive.homepage).host.replace(/^www\./, ""); } catch { return null; }
   return `https://duckduckgo.com/?q=${encodeURIComponent(`${q} site:${host}`)}`;

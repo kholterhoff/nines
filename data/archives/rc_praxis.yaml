@@ -16,16 +16,16 @@ stats:
   top_types:
     - Interactive Resource
 health:
-  checked: '2026-12-18'
-  homepage: unreachable
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 14
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 100
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
-  note: null
+    dead: 0
+  note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
 include: true

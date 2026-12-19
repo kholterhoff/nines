@@ -5,8 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://digital.library.ucdavis.edu/projects/bwrp/
 search_url: null
-description: Poetry by British women of the Romantic period, digitized from rare editions at the University of California, Davis.
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+description: Poetry by British women of the Romantic period, digitized from rare editions at the University of California, Davis. The texts are offline while the archive moves to a new home, so records open the Internet Archive's copy.
+description_source: written 2026-12-18 from general knowledge of the project; checked against the project's homepage 2026-12-19
 stats:
   records_in_arc: 3276
   years:
@@ -19,18 +19,17 @@ stats:
     - Translation
   top_types:
     - Codex
-archived_copies: true # 2026-12-19: the Internet Archive had 5 of 5 sampled records
 health:
-  checked: '2026-12-18'
-  homepage: unreachable
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 893
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 99
     paywall: 0
     generic_page: 0
-    unverified: 0
-    dead: 100
-  note: null
+    unverified: 1
+    dead: 0
+  note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
 include: true

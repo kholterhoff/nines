@@ -21,16 +21,16 @@ stats:
     - Periodical
     - Manuscript
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: live
-  record_links_sampled: 10
+  record_links_sampled: 984
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 99
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
+    dead: 1
   note: null
 include: true

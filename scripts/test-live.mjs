@@ -4,7 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ROOT } from "./lib.mjs";
+import { ROOT, loadRewrites } from "./lib.mjs";
+import { isLostLink } from "../src/shared.mjs";
 
 const dist = path.join(ROOT, "dist");
 const json = async (p) => JSON.parse(fs.readFileSync(path.join(dist, p), "utf8"));
@@ -17,6 +18,8 @@ const S = createSources(opts);
 const ask = (o) => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", filters: {}, ...o });
 const ATCL = "At the Circulating Library: A Database of Victorian Fiction, 1837–1901";
 const DVPP = "Digital Victorian Periodical Poetry";
+const RULES = loadRewrites();
+const lost = (x) => isLostLink(x.url, x.archive.handle, RULES);
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const titles = (r, n = 5) => r.items.slice(0, n).map((x) => x.title.toLowerCase());
 const year = (x) => x.years.length ? x.years : [0];
@@ -36,6 +39,12 @@ const checks = [
   ["Pfaff's: repaired links go to the new pages", { by: "fitz-james", filters: { archive: ["The Vault at Pfaff's"] } }, (r) => r.total > 20 && r.items.filter((x) => /^https:\/\/pfaffs\.web\.lehigh\.edu\/node\/\d+$/.test(x.url)).length > r.items.length / 2],
   ["Romantic Circles Editions: dropped pages open the Internet Archive's copy", { q: "southey bedford", filters: { archive: ["Romantic Circles Editions"] } }, (r) => r.total > 100 && r.items.every((x) => x.url.startsWith("https://web.archive.org/web/2016/http://www.rc.umd.edu/editions/"))],
   ["Nineteenth-Century Serials Edition: issues go to their new addresses", { q: "leader", from: "1855", to: "1855", filters: { archive: ["Nineteenth-Century Serials Edition"] } }, (r) => r.total > 20 && r.items.every((x) => /^https:\/\/ncse\.ac\.uk\/periodicals\/l\/issues\/[\w-]+\/$/.test(x.url))],
+  ["British Women Romantic Poets: poems open the Internet Archive's copy", { q: "sonnet", filters: { archive: ["British Women Romantic Poets"] } }, (r) => r.total > 50 && r.items.every((x) => x.url.startsWith("https://web.archive.org/web/20120701/http://digital.lib.ucdavis.edu/projects/bwrp/Works/"))],
+  ["Charles Brockden Brown Archive: texts open at their new addresses", { filters: { archive: ["The Charles Brockden Brown Electronic Archive and Scholarly Edition"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/brockdenbrown\.cah\.ucf\.edu\/view-document\/.+\.xml$/.test(x.url))],
+  ["Price One Penny opens its own site", { filters: { archive: ["Price One Penny: A Database of Cheap Literature, 1837-1860"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/www\.priceonepenny\.info\/database\/show_\w+\.php\?/.test(x.url))],
+  ["Lord Byron and His Times opens the new page for each book", { filters: { archive: ["Lord Byron and His Times"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/lordbyron\.org\/(monograph|contents)\.php\?doc=/.test(x.url))],
+  ["The Yellow Nineties: pictures open the live site, texts the copy that has them", { filters: { archive: ["The Yellow Nineties Online"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/(1890s\.ca\/[^/]+\/$|web\.archive\.org\/web\/\d{14}\/)/.test(x.url))],
+  ["William Morris Archive opens the Internet Archive's copy", { filters: { archive: ["William Morris Archive"] } }, (r) => r.total > 500 && r.items.every((x) => lost(x) || /^https:\/\/web\.archive\.org\/web\/20120701\//.test(x.url))],
   ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
   ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
   ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],
@@ -44,7 +53,7 @@ const checks = [
   ["mostly broken links are left out, and counted", { q: "dickens" }, async (r) => { const all = await S.search(ask({ q: "dickens", broken: "show" })); return !r.counts.archive["Caribbean Literature"] && sum(r.counts.hidden) > 100 && sum(r.counts.hidden) === r.counts.links["Most links broken"] && all.total === r.total + sum(r.counts.hidden) && !all.counts.hidden; }],
   ["Visual Haggard illustrations are found, under their archive", { q: "cleopatra", filters: { archive: ["Visual Haggard"] } }, (r) => r.total > 20 && r.items.some((x) => /illustrations\//.test(x.url)) && r.items.every((x) => x.archiveName === "Visual Haggard")],
   ["no record is listed twice", { by: "haggard" }, async (r) => { const all = [...r.items]; for (let i = 0; i < 5; i++) all.push(...(await r.next())); return new Set(all.map((x) => x.url)).size > all.length * 0.95 && all.every((x) => x.archiveName); }],
-  ["choosing such an archive shows its records", { filters: { archive: ["British Women Romantic Poets"] } }, (r) => r.total > 3000 && !r.counts.hidden && r.items.every((x) => x.archiveName === "British Women Romantic Poets")],
+  ["choosing such an archive shows its records", { filters: { archive: ["The French Book Trade in Enlightenment Europe, 1769-1794"] } }, (r) => r.total > 3000 && !r.counts.hidden && r.items.every((x) => x.archiveName === "The French Book Trade in Enlightenment Europe, 1769-1794")],
   ["leaving them out loses nothing else", { q: "poetry" }, async (r) => (await S.search(ask({ q: "poetry", broken: "show" }))).total === r.total + sum(r.counts.hidden)],
   ["access filter", { q: "swinburne", filters: { access: ["Open access"] } }, (r) => r.items.every((x) => x.access === "open") && r.counts.access.Subscription > 0],
   ["decade filter", { q: "swinburne", filters: { decade: ["1860s"] } }, (r) => r.items.every((x) => x.years.some((y) => y >= 1860 && y < 1870)) && r.counts.decade["1870s"] > 0],

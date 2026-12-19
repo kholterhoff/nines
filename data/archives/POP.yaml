@@ -3,7 +3,7 @@ handle: POP
 corpora_archive_id: 5f64ef98cdff55009fd2fe5c
 category: Peer-Reviewed Projects
 collection: null
-homepage: http://www.english.cam.ac.uk/pop/
+homepage: https://www.priceonepenny.info/
 search_url: null
 description: A database of the cheap fiction and other popular print sold in Britain, often for a penny, between 1837 and 1860.
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
@@ -20,16 +20,16 @@ stats:
   top_types:
     - Codex
 health:
-  checked: '2026-12-18'
-  homepage: error 404
-  record_links_sampled: 10
+  checked: '2026-12-19'
+  homepage: live
+  record_links_sampled: 18
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 83
     paywall: 0
     generic_page: 0
-    unverified: 0
-    dead: 100
-  note: null
+    unverified: 17
+    dead: 0
+  note: The site sometimes checks for robots before it shows a page
 include: true

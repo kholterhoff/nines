@@ -147,3 +147,120 @@
   replace: 'https://ncse.ac.uk/periodicals/$1/'
   ids: links/ncse.json
   verified: "2026-12-19, matched by journal, date and edition from the site's own issue lists (saved by hand, because the site asks automated tools to stay out) and, for three journals, from the Internet Archive's index of its addresses. The arbitrary numbers run in date order under this matching. 79 of 4,278 records had no certain match. Five opened in a browser by a person, two of them from the 1832-33 months when two journals share a date, and all were the right issue"
+
+# British Women Romantic Poets: UC Davis took the texts down while the archive moves, so records open the Internet Archive's
+# copy. The books are still addressed by page marker (#p16), so a link lands on its poem.
+- archive: bwrp
+  match: '^https?://digital\.lib\.ucdavis\.edu/(projects/bwrp/Works/.*)$'
+  replace: 'https://web.archive.org/web/20120701/http://digital.lib.ucdavis.edu/$1'
+  verified: "2026-12-19, the Internet Archive's index shows a good copy from mid-2012 of all 107 books; 24 opened, where 882 of 893 records led to the right text and the other 11 to a marker without the title printed near it"
+
+# Charles Brockden Brown Archive: rebuilt with a new address for each text. The document numbers are unchanged.
+- archive: brockden_brown
+  match: '^https?://(?:www\.)?brockdenbrown\.cah\.ucf\.edu/xtf\d/view\?docId=(?:1806-09228|1798-MM009|1792-(?:09188|06047|12045|08146)|1788-07594|1815-(?:02274|02200)|1807-06469)\.xml$'
+  lost: true
+  verified: 2026-12-19, these 10 are not in the site's own list and their pages are empty
+
+- archive: brockden_brown
+  match: '^https?://(?:www\.)?brockdenbrown\.cah\.ucf\.edu/xtf\d/view\?docId=([^&]+)$'
+  replace: 'https://brockdenbrown.cah.ucf.edu/view-document/$1'
+  verified: "2026-12-19, compared with the site's own list of 993 texts: the number and title agree for all 974 records this rule covers, and 8 opened at random had the right text"
+
+# Price One Penny: moved from Cambridge to its own site, with the same record numbers.
+- archive: POP
+  match: '^https?://www\.english\.cam\.ac\.uk/pop/(show_(?:title|author|publisher)\.php\?.+)$'
+  replace: 'https://www.priceonepenny.info/database/$1'
+  verified: 2026-12-19, 18 opened at random; 15 were right and the other 3 showed a check for robots instead of the page
+
+# Lord Byron and His Times: the separate page for each book became one page that takes the book as a setting.
+- archive: lbt
+  match: '^https?://(?:www\.)?lordbyron\.org/contents\.php\?(.+)$'
+  replace: 'https://lordbyron.org/contents.php?$1'
+  verified: 2026-12-19, all 3 opened
+
+- archive: lbt
+  match: '^https?://(?:www\.)?lordbyron\.org/([^/?]+)\.php\?select=(.+)$'
+  replace: 'https://lordbyron.org/monograph.php?doc=$1&select=$2'
+  verified: "2026-12-19, 750 of 793 are in the site's own list of letters; the other 43, and 14 of the 750, were opened and all had the right title"
+
+# Romantic Circles Praxis: the new site answers "page not found" for seven of eight early volumes' addresses tried, so records open the Internet Archive's copy.
+- archive: rc_praxis
+  match: '^https?://www\.rc\.umd\.edu/(praxis/.*)$'
+  replace: 'https://web.archive.org/web/20120701/http://www.rc.umd.edu/$1'
+  verified: "2026-12-19, the Internet Archive's index shows a good copy of every page; 14 opened at random, all right"
+
+# Livingstone Spectral Imaging Project: the UCLA site is gone.
+- archive: livingstone
+  match: '^https?://livingstone\.library\.ucla\.edu/livingstone_archive/index\.htm$'
+  lost: true
+  verified: 2026-12-19, the Internet Archive has no copy
+
+- archive: livingstone
+  match: '^https?://livingstone\.library\.ucla\.edu/(.*)$'
+  replace: 'https://web.archive.org/web/20120701/http://livingstone.library.ucla.edu/$1'
+  verified: "2026-12-19, the Internet Archive's index shows a good copy of the other 42 pages; 10 opened at random, all right"
+
+# In Transition: Maryland no longer serves the edition.
+- archive: evfl
+  match: '^(?:https?://)+digital\.lib\.umd\.edu/(transition/.*)$'
+  replace: 'https://web.archive.org/web/20120701/http://digital.lib.umd.edu/$1'
+  verified: "2026-12-19, the Internet Archive has a good copy of the home page and all 12 poems. 10 opened: 9 right, and one whose record gives the wrong poem's address"
+
+# William Morris Archive: rebuilt with no trace of the old addresses. The Kelmscott Jason pages were not saved, but the scan each one showed was.
+- archive: morrisedition
+  match: '^https?://morrisedition\.lib\.uiowa\.edu/images/kelmscott/(DSC_\w+)\.html$'
+  replace: 'https://web.archive.org/web/20120701/http://morrisedition.lib.uiowa.edu/images/kelmscott/$1.jpg'
+  verified: "2026-12-19, the Internet Archive's index shows a copy of all 359 scans; page 45 opened and is the opening of Book III, as its record says"
+
+- archive: morrisedition
+  match: '^https?://morrisedition\.lib\.uiowa\.edu/(?:Poetry/EPUnpublishedTales/Swanhild|EPUnpublishedTales)/(swanhildintro|epunpubintro)\.html$'
+  replace: 'https://web.archive.org/web/20120701/http://morrisedition.lib.uiowa.edu/$1.html'
+  verified: "2026-12-19, both opened and right; these two pages were saved only at another address on the old site"
+
+- archive: morrisedition
+  match: '^https?://morrisedition\.lib\.uiowa\.edu/(?:eptextAUTSeptembertext|(?:listproseromancepoemswood|listtranslationscontents|earlyromancesfrank|earlyromancedream|poemsbywaytext|defencesuppkirchhoff|LoveIsEnoughMStranscriptionNEW|defencesuppcritsilver|listpoemsdraftsprintedprose|jasonsupple20thcent|icelandic1871notes|listtranslationstextthyrm|earlypoemstroycollectedworks24)\.html)$'
+  lost: true
+  verified: 2026-12-19, the Internet Archive has no copy of these 14 pages
+
+- archive: morrisedition
+  match: '^https?://morrisedition\.lib\.uiowa\.edu/(.*)$'
+  replace: 'https://web.archive.org/web/20120701/http://morrisedition.lib.uiowa.edu/$1'
+  verified: "2026-12-19, the Internet Archive's index shows a good copy of all 245 pages this rule covers; 12 opened at random, all right"
+
+# From Goslar to Grasmere: the Wordsworth Trust no longer serves the edition. The list holds the pages the Internet Archive saved.
+- archive: goslartograsmere
+  match: '^https?://collections\.wordsworth\.org\.uk/gtog/home\.asp\?page=(.+)$'
+  replace: 'https://web.archive.org/web/20120701/http://collections.wordsworth.org.uk/gtog/home.asp?page=$1'
+  ids: links/goslar.json
+  verified: "2026-12-19, the Internet Archive's index shows a good copy of 314 of 447 pages, mostly from 2019; 16 of them opened at random, all right"
+
+# The Lay of the Last Minstrel: Virginia Tech no longer serves the edition.
+- archive: lastminstrel
+  match: '^https?://scottminstrel\.cath\.vt\.edu/select\.php\?select=(intro|preface|Canto\.I|Canto\.II|notes\.V)$'
+  replace: 'https://web.archive.org/web/20210529/http://scottminstrel.cath.vt.edu/select.php?select=$1'
+  verified: "2026-12-19, all five opened"
+
+- archive: lastminstrel
+  match: '^https?://scottminstrel\.cath\.vt\.edu/select\.php'
+  lost: true
+  verified: 2026-12-19, the Internet Archive has no copy of these 9 pages
+
+- archive: lastminstrel
+  match: '^https?://scottminstrel\.cath\.vt\.edu/index\.php\??$'
+  replace: 'https://web.archive.org/web/20210527/http://scottminstrel.cath.vt.edu/index.php'
+  verified: 2026-12-19, opened
+
+# Romantic Circles Scholarly Resources: as for Praxis.
+- archive: rc_resources
+  match: '^https?://www\.rc\.umd\.edu/(reference/.*)$'
+  replace: 'https://web.archive.org/web/20120701/http://www.rc.umd.edu/$1'
+  verified: 2026-12-19, all 14 opened and right
+
+# The Yellow Nineties: the new site shows pictures properly, but its pages for texts, reviews and biographies have lost their
+# text and show only a title. The list sends pictures to the live site and everything else to the Internet Archive's 2021 copy,
+# taken while the text was still there. If the site is repaired, the list can be pointed back at it.
+- archive: yellow_nineties_online
+  match: '^https?://(?:www\.)?1890s\.ca/HTML\.aspx\?s=(.+)$'
+  replace: 'https://$1'
+  ids: links/yellow-nineties.json
+  verified: "2026-12-19, matched by page name to the site's own list of pages, and every matching live page opened to compare titles; 12 of the 2021 copies opened, all with their full text"

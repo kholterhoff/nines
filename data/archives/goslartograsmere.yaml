@@ -3,7 +3,7 @@ handle: goslartograsmere
 corpora_archive_id: 5f64ef98cdff55009fd2fe61
 category: Peer-Reviewed Projects
 collection: null
-homepage: http://collections.wordsworth.org.uk/gtog/home.asp?
+homepage: https://web.archive.org/web/20190717/http://collections.wordsworth.org.uk/GtoG/home.asp
 search_url: null
 description: A Wordsworth Trust resource following the manuscripts of William Wordsworth's poems from his winter in Goslar (1798–99) to his settling at Grasmere.
 description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
@@ -18,16 +18,16 @@ stats:
   top_types:
     - Manuscript
 health:
-  checked: '2026-12-18'
+  checked: '2026-12-19'
   homepage: unreachable
-  record_links_sampled: 10
+  record_links_sampled: 447
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 70
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
-  note: null
+    dead: 30
+  note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
 include: true
