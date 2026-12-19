@@ -53,7 +53,8 @@ const checks = [
   ["mostly broken links are left out, and counted", { q: "dickens" }, async (r) => { const all = await S.search(ask({ q: "dickens", broken: "show" })); return !r.counts.archive["Caribbean Literature"] && sum(r.counts.hidden) > 100 && sum(r.counts.hidden) === r.counts.links["Most links broken"] && all.total === r.total + sum(r.counts.hidden) && !all.counts.hidden; }],
   ["Visual Haggard illustrations are found, under their archive", { q: "cleopatra", filters: { archive: ["Visual Haggard"] } }, (r) => r.total > 20 && r.items.some((x) => /illustrations\//.test(x.url)) && r.items.every((x) => x.archiveName === "Visual Haggard")],
   ["no record is listed twice", { by: "haggard" }, async (r) => { const all = [...r.items]; for (let i = 0; i < 5; i++) all.push(...(await r.next())); return new Set(all.map((x) => x.url)).size > all.length * 0.95 && all.every((x) => x.archiveName); }],
-  ["choosing such an archive shows its records", { filters: { archive: ["The French Book Trade in Enlightenment Europe, 1769-1794"] } }, (r) => r.total > 3000 && !r.counts.hidden && r.items.every((x) => x.archiveName === "The French Book Trade in Enlightenment Europe, 1769-1794")],
+  ["The French Book Trade opens the Internet Archive's copy", { filters: { archive: ["The French Book Trade in Enlightenment Europe, 1769-1794"] } }, (r) => r.total > 3000 && r.items.every((x) => lost(x) || /^https:\/\/web\.archive\.org\/web\/\d{8}\/http:\/\/fbtee\.uws\.edu\.au\//.test(x.url))],
+  ["choosing such an archive shows its records", { filters: { archive: ["Caribbean Literature"] } }, (r) => r.total > 100 && !r.counts.hidden && r.items.every((x) => x.archiveName === "Caribbean Literature")],
   ["leaving them out loses nothing else", { q: "poetry" }, async (r) => (await S.search(ask({ q: "poetry", broken: "show" }))).total === r.total + sum(r.counts.hidden)],
   ["access filter", { q: "swinburne", filters: { access: ["Open access"] } }, (r) => r.items.every((x) => x.access === "open") && r.counts.access.Subscription > 0],
   ["decade filter", { q: "swinburne", filters: { decade: ["1860s"] } }, (r) => r.items.every((x) => x.years.some((y) => y >= 1860 && y < 1870)) && r.counts.decade["1870s"] > 0],
@@ -104,7 +105,7 @@ const down = createSources({
 });
 await run(down, [
   ["ARC down: goblin market", { q: "goblin market" }, (r) => r.partial && titles(r).some((t) => t.includes("goblin market"))],
-  ["ARC down: mostly broken links are left out, and counted", { q: "byron" }, async (r) => { const all = await down.search(ask({ q: "byron", broken: "show" })); return r.partial && sum(r.counts.hidden) > 0 && all.total === r.total + sum(r.counts.hidden); }],
+  ["ARC down: mostly broken links are left out, and counted", { q: "canto" }, async (r) => { const all = await down.search(ask({ q: "canto", broken: "show" })); return r.partial && sum(r.counts.hidden) > 0 && all.total === r.total + sum(r.counts.hidden); }],
   ["ARC down: filters and counts", { q: "love", filters: { decade: ["1860s"] } }, (r) => r.partial && r.total > 0 && r.counts.decade["1870s"] > 0],
 ]);
 console.log(failed ? `\n${failed} failed` : "\nall passed");

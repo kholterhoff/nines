@@ -5,8 +5,8 @@ category: Peer-Reviewed Projects
 collection: null
 homepage: https://fbtee.westernsydney.edu.au/main/
 search_url: null
-description: A database of the trade of the Société typographique de Neuchâtel, a Swiss publisher and wholesaler, showing which books it sold, to whom and where across Europe from 1769 to 1794. The project's own site no longer loads.
-description_source: written 2026-12-18 from general knowledge of the project; the site could not be checked, so please verify
+description: A database of the trade of the Société typographique de Neuchâtel, a Swiss publisher and wholesaler, showing which books it sold, to whom and where across Europe from 1769 to 1794. The database is offline for a security update, so records open the Internet Archive's copy.
+description_source: written 2026-12-18 from general knowledge of the project; checked against its home page 2026-12-19
 stats:
   records_in_arc: 3838
   years:
@@ -21,27 +21,15 @@ stats:
     - Codex
 health:
   checked: '2026-12-19'
-  homepage: blocks bots (403/429)
-  record_links_sampled: 3
+  homepage: live
+  record_links_sampled: 3838
   record_links_pct:
     resolve: 0
     likely_resolve: 0
-    fixable_by_rule: 0
+    fixable_by_rule: 95
     paywall: 0
     generic_page: 0
     unverified: 0
-    dead: 100
-  note: 'browser: 403 on interface path'
-  browser_check:
-    checked: '2026-12-19'
-    sampled: 3
-    record_links_pct:
-      resolve: 0
-      likely_resolve: 0
-      fixable_by_rule: 0
-      paywall: 0
-      generic_page: 0
-      unverified: 0
-      dead: 100
-    note: The site moved to fbtee.westernsydney.edu.au (a URL rule follows it), but its database was offline for a security update when checked; a site notice from October 2026 says it will return in several weeks.
+    dead: 5
+  note: The links open the Internet Archive's copy, which is sometimes slow or briefly unavailable
 include: true

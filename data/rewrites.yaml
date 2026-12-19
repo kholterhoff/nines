@@ -80,10 +80,29 @@
   match: '^https?://rotunda\.upress\.virginia\.edu:8080/(.*)$'
   replace: 'https://rotunda.upress.virginia.edu/$1'
   verified: 2026-12-19, the :8080 port no longer answers; the same paths on the standard port reach Rotunda's subscriber login
+# The French Book Trade in Enlightenment Europe: the university took the database offline for a security update (site notice,
+# October 2026). Until it returns, records open the Internet Archive's copy. When it does, replace these rules with one that
+# sends fbtee.uws.edu.au to fbtee.westernsydney.edu.au, which has the same paths.
 - archive: fbtee_stn
-  match: '^https?://fbtee\.uws\.edu\.au/(.*)$'
-  replace: 'https://fbtee.westernsydney.edu.au/$1'
-  verified: 2026-12-19, the university renamed its domain; the database itself was offline for a security update (site notice, October 2026), so record pages could not be confirmed yet
+  match: '^https?://fbtee\.uws\.edu\.au/stn/interface/browse\.php\?t=book&id=(spbk0*(?:106|1117|1134|1166|1178|1212|1278|129|1330|1334|1447|1479|1544|161|164|1714|1753|1767|1871|1972|1991|201|202|2042|2043|2076|2130|2169|2170|2240|2242|2290|2293|2310|2313|2388|2407|2412|242|2431|245|2452|2528|2530|2551|2553|2557|2593|2603|264|270|2825|2846|2866|2874|2877|2884|2889|3137|3154|3164|3181|3297|3298|3299|3302|3304|3305|3421|3468|3469|3470|3472|3474|3478|3480|3546|3547|3549|3550|3609|3614|3662|3663|3664|3665|3681|3685|3686|3703|3713|3719|3720|3721|3722|3735|3740|3741|3744|3745|3763|3765|3767|3770|3773|3775|3777|3778|3780|3781|3782|3783|3784|3876|4032|4121|4123|4126|4127|4130|4138|4141|4157|4159|4163|4167|4168|4172|4175|4176|4177|4179|4187|4188|4196|4197|4198|4199|4202|4203|4204|4205|4206|4207|4208|4212|4215|4216|4219|4226|4311|4365|4366|4401|444|4452|4553|4582|465|4677|4724|4725|4729|4756|4757|4764|4765|4766|4782|4787|4851|4867|4903|4905|4906|4907|4917|4919|492|4920|4921|4923|494|4976|5022|5082|5093|546|583|603|717|874|884|911|935|943|955|980))$'
+  lost: true
+  verified: 2026-12-19, the Internet Archive has no copy of these 198 books' pages
+
+# For these books only the list of sales was saved, which gives the title, publisher and every order.
+- archive: fbtee_stn
+  match: '^https?://fbtee\.uws\.edu\.au/stn/interface/browse\.php\?t=book&id=(spbk0*(?:1280|1281|1342|1349|1596|195|1960|1962|1982|199|2145|2274|2377|2561|2718|2778|2783|2787|2788|2933|3169|3288|3328|3473|3548|360|3728|3804|3822|3882|3884|3887|3888|3896|3994|4075|4136|4139|4140|4171|4173|4178|4180|4182|4190|4195|4213|4225|4235|4237|4240|4242|4252|4254|4256|4272|4278|4282|4284|4285|4286|4294|4310|4313|4318|4330|4336|4354|4355|4357|4358|4369|4370|4376|4382|4383|4395|4435|4437|4587|4594|4599|4600|4609|4610|4621|4626|4629|4643|4644|4647|4651|4671|4726|477|4794|4828|4933|4935|4941|4943|4947|4966|4971|4980|4988|5004|5012|5025|5026|5027|5030|608|620))$'
+  replace: 'https://web.archive.org/web/20200101/http://fbtee.uws.edu.au/stn/interface/query_events.php?t=book&id=$1&d1=01&m1=01&y1=1769&d2=31&m2=12&y2=1794&d=table'
+  verified: "2026-12-19, 8 opened at random: 7 showed the right book, and the Internet Archive was briefly offline for the other"
+
+- archive: fbtee_stn
+  match: '^https?://fbtee\.uws\.edu\.au/stn/interface/browse\.php\?t=book&id=(spbk0002261)$'
+  replace: 'https://web.archive.org/web/20260313/http://fbtee.uws.edu.au/stn/interface/browse.php?t=book&id=$1'
+  verified: 2026-12-19, opened; its earlier copy is an error page
+
+- archive: fbtee_stn
+  match: '^https?://fbtee\.uws\.edu\.au/stn/interface/browse\.php\?t=book&id=(spbk\d+)$'
+  replace: 'https://web.archive.org/web/20190701/http://fbtee.uws.edu.au/stn/interface/browse.php?t=book&id=$1'
+  verified: "2026-12-19, the Internet Archive's index shows a full-sized copy of all 3,065 books this rule covers; 24 opened at random, and the full title on the page matched every record"
 
 - archive: swinburne
   match: '^https?://(?:www\.)?purl\.org/swinburnearchive/xml/([\w-]+)/?$'
