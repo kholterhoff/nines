@@ -112,13 +112,39 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .chip { font: inherit; font-size: 0.85rem; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 999px;
   padding: 0.2rem 0.7rem; cursor: pointer; }
 .chip:hover { border-color: var(--accent); }
-.badge { display: inline-block; font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--rule);
-  color: var(--muted); margin-left: 0.4rem; vertical-align: 1px; white-space: nowrap; }
-.badges .badge:first-child { margin-left: 0; }
-.badge.core { border-color: var(--accent); color: var(--accent); }
-.badge.open, .badge.links-good, .badge.links-site_up { color: var(--good); border-color: currentColor; }
-.badge.links-mixed, .badge.links-subscription, .badge.links-unverified { color: var(--warn); border-color: currentColor; }
-.badge.links-broken, .badge.links-site_down { color: var(--bad); border-color: currentColor; }
+.badge { display: inline-block; font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: var(--accent-soft); color: var(--ink);
+  margin-left: 0.4rem; vertical-align: 1px; white-space: nowrap; }
+.badge.limited { color: var(--warn); }
+
+/* Labels: facts about an archive, so plain text with a coloured picture, not something to press */
+.icon-sheet { position: absolute; width: 0; height: 0; }
+.icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tone-good { color: var(--good); } .tone-limited { color: var(--warn); } .tone-bad { color: var(--bad); } .tone-plain { color: var(--muted); }
+.labels { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.82rem; position: relative; }
+.labels li { display: inline-flex; align-items: center; gap: 0.35rem; cursor: help; }
+@media (hover: hover) {
+  .labels li:hover::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 0.3rem); max-width: min(100%, 22rem); z-index: 5;
+    background: var(--ink); color: var(--paper); border-radius: 4px; padding: 0.4rem 0.6rem; line-height: 1.35; pointer-events: none; }
+  .tips-off .labels li:hover::after { content: none; }
+}
+
+/* The key above the archives: each label can be pressed, and looks it */
+.key { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.7rem 1.1rem; margin-bottom: 1.25rem; }
+.key > summary { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; cursor: pointer; }
+.key-note { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0; }
+.key-note span { font-weight: 600; }
+.key-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.5rem 2rem; }
+@media (min-width: 900px) { .key-groups { grid-template-columns: 1fr 2fr 1fr; } .key-groups .key-group:nth-child(2) ul { columns: 2; column-gap: 2rem; } }
+.key-group h3 { font-size: 1rem; margin: 0.5rem 0; }
+.key-group ul { list-style: none; margin: 0; padding: 0; }
+.key-group li { margin-bottom: 0.55rem; break-inside: avoid; }
+.key-group li p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.key-label { font: inherit; white-space: nowrap; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; min-height: 28px; cursor: pointer;
+  border: 1px solid var(--muted); border-radius: 999px; background: var(--paper); color: var(--ink); }
+.key-label:hover { border-color: var(--accent); background: var(--accent-soft); }
+.key-label[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.key-label[aria-pressed="true"] * { color: inherit; }
+@media (prefers-color-scheme: dark) { .key-label[aria-pressed="true"] { color: var(--paper); } }
 
 /* launcher */
 .launcher { list-style: none; padding: 0; columns: 2 320px; column-gap: 2rem; }
@@ -131,13 +157,28 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1.25rem; }
 .filters input[type="search"], .filters select { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius);
   background: var(--panel); color: var(--ink); }
+#dir-q { width: min(18rem, 100%); }
 #dir-count { color: var(--muted); font-size: 0.9rem; }
 .archive-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
-.archive-card { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.archive-card { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.1rem; position: relative;
+  display: flex; flex-direction: column; transition: border-color 0.12s, box-shadow 0.12s; }
 .archive-card h2 { font-size: 1.1rem; margin: 0 0 0.3rem; }
 .archive-card h2 a { color: var(--ink); text-decoration: none; }
-.archive-card h2 a:hover { color: var(--accent); text-decoration: underline; }
 .archive-card p { margin: 0.2rem 0; }
+.archive-card .labels { margin-top: auto; padding-top: 0.6rem; }
+/* The title's link covers the whole card; the link to the project's own site and the labels sit above it. */
+.archive-card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.archive-card .visit a { position: relative; z-index: 1; }
+.archive-card .labels { z-index: 1; }
+.archive-card .visit { font-size: 0.9rem; }
+.archive-card .visit a { display: inline-block; padding: 0.1rem 0; }
+.archive-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgb(0 0 0 / 0.14); }
+.archive-card:hover h2 a { color: var(--accent); text-decoration: underline; }
+.archive-card:has(.visit a:hover) h2 a { color: var(--ink); text-decoration: none; }
+.archive-card:has(.visit a:hover) { border-color: var(--rule); box-shadow: none; }
+.archive-card h2 a:focus-visible { outline: none; }
+.archive-card h2 a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .archive-card { transition: none; } }
 
 /* archive page */
 .crumbs { padding-top: 1.5rem; font-size: 0.9rem; color: var(--muted); }

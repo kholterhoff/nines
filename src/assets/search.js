@@ -49,6 +49,7 @@ function readUrl() {
   for (const k of FIELDS) state[k] = (p.get(k) || "").trim();
   for (const [key] of FACETS) { const v = p.getAll(key).filter(Boolean); if (v.length) state.filters[key] = v; }
   for (const [old, k] of Object.entries(OLD)) if (p.get(old) && !state[k]) state[k] = p.get(old);
+  if (state.filters.links) state.filters.links = state.filters.links.map((v) => (v === "Subscription site" ? LINK_LABELS.subscription : v)); // its old name
   if (state.filters.person) state.filters.person = [...new Set(state.filters.person.map(sources.personShown))];
   if (p.get("arc_genre")) state.filters.genre ||= [p.get("arc_genre")];
   if (p.get("arc_type")) state.filters.type ||= [p.get("arc_type")];
@@ -149,7 +150,7 @@ function resultItem(record) {
   <h3>${broken ? named : `<a href="${esc(url || archive?.homepage || "#")}">${named}</a>`}</h3>
   ${agents ? `<p class="agents">${mark(agents, state.q, state.by)}</p>` : ""}
   <p class="meta">${[date && esc(date), from, types && esc(types)].filter(Boolean).join(" · ")}
-  ${access === "subscription" ? '<span class="badge">Subscription</span>' : ""}${!broken && isArchivedCopy(url) ? ' <span class="badge">Internet Archive copy</span>' : ""}${!broken && isTitleSearch(url) ? ' <span class="badge">Shows all photos with this title</span>' : ""}</p>
+  ${access === "subscription" ? '<span class="badge limited">Subscription</span>' : ""}${!broken && isArchivedCopy(url) ? ' <span class="badge">Internet Archive copy</span>' : ""}${!broken && isTitleSearch(url) ? ' <span class="badge">Shows all photos with this title</span>' : ""}</p>
   ${why(record)}
   ${broken ? copyLinks(record) : ""}
   <details class="cite"><summary>Cite<span class="visually-hidden"> ${esc(title || "Untitled")}</span></summary>
