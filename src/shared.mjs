@@ -168,7 +168,8 @@ export async function rankedSearch(pf, query) {
 }
 
 // The labels on each archive: whether it is free, what is wrong with its links if anything, and where it is searched.
-// `tone` is the colour: good (green), limited (amber), bad (red) or plain. A `note` is marked by an asterisk.
+// `tone` is the colour: good (green), limited (amber), bad (red) or plain. The `note` says more on the
+// archive's own page, and on its card too when the label has an asterisk.
 export const LABELS = {
   access: {
     free: { text: "Free to read", tone: "good", icon: "unlock" },
@@ -176,8 +177,9 @@ export const LABELS = {
     subscription: { text: "Subscription", tone: "limited", icon: "lock" },
   },
   links: {
-    offline: { text: "Site offline", tone: "bad", icon: "cross" },
-    broken: { text: "Record links broken", tone: "bad", icon: "cross",
+    offline: { text: "Site offline", tone: "bad", icon: "cross",
+      note: "This archive’s own site is no longer online. You can still search its records on NINES, and results suggest other places to look for an item whose link is broken." },
+    broken: { text: "Record links broken", tone: "bad", icon: "cross", asterisk: true,
       note: "You can search this archive’s records on NINES, but most of their links no longer open the item. When you find a title you want, look it up on the archive’s own site." },
   },
   search: {

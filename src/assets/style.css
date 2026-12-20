@@ -177,16 +177,6 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .facts dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-top: 0.75rem; }
 .facts dt:first-child { margin-top: 0; }
 .facts dd { margin: 0.1rem 0 0; }
-.healthbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--rule); max-width: 520px; }
-.seg-resolve, .dot.seg-resolve { background: var(--good); }
-.seg-likely_resolve, .dot.seg-likely_resolve { background: color-mix(in srgb, var(--good) 55%, transparent); }
-.seg-fixable_by_rule, .dot.seg-fixable_by_rule { background: #4b7fa8; }
-.seg-paywall, .dot.seg-paywall { background: var(--warn); }
-.seg-generic_page, .dot.seg-generic_page { background: color-mix(in srgb, var(--warn) 50%, transparent); }
-.seg-unverified, .dot.seg-unverified { background: var(--muted); }
-.seg-dead, .dot.seg-dead { background: var(--bad); }
-.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.85rem; margin: 0.6rem 0; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; }
 .prose { max-width: 70ch; }
 .prose h2 { margin-top: 2rem; }
 .ext::after { content: " ↗"; }

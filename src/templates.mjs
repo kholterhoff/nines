@@ -121,12 +121,12 @@ const ICONS = {
 const iconSheet = () => `<svg class="icon-sheet" aria-hidden="true">${Object.entries(ICONS).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 16 16">${d}</symbol>`).join("")}</svg>`;
 const icon = (l) => `<svg class="icon tone-${l.tone}" aria-hidden="true"><use href="#i-${l.icon}"/></svg>`;
 // The facts about an archive, always in the same order.
-const labelList = (a) => {
+const labelList = (a, { notes = true } = {}) => {
   const mine = archiveLabels(a);
   return `<ul class="labels">${Object.entries(mine).filter(([, v]) => v).map(([kind, v]) => {
     const l = LABELS[kind][v];
     const id = `note-${kind}-${esc(a.file)}`;
-    return l.note ? `<li class="has-note"><button type="button" aria-describedby="${id}">${icon(l)}<span>${esc(l.text)}<span aria-hidden="true">*</span></span></button><span class="note" role="tooltip" id="${id}">${esc(l.note)}</span></li>`
+    return l.asterisk && notes ? `<li class="has-note"><button type="button" aria-describedby="${id}">${icon(l)}<span>${esc(l.text)}<span aria-hidden="true">*</span></span></button><span class="note" role="tooltip" id="${id}">${esc(l.note)}</span></li>`
       : `<li>${icon(l)}${esc(l.text)}</li>`;
   }).join("")}</ul>`;
 };
@@ -170,20 +170,8 @@ ${rows}
 
 export function archivePage(ctx, a, indexedCount) {
   const s = a.stats || {};
-  const p = a.health?.record_links_pct;
-  const bar = p
-    ? `<div class="healthbar" role="img" aria-label="Sampled record links">${[
-        ["resolve", "reach the record"], ["likely_resolve", "probably reach it"], ["fixable_by_rule", "fixed by a URL rule"],
-        ["paywall", "behind a subscription login"], ["generic_page", "land on a general page"], ["unverified", "unverified"], ["dead", "broken"],
-      ].filter(([k]) => p[k]).map(([k, label]) => `<span class="seg seg-${k}" style="flex:${p[k]}" title="${p[k]}% ${label}"></span>`).join("")}</div>
-      <ul class="legend">${Object.entries(p).filter(([, v]) => v).map(([k, v]) => `<li><span class="dot seg-${k}"></span>${v}% ${esc({ resolve: "reach the record", likely_resolve: "probably reach it", fixable_by_rule: "fixed by a URL rule", paywall: "subscription login", generic_page: "general page", unverified: "unverified", dead: "broken" }[k])}</li>`).join("")}</ul>
-      <p class="small">${a.health.browser_check && JSON.stringify(a.health.record_links_pct) === JSON.stringify(a.health.browser_check.record_links_pct)
-        ? `Based on ${a.health.record_links_sampled} link${a.health.record_links_sampled === 1 ? "" : "s"} opened in a browser on ${esc(a.health.browser_check.checked)}; the site turns away
-          automated checks.${a.health.browser_check.note ? ` ${esc(a.health.browser_check.note)}` : ""}`
-        : `Based on ${a.health.record_links_sampled} sampled link${a.health.record_links_sampled === 1 ? "" : "s"}, checked ${esc(a.health.checked)}.`}${a.health.note ? ` ${esc(a.health.note)}.` : ""}</p>`
-    : !a.corpora_archive_id
-    ? `<p>This project isn't in ARC's catalog, so there are no record links to test. Its homepage was ${a.health?.homepage === "live" ? "online" : String(a.health?.homepage).startsWith("blocks bots") ? "online but refused the automated check" : `not responding (${esc(a.health?.homepage || "unchecked")})`} when checked${a.health?.checked ? ` on ${esc(a.health.checked)}` : ""}.</p>`
-    : "<p>Record links have not been checked yet.</p>";
+  const brief = { ...a, corpora_id: a.corpora_archive_id, health: a.health_summary, open_access_pct: a.stats?.open_access_pct ?? null };
+  const trouble = LABELS.links[archiveLabels(brief).links]?.note; // in full here, so the label needs no asterisk
   const searchAction = a.core || a.corpora_archive_id
     ? `<form class="search-form compact" action="${ctx.base}" method="get">
         <input type="hidden" name="archive" value="${esc(a.name)}">
@@ -203,15 +191,14 @@ ${iconSheet()}
   <h1>${esc(a.name)}</h1>
   ${a.description ? `<p class="lede">${esc(a.description)}</p>` : ""}
   ${a.homepage ? `<p><a class="ext" href="${esc(a.homepage)}">${esc(a.homepage.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></p>` : ""}
-  ${labelList({ ...a, corpora_id: a.corpora_archive_id, health: a.health_summary, open_access_pct: a.stats?.open_access_pct ?? null })}
+  ${labelList(brief, { notes: false })}
+  ${trouble ? `<p>${esc(trouble)}</p>` : ""}
 </section>
 <div class="archive-grid">
   <section>
     <h2>Search</h2>
     ${searchAction}
     ${own}
-    <h2>${a.corpora_archive_id || a.harvest ? "Record links" : "Site status"}</h2>
-    ${bar}
   </section>
   <aside class="facts">
     <dl>
@@ -226,10 +213,9 @@ ${iconSheet()}
       ${s.top_genres?.length ? `<dt>Main genres</dt><dd>${esc(s.top_genres.join(", "))}</dd>` : ""}
       ${s.top_types?.length ? `<dt>Main types</dt><dd>${esc(s.top_types.join(", "))}</dd>` : ""}
     </dl>
-    <p class="small">Details come from <code>data/archives/${esc(a.file)}.yaml</code>.</p>
   </aside>
 </div>`;
-  return layout(ctx, { title: a.name, body, active: "Archives", scripts: body.includes("has-note") ? [`notes.js?v=${ctx.version("notes.js")}`] : [] });
+  return layout(ctx, { title: a.name, body, active: "Archives" });
 }
 
 export function aboutPage(ctx) {
