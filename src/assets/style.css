@@ -172,6 +172,10 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 @media (max-width: 800px) { .archive-grid { grid-template-columns: 1fr; } }
 .archive-grid h2 { font-size: 1.25rem; margin: 1.5rem 0 0.6rem; }
 .archive-grid h2:first-child { margin-top: 0.5rem; }
+/* The facts start level with the title, beside the description and the search box. */
+.archive-grid .page-head { padding: 1.25rem 0 0.75rem; }
+.archive-grid .facts { margin-top: 1.5rem; }
+@media (max-width: 800px) { .archive-grid { gap: 0.5rem; } }
 .facts { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.2rem; align-self: start; }
 .facts dl { margin: 0; }
 .facts dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-top: 0.75rem; }

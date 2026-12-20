@@ -187,6 +187,8 @@ export function archivePage(ctx, a, indexedCount) {
   const body = `
 ${iconSheet()}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${ctx.base}archives/">Archives</a> / ${esc(a.category)}</nav>
+<div class="archive-grid">
+<div>
 <section class="page-head">
   <h1>${esc(a.name)}</h1>
   ${a.description ? `<p class="lede">${esc(a.description)}</p>` : ""}
@@ -194,12 +196,12 @@ ${iconSheet()}
   ${labelList(brief, { notes: false })}
   ${trouble ? `<p>${esc(trouble)}</p>` : ""}
 </section>
-<div class="archive-grid">
   <section>
     <h2>Search</h2>
     ${searchAction}
     ${own}
   </section>
+</div>
   <aside class="facts">
     <dl>
       <dt>Category</dt><dd>${esc(a.collection ? `${a.category} › ${a.collection}` : a.category)}</dd>
