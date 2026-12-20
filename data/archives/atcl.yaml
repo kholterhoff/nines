@@ -3,7 +3,7 @@ handle: atcl
 corpora_archive_id: null
 category: Independent Projects
 collection: null
-homepage: https://www.victorianresearch.org/atcl/index.php
+homepage: https://www.victorianresearch.org/atcl/
 search_url: https://www.victorianresearch.org/atcl/search.php?m={q}
 search_verified: '2026-12-18 automated check: "bentley" gave 6 mentions vs 0 for a nonsense query'
 description: Troy Bassett's bibliographical and biographical database of British fiction published between 1837 and 1901, with nearly 28,000 novels, their authors and publishers, and the periodicals that serialized them.

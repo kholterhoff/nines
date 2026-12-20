@@ -192,7 +192,7 @@ ${iconSheet()}
 <section class="page-head">
   <h1>${esc(a.name)}</h1>
   ${a.description ? `<p class="lede">${esc(a.description)}</p>` : ""}
-  ${a.homepage ? `<p><a class="ext" href="${esc(a.homepage)}">${esc(a.homepage.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></p>` : ""}
+  ${a.homepage ? `<p><a class="address" href="${esc(a.homepage)}">${esc(a.homepage.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></p>` : ""}
   ${labelList(brief, { notes: false })}
   ${trouble ? `<p>${esc(trouble)}</p>` : ""}
 </section>

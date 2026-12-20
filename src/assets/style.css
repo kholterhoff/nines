@@ -208,7 +208,7 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 
 /* Reflow at 320px wide (WCAG 1.4.10): long URLs and names wrap, and form fields may shrink. */
 body { overflow-wrap: break-word; }
-.ext, .facts dd, .archive-card .meta { overflow-wrap: anywhere; }
+.ext, .address, .facts dd, .archive-card .meta { overflow-wrap: anywhere; }
 .search-form input[type="search"] { min-width: 0; }
 .archive-grid > * { min-width: 0; }
 
