@@ -178,7 +178,7 @@ export const LABELS = {
   links: {
     offline: { text: "Site offline", tone: "bad", icon: "cross" },
     broken: { text: "Record links broken", tone: "bad", icon: "cross",
-      note: "This archive’s site is online, but most of NINES’s links to its individual items are out of date. To find an item, search on the archive’s own site." },
+      note: "You can search this archive’s records on NINES, but most of their links no longer open the item. When you find a title you want, look it up on the archive’s own site." },
   },
   search: {
     here: { text: "Searchable on NINES", tone: "plain", icon: "search" },
