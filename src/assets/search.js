@@ -1,17 +1,19 @@
 // Search page: one box, one list of results, one set of filters. Where the results come from is in sources.js.
 import { esc, clean, plural, waybackUrl, copySearches, isLostLink, isArchivedCopy, isTitleSearch, copyPlace, launcherUrl, LINK_LABELS } from "./shared.mjs";
-import { createSources, FACETS, PAGE, fold, hidesBroken, isEmpty, matchArchives, parseQuery } from "./sources.js";
+import { createSources, FACETS, PAGE, fold, hidesBroken, isEmpty, matchArchives, matchPieces, parseQuery, splitFields } from "./sources.js";
+import { speller } from "./spell.js";
+import { bibtex, citeText, coins, ris } from "./cite.js";
 
 const here = new URL(".", import.meta.url);
 const loadJson = (p) => fetch(new URL(p, here)).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
-const [config, archives, rules, vocab, accents, copies] = await Promise.all(
-  ["data/config.json", "data/archives.json", "data/rewrites.json", "data/arc-vocab.json", "data/accents.json", "data/copies.json"].map(loadJson));
+const [config, archives, rules, vocab, accents, copies, names] = await Promise.all(
+  ["data/config.json", "data/archives.json", "data/rewrites.json", "data/arc-vocab.json", "data/accents.json", "data/copies.json", "data/names.json"].map(loadJson));
 const base = config.base;
 const $ = (id) => document.getElementById(id);
 
 let pagefind;
 const sources = createSources({
-  config, archives, rules, vocab, accents, copies, loadJson,
+  config, archives, rules, vocab, accents, copies, names, loadJson,
   loadPagefind: () => (pagefind ||= (async () => {
     const pf = await import(new URL("pagefind/pagefind.js", here).href);
     await pf.options({ basePath: new URL("pagefind/", here).pathname });
@@ -29,6 +31,12 @@ const sources = createSources({
 const FIELDS = ["q", "title", "by", "text", "from", "to", "sort", "broken"];
 const blank = () => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", broken: "", filters: {} });
 let state = blank();
+// "author:" and "title:" typed in the main box go to the fields they name.
+function moveFields() {
+  const split = splitFields(state.q);
+  state.q = split.q;
+  for (const k of ["title", "by", "text"]) if (split[k]) state[k] = [state[k], split[k]].filter(Boolean).join(" ");
+}
 const yearOk = (v) => (/^\d{3,4}$/.test(v) ? v : "");
 function tidyYears() {
   state.from = yearOk(state.from); state.to = yearOk(state.to);
@@ -42,21 +50,24 @@ function readUrl() {
   for (const k of FIELDS) state[k] = (p.get(k) || "").trim();
   for (const [key] of FACETS) { const v = p.getAll(key).filter(Boolean); if (v.length) state.filters[key] = v; }
   for (const [old, k] of Object.entries(OLD)) if (p.get(old) && !state[k]) state[k] = p.get(old);
+  if (state.filters.person) state.filters.person = [...new Set(state.filters.person.map(sources.personShown))];
   if (p.get("arc_genre")) state.filters.genre ||= [p.get("arc_genre")];
   if (p.get("arc_type")) state.filters.type ||= [p.get("arc_type")];
   if (p.get("arc_free")) state.filters.access ||= ["Open access"];
   const old = p.get("arc_archive") && archives.find((a) => a.corpora_id === p.get("arc_archive"));
   if (old) state.filters.archive ||= [old.name];
+  moveFields();
   if (!["asc", "desc"].includes(state.sort)) state.sort = "";
   if (state.broken !== "show") state.broken = "";
   tidyYears();
 }
-function writeUrl() {
+function address(s) {
   const p = new URLSearchParams();
-  for (const k of FIELDS) if (state[k]) p.set(k, state[k]);
-  for (const [k, vs] of Object.entries(state.filters)) vs.forEach((v) => p.append(k, v));
-  history.pushState(null, "", `${location.pathname}${p.toString() ? `?${p}` : ""}`);
+  for (const k of FIELDS) if (s[k]) p.set(k, s[k]);
+  for (const [k, vs] of Object.entries(s.filters)) vs.forEach((v) => p.append(k, v));
+  return `${location.pathname}${p.toString() ? `?${p}` : ""}`;
 }
+const writeUrl = () => history.pushState(null, "", address(state));
 const setFilter = (key, values) => { if (values.length) state.filters[key] = values; else delete state.filters[key]; };
 
 // ---- the form ----------------------------------------------------------------------------------
@@ -78,11 +89,30 @@ function fillForm() {
   }
   form.elements.open.checked = (state.filters.access || []).join() === "Open access";
 }
+// Names to choose from in the Person box, fetched when it is first used.
+let knownNames = [], namesAsked = false;
+form.elements.by.addEventListener("focus", () => {
+  if (namesAsked) return;
+  namesAsked = true;
+  loadJson("data/known-names.json").then((list) => { knownNames = list.map((name) => ({ name, words: fold(name).split(/[^\p{L}\p{N}]+/u) })); offerNames(); }).catch(() => { namesAsked = false; });
+});
+function offerNames() {
+  const typed = fold(form.elements.by.value).split(/[^\p{L}\p{N}]+/u).filter(Boolean), out = [];
+  if (typed.join("").length > 1) for (const n of knownNames) {
+    if (typed.every((t) => n.words.some((w) => w.startsWith(t)))) out.push(n.name);
+    if (out.length === 8) break;
+  }
+  $("known-names").innerHTML = out.map((n) => `<option value="${esc(n)}"></option>`).join("");
+}
+form.elements.by.addEventListener("input", offerNames);
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = form.elements;
   for (const k of Object.keys(find)) delete find[k]; // a new search starts with whole filter lists
   for (const k of TEXTS) state[k] = f[k].value.trim();
+  // A name chosen from the list is that person, however the catalog writes it, so it goes to the People filter.
+  if (knownNames.some((n) => n.name === state.by)) { setFilter("person", [...new Set([...(state.filters.person || []), state.by])]); state.by = ""; }
+  moveFields();
   tidyYears();
   for (const key of Object.keys(MENUS)) if (f[key].value !== "*") setFilter(key, f[key].value ? [f[key].value] : []);
   if (f.open.checked) setFilter("access", ["Open access"]);
@@ -102,17 +132,49 @@ function copyLinks(record) {
   return `${copy ? `<p class="free-copy"><a href="${esc(copy.url)}">Free copy at the ${esc(copy.name)}</a> (a different scan, not the one in this collection${archive.copy_note ? `; ${esc(archive.copy_note)}` : ""})</p>` : ""}
   <p class="small">${[found.length && `Find a copy: ${found.map(([name, u]) => `<a href="${esc(u)}">${name}</a>`).join(", ")}`, ...other].filter(Boolean).join(" · ")}</p>`;
 }
+// The search's own words, marked where they show.
+const mark = (text, ...asked) => matchPieces(text, asked.filter(Boolean)).map(([t, hit]) => (hit ? `<mark>${esc(t)}</mark>` : esc(t))).join("");
+// When some of the words are nowhere to be seen in a result, say where they are.
+function why({ found }) {
+  if (!found) return "";
+  if (found.words) return results?.any ? "" : `<p class="small why">${found.words.map((w) => `“${esc(w)}”`).join(", ")} matched elsewhere in this record.</p>`;
+  return `<p class="small why">${found.kind === "full" ? "In the full text" : "Also in this record"}: ${mark(found.text, state.q, found.kind === "full" && state.text)}</p>`;
+}
+const cited = []; // the records listed, in order: what the citation buttons save
 function resultItem(record) {
   const { title, url, agents, date, archive, archiveName, types, access } = record;
   const from = archive?.name ? `<a href="${base}archives/${esc(archive.file)}/">${esc(archive.name)}</a>` : esc(clean(archiveName));
   const broken = url && archive && (isLostLink(url, archive.handle, rules) || (archive.health.links === "broken" && !archive.health.marked));
+  const named = mark(title || "Untitled", state.q, state.title), n = cited.push({ ...record, lost: broken }) - 1;
   return `<li class="result">
-  <h3>${broken ? esc(title || "Untitled") : `<a href="${esc(url || archive?.homepage || "#")}">${esc(title || "Untitled")}</a>`}</h3>
-  ${agents ? `<p class="agents">${esc(agents)}</p>` : ""}
+  <h3>${broken ? named : `<a href="${esc(url || archive?.homepage || "#")}">${named}</a>`}</h3>
+  ${agents ? `<p class="agents">${mark(agents, state.q, state.by)}</p>` : ""}
   <p class="meta">${[date && esc(date), from, types && esc(types)].filter(Boolean).join(" · ")}
   ${access === "subscription" ? '<span class="badge">Subscription</span>' : ""}${!broken && isArchivedCopy(url) ? ' <span class="badge">Internet Archive copy</span>' : ""}${!broken && isTitleSearch(url) ? ' <span class="badge">Shows all photos with this title</span>' : ""}</p>
+  ${why(record)}
   ${broken ? copyLinks(record) : ""}
+  <details class="cite"><summary>Cite<span class="visually-hidden"> ${esc(title || "Untitled")}</span></summary>
+    <p>${esc(citeText(cited[n]))}</p>
+    <p class="small"><button type="button" class="link" data-cite="ris" data-n="${n}">Save as RIS</button> · <button type="button" class="link" data-cite="bib" data-n="${n}">Save as BibTeX</button></p>
+  </details>${coins(cited[n])}
 </li>`;
+}
+function saveCitations(kind, records, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([kind === "ris" ? ris(records) : bibtex(records)], { type: kind === "ris" ? "application/x-research-info-systems" : "application/x-bibtex" }));
+  a.download = `${name}.${kind}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("results").addEventListener("click", (e) => {
+  const { cite, n } = e.target.dataset;
+  if (cite) saveCitations(cite, n ? [cited[n]] : cited, n ? "nines-record" : "nines-results");
+});
+// Say how many the buttons will save, and tell Zotero's browser button that the page has new records.
+function citesChanged() {
+  $("save-cites").hidden = !cited.length;
+  $("save-count").textContent = `Save ${cited.length === 1 ? "this citation" : `these ${cited.length} citations`}:`;
+  document.dispatchEvent(new Event("ZoteroItemUpdated", { bubbles: true }));
 }
 // What is limiting the results, each with a button to drop it.
 function chips() {
@@ -143,7 +205,7 @@ async function run() {
   const active = !isEmpty(state);
   document.body.classList.toggle("searching", active);
   $("results").hidden = !active;
-  if (!active) { results = null; shown = 0; $("list").innerHTML = ""; $("facets").innerHTML = ""; $("summary").textContent = ""; $("chips").innerHTML = ""; return; }
+  if (!active) { results = null; shown = 0; cited.length = 0; $("list").innerHTML = ""; $("facets").innerHTML = ""; $("summary").textContent = ""; $("chips").innerHTML = ""; return; }
   $("sort").value = state.sort;
   chips();
   if (!shown) $("elsewhere").hidden = true; // nothing to sit below yet
@@ -151,6 +213,7 @@ async function run() {
   $("results").setAttribute("aria-busy", "true");
   $("summary").textContent = "Searching…";
   $("notice").hidden = true;
+  $("suggest").textContent = "";
   if (!shown) $("hidden-records").hidden = true;
   if (!shown) $("matches").hidden = true;
   let r, items;
@@ -164,7 +227,7 @@ async function run() {
     renderMatches({});
     $("hidden-records").hidden = true;
     $("results").removeAttribute("aria-busy");
-    $("list").innerHTML = ""; $("facets").innerHTML = ""; $("more").hidden = true; results = null; shown = 0;
+    $("list").innerHTML = ""; $("facets").innerHTML = ""; $("more").hidden = true; results = null; shown = 0; cited.length = 0; citesChanged();
     $("summary").textContent = "The search couldn't be reached just now. Please try again in a moment.";
     return;
   }
@@ -173,7 +236,9 @@ async function run() {
   renderMatches(r.counts);
   results = r; shown = items.length;
   $("results").removeAttribute("aria-busy");
+  cited.length = 0;
   $("list").innerHTML = items.map(resultItem).join("");
+  citesChanged();
   $("more").hidden = shown >= r.total || items.length < PAGE;
   $("summary").textContent = r.total ? plural(r.total, "record") + (state.sort ? ", dated records only" : "") : "No records found.";
   const notes = [];
@@ -187,6 +252,25 @@ async function run() {
   $("notice").hidden = !notes.length;
   renderHidden(r.counts);
   renderFacets(r.counts);
+  suggestSpelling(id, r.any ? 0 : r.total);
+}
+// A search that finds little may be misspelled. Offer the likely spelling, but only once it is known to find more.
+const FEW = 20;
+let spelling;
+async function suggestSpelling(id, found) {
+  $("suggest").textContent = "";
+  if (found >= FEW || !(state.q || state.title || state.by)) return;
+  try {
+    const spell = await (spelling ||= loadJson("data/words.json").then(speller).catch((e) => { spelling = null; throw e; }));
+    const better = structuredClone(state), changed = [], keys = ["q", "title", "by"], fixes = new Map(keys.flatMap((k) => [...spell.doubts(state[k])]));
+    // Keep a correction only when the catalog uses it far more than the word typed.
+    await Promise.all([...fixes].map(async ([from, to]) => { const [a, b] = await Promise.all([sources.uses(from), sources.uses(to)]); if (b < a * 10) fixes.delete(from); }));
+    for (const k of keys) { const t = spell.apply(state[k], fixes); if (t !== state[k]) { better[k] = t; changed.push(t); } }
+    if (!changed.length || id !== current) return;
+    const r = await sources.search(structuredClone(better));
+    if (id !== current || r.any || r.total <= found * 2) return;
+    $("suggest").innerHTML = `Did you mean <a href="${esc(address(better))}">${esc(changed.join(", "))}</a>? (${plural(r.total, "record")})`;
+  } catch { /* a missing suggestion does no harm */ }
 }
 // How many records were left out because their links are broken, with a button to bring them in, or to leave them out again.
 function renderHidden(counts) {
@@ -216,6 +300,7 @@ $("more").addEventListener("click", async () => {
     const items = await results.next();
     if (id !== current) return;
     $("list").insertAdjacentHTML("beforeend", items.map(resultItem).join(""));
+    citesChanged();
     const firstNew = $("list").children[shown];
     shown += items.length;
     button.hidden = shown >= results.total || items.length < PAGE;

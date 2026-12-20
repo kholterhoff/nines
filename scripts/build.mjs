@@ -166,6 +166,8 @@ for (const f of fs.existsSync(copyDir) ? fs.readdirSync(copyDir).filter((x) => x
   }
 }
 fs.writeFileSync(path.join(DIST, "data", "copies.json"), JSON.stringify(copies));
+// Names of one person written several ways, made by collect-names.mjs.
+fs.writeFileSync(path.join(DIST, "data", "names.json"), JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "names.json"), "utf8"))));
 for (const row of harvest.rows) row[6] = row[6].slice(harvest.archives[row[0]].prefix.length);
 fs.writeFileSync(path.join(DIST, "data", "harvested.json"), JSON.stringify(harvest));
 const accents = {};
@@ -174,6 +176,18 @@ for (const [w, n] of wordCount) {
   if (plain !== w && n >= ACCENT_MIN && n >= (wordCount.get(plain) || 0) * ACCENT_SHARE) (accents[plain] ||= []).push(w);
 }
 fs.writeFileSync(path.join(DIST, "data", "accents.json"), JSON.stringify(accents));
+// The words of titles and names with how often each is used, commonest first, for "did you mean" (src/assets/spell.js).
+const spelled = new Map();
+for (const [w, n] of wordCount) {
+  const plain = w.normalize("NFD").replace(/\p{M}/gu, "");
+  if (/^[a-z]+$/.test(plain)) spelled.set(plain, (spelled.get(plain) || 0) + n);
+}
+const knownNames = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "known-names.json"), "utf8"));
+for (const n of knownNames) for (const w of n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[a-z]{3,}/g) || []) spelled.set(w, (spelled.get(w) || 0) + 10);
+const spellings = [...spelled].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]);
+fs.writeFileSync(path.join(DIST, "data", "words.json"), JSON.stringify({ words: spellings.map(([w]) => w).join(" "), counts: spellings.map(([, n]) => n) }));
+// Names to suggest in the Person box, the most recorded first.
+fs.writeFileSync(path.join(DIST, "data", "known-names.json"), JSON.stringify(knownNames));
 if (!pagesOnly) {
 await index.writeFiles({ outputPath: path.join(DIST, "pagefind") });
 await pagefind.close();

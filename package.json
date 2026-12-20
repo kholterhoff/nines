@@ -9,8 +9,10 @@
     "build": "node scripts/build.mjs",
     "serve": "python3 -m http.server 8790 --directory dist",
     "all": "npm run fetch && npm run build",
+    "test:units": "node scripts/test-units.mjs",
     "test:search": "node scripts/test-search.mjs",
     "test:live": "node scripts/test-live.mjs",
+    "names": "node scripts/collect-names.mjs",
     "harvest": "node scripts/harvest.mjs"
   },
   "engines": {

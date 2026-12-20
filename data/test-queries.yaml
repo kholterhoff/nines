@@ -67,7 +67,7 @@
 - q: lyrical ballads
   title: "Lyrical Ballads: An Electronic Scholarly Edition"
   within: 3
-  note: ranked 6th, behind titles that only contain "ballads" and "lyrics", until phrase matches were ranked first
+  note: ranked 6th until phrase matches came first, then 7th behind poems called "A Lyrical Ballad" until titles with the words as typed came first
 
 # At the Circulating Library (harvested from its CC BY data snapshot)
 - q: mr scarborough's family

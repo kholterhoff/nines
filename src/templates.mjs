@@ -52,7 +52,7 @@ export function searchPage(ctx) {
       <summary>More options</summary>
       <div class="adv-grid">
         <label>Title words <input name="title" type="search" placeholder='e.g. "blessed damozel"'></label>
-        <label>Person <input name="by" type="search" placeholder="e.g. christina rossetti"></label>
+        <label>Person <input name="by" type="search" list="known-names" autocomplete="off" placeholder="e.g. christina rossetti"></label><datalist id="known-names"></datalist>
         <label>Words in the full text <input name="text" type="search" placeholder="where an archive supplies it"></label>
         <fieldset class="years"><legend class="visually-hidden">Years</legend>
           <label>From year <input name="from" type="number" min="400" max="2100" inputmode="numeric" placeholder="1837"></label>
@@ -63,7 +63,8 @@ export function searchPage(ctx) {
         <label class="check"><input name="open" type="checkbox" value="1"> Open access only</label>
         <div class="adv-actions"><button type="submit">Search</button> <button type="button" class="link" id="clear-form">Clear everything</button></div>
       </div>
-      <p class="small">Every word must match. Put a phrase in quotes, and end a word with * to match its beginning (<code>sonnet*</code>).</p>
+      <p class="small">Every word must match. Put a phrase in quotes, and end a word with * to match its beginning (<code>sonnet*</code>).
+      In the main box, <code>author:rossetti</code> and <code>title:"blessed damozel"</code> search those fields.</p>
     </details>
   </form>
 </section>
@@ -77,6 +78,7 @@ export function searchPage(ctx) {
       <div class="results-head"><p id="summary" aria-live="polite" tabindex="-1"></p>
         <label class="sort">Sort <select id="sort"><option value="">Relevance</option><option value="asc">Oldest first</option><option value="desc">Newest first</option></select></label>
       </div>
+      <p class="suggest" id="suggest" role="status"></p>
       <div class="notice" id="notice" role="status" hidden></div>
       <p class="small hidden-records" id="hidden-records" hidden><span id="hidden-text"></span> <button type="button" class="link" id="hidden-toggle"></button></p>
       <section class="matches" id="matches" aria-labelledby="matches-head" hidden>
@@ -86,6 +88,7 @@ export function searchPage(ctx) {
       </section>
       <ol class="results" id="list"></ol>
       <button class="more" id="more" type="button" hidden>Show more</button>
+      <p class="small" id="save-cites" hidden><span id="save-count"></span> <button type="button" class="link" data-cite="ris">RIS</button> (Zotero, EndNote) · <button type="button" class="link" data-cite="bib">BibTeX</button></p>
       <section class="elsewhere" id="elsewhere" hidden>
         <h2>Also search these archives</h2>
         <p class="panel-note">Their records aren't in the results above. Each link runs your search on the archive's own site, or as a web

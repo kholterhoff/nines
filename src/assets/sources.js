@@ -5,7 +5,7 @@
 //   3. the site's own Pagefind index of peer-reviewed projects, used only when ARC can't be reached.
 // 1 and 2 are merged into one ranked list. No page elements are touched here, so Node can test it
 // (scripts/test-live.mjs).
-import { clean, cleanAgent, rewriteUrl, LINK_LABELS, phraseQuery, phraseFirst } from "./shared.mjs";
+import { clean, cleanAgent, rewriteUrl, LINK_LABELS, phraseQuery, phraseFirst, titlesAsTypedFirst } from "./shared.mjs";
 
 export const PAGE = 20;
 // Filters, in the order the page shows them.
@@ -60,6 +60,60 @@ function matcher(text) {
   }).filter((p) => p.trim());
   return (hay) => tests.every((p) => hay.includes(p));
 }
+// "goblin author:rossetti title:"blessed damozel"" -> { q: "goblin", by: "rossetti", title: '"blessed damozel"' }
+const PREFIX = { author: "by", person: "by", by: "by", title: "title", text: "text", fulltext: "text" };
+export function splitFields(text) {
+  const out = { q: "", title: "", by: "", text: "" };
+  out.q = String(text || "").replace(/[“”]/g, '"').replace(/(?<!\S)(author|person|by|title|text|fulltext):("[^"]*"|[^\s"]+)/gi, (_, k, v) => {
+    const f = PREFIX[k.toLowerCase()];
+    out[f] = `${out[f]} ${v}`.trim();
+    return " ";
+  }).replace(/\s+/g, " ").trim();
+  return out;
+}
+
+// ---- why a record matched ----------------------------------------------------------------------
+const SMALL = new Set("the a an of and in on at to for by from with his her its or".split(" "));
+// Tests for single words of the searches given, to point them out in a result: whole words, or beginnings for "sonnet*".
+// Small words ("the", "of") are left out unless there is nothing else.
+function wordTests(texts) {
+  const all = texts.flatMap((t) => parseQuery(t)).flatMap((t) => (t.phrase ? words(t.phrase).map((w) => ({ key: singular(w), word: w })) : words(t.word).map((w) => ({ key: singular(w), word: w, prefix: t.prefix }))));
+  const big = all.filter((t) => !SMALL.has(t.word));
+  return big.length ? big : all;
+}
+const fits = (t, w) => (t.prefix ? w.startsWith(t.word) : singular(w) === t.key);
+// Split a text into [piece, isMatch] pairs.
+export function matchPieces(text, texts) {
+  const tests = wordTests(texts), out = [];
+  if (!tests.length) return [[String(text ?? ""), false]];
+  for (const piece of String(text ?? "").split(/([\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)?)/u)) {
+    const hit = words(piece).some((w) => tests.some((t) => fits(t, w))), last = out.at(-1);
+    if (last && last[1] === hit) last[0] += piece; else if (piece) out.push([piece, hit]);
+  }
+  return out;
+}
+// A short passage around the first of the words found in a long text, or "".
+function passage(text, tests, accents) {
+  const forms = tests.map((t) => (t.prefix ? `${t.word}\\p{L}*` : `(?:${spellings(t.word, accents).map((w) => w.replace(/[^\p{L}\p{M}\p{N}]/gu, "")).join("|")})`));
+  const m = forms.length && new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join("|")})(?![\\p{L}\\p{N}])`, "iu").exec(text);
+  if (!m) return "";
+  let from = Math.max(0, m.index - 70), to = Math.min(text.length, m.index + m[0].length + 90);
+  if (from) from = text.indexOf(" ", from) + 1 || from;
+  if (from > m.index) from = m.index;
+  if (to < text.length) to = Math.max(text.lastIndexOf(" ", to), m.index + m[0].length);
+  return `${from ? "… " : ""}${clean(text.slice(from, to))}${to < text.length ? " …" : ""}`;
+}
+// What to say about search words the result doesn't show: { text, kind: "full" | "record" } or { words }. Null when all show.
+function reason(s, shown, full, extra, accents) {
+  const seen = words(shown), missing = wordTests([s.q]).filter((t) => !seen.some((w) => fits(t, w)));
+  const ask = [...wordTests([s.text || ""]), ...missing].filter((t, i, a) => a.findIndex((x) => x.key === t.key) === i);
+  if (!ask.length) return null;
+  const inExtra = extra && words(extra).some((w) => missing.some((t) => fits(t, w)));
+  if (inExtra) return { kind: "record", text: extra };
+  const text = full ? passage(full, ask, accents) : "";
+  return text ? { kind: "full", text } : missing.length ? { words: missing.map((t) => t.word) } : null;
+}
+
 // How well a title answers the search: 0 it is the title, 1 the title holds the phrase, 2 all the words, 3 less.
 function titleTier(title, q) {
   const want = padded(q);
@@ -85,9 +139,15 @@ export const personName = (label) => {
   return (m && m[2].trim().toLowerCase() === "publisher") || !name || /^anonymous$/i.test(name) ? null : name;
 };
 
+// ARC looks a name up as a phrase, so "Trollope, Anthony" also finds "Trollope, Anthony, 1815-1882". Leave out forms that
+// hold a shorter one.
+const searchForms = (forms) => {
+  const keys = forms.map((f) => ` ${f.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join(" ")} `);
+  return forms.filter((_, i) => !keys.some((k, j) => (j < i && k === keys[i]) || (k !== keys[i] && keys[i].includes(k))));
+};
+
 // Archives whose own name or description has every word of the search, best first. Archives that supply no records
 // come before the others: this is the only way they can appear among the results.
-const SMALL = new Set("the a an of and in on at to for by from with his her its or".split(" "));
 export function matchArchives(archives, text) {
   const terms = parseQuery(text).flatMap((t) => fold(t.phrase || t.word).replace(/'s?\b/g, "").split(/[^\p{L}\p{N}]+/u)).filter((w) => w && !SMALL.has(w))
     // "letters" also finds "Letter"; short words have to match whole, so "art" doesn't find "Arthur"
@@ -100,8 +160,11 @@ export function matchArchives(archives, text) {
   }).filter(Boolean).sort((x, y) => y.score - x.score || x.a.name.localeCompare(y.a.name)).map((x) => x.a);
 }
 
-export function createSources({ config, archives, rules, vocab, accents, loadJson, loadPagefind, loadFragment, copies: copyList = {}, fetchFn = fetch }) {
+export function createSources({ config, archives, rules, vocab, accents, loadJson, loadPagefind, loadFragment, copies: copyList = {}, names = [], fetchFn = fetch }) {
   const copies = new Map(Object.entries(copyList)); // record address -> its free copy elsewhere
+  // People whose names are written several ways in the catalog (data/names.json: the form shown, then the others).
+  const formsOf = new Map(names.map((g) => [g[0], g])), shownAs = new Map(names.flatMap((g) => g.map((n) => [n, g[0]])));
+  const person = (label) => { const n = personName(label); return n && (shownAs.get(n) || n); };
   const byCorpora = new Map(archives.filter((a) => a.corpora_id).map((a) => [a.corpora_id, a]));
   const byName = new Map(archives.map((a) => [a.name, a]));
   const linkLabel = (a) => LINK_LABELS[a?.health.links || "unknown"];
@@ -120,7 +183,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     if (s.q) set("q", s.q, { any });
     if (s.title) set("q_title", s.title);
     if (s.text) set("q_full_text_contents", s.text);
-    const people = (f.person || []).map((n) => `"${n.replace(/["\\]/g, " ")}"`);
+    const people = (f.person || []).flatMap((n) => searchForms(formsOf.get(n) || [n])).map((n) => `"${n.replace(/["\\]/g, " ")}"`);
     const by = [s.by && arcQuery(s.by, accents), people.length && `+${either(people)}`].filter(Boolean).join(" ");
     if (by) p.set("q_agents.label", by);
     const hide = hidesBroken(s) && except !== "links";
@@ -165,19 +228,26 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
         }
         else if (key === "access") add(counts, key, k === "1" ? "Open access" : "Subscription", n);
         else if (key === "decade") add(counts, key, `${parseInt(k, 10)}s`, n);
-        else if (key === "person") add(counts, key, personName(k), n);
+        else if (key === "person") add(counts, key, person(k), n);
         else add(counts, key, nameOf[key].get(k), n);
       }
     }
   }
-  const arcItem = (r) => {
-    const a = byCorpora.get(r.archive?.id);
+  // Four people are shown, and any others the search names.
+  const shownPeople = (people, s) => {
+    const tests = wordTests([s.by, s.q].filter(Boolean));
+    return [...people.slice(0, 4), ...people.slice(4).filter((p) => words(p).some((w) => tests.some((t) => fits(t, w)))).slice(0, 3)].join("; ");
+  };
+  const arcItem = (r, s) => {
+    const a = byCorpora.get(r.archive?.id), people = [...new Set((r.agents || []).map((x) => cleanAgent(x.label)))], // ARC lists some people twice
+      agents = shownPeople(people, s);
+    const types = (r.types || []).map((t) => nameOf.type.get(t.id) || clean(t.label)).join(", "), archiveName = clean(r.archive?.name || r.archive?.label);
     return {
+      people, found: reason(s, [r.title, agents, r.date_label, types, a?.name || archiveName].map(clean).join(" ; "), r.full_text_contents, "", accents),
       copy: copies.get(r.url || r.external_uri), id: r.id, title: clean(r.title) || "Untitled", url: rewriteUrl(r.url || r.external_uri, a?.handle || r.archive?.handle, rules),
-      agents: (r.agents || []).slice(0, 4).map((x) => cleanAgent(x.label)).join("; "),
+      agents,
       date: clean(r.date_label) || (r.years?.[0] ? String(r.years[0]) : ""), years: r.years || [],
-      archive: a || null, archiveName: clean(r.archive?.name || r.archive?.label),
-      types: (r.types || []).map((t) => nameOf.type.get(t.id) || clean(t.label)).join(", "), access: r.free_culture ? "open" : "subscription",
+      archive: a || null, archiveName, types, access: r.free_culture ? "open" : "subscription",
     };
   };
   async function searchArc(s) {
@@ -204,7 +274,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
         if (phrase) {
           const p = new URLSearchParams(params);
           p.set("q_title", [phrase, p.get("q_title")].filter(Boolean).join(" ")); p.set("page-size", PAGE);
-          side.push(arcFetch(p).then((d) => { lead = d.records.map(arcItem); }).catch(() => {}));
+          side.push(arcFetch(p).then((d) => { lead = d.records.map((r) => arcItem(r, s)); }).catch(() => {}));
         }
         for (const k of free) params.set(...AGG[k]);
         params.set("page-size", PAGE); params.set("page", 1);
@@ -223,7 +293,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     }
     const { params, counts, data, lead } = out;
     const seen = new Set(lead.map((x) => x.id));
-    const unseen = (records) => records.map(arcItem).filter((x) => !seen.has(x.id));
+    const unseen = (records) => records.map((r) => arcItem(r, s)).filter((x) => !seen.has(x.id));
     let page = 1;
     const pages = Math.ceil(data.meta.total / PAGE);
     return {
@@ -252,7 +322,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
       rows: h.rows.map(([arch, title, agents, date, first, last, url, genres, types, text, copy, free]) => {
         const src = h.archives[arch], a = byName.get(src.name), names = agents.map((i) => h.agents[i]);
         return {
-          archive: a, title, agents: names, date, first, last: last || first, url: src.prefix + url, copy, access: copy && !free ? "subscription" : "open",
+          archive: a, title, text, agents: names, date, first, last: last || first, url: src.prefix + url, copy, access: copy && !free ? "subscription" : "open",
           genres: genres.map((g) => h.genres[g]), types: types.map((t) => h.types[t]),
           hayTitle: padded(title), hayBy: padded(names.join(" ; ")), hay: padded([title, ...names, text, src.name].filter(Boolean).join(" ; ")),
         };
@@ -268,7 +338,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
       case "decade": { const out = []; if (r.first) for (let d = Math.floor(r.first / 10); d <= Math.floor(r.last / 10); d++) out.push(`${d * 10}s`); return out; }
       case "genre": return r.genres;
       case "type": return r.types;
-      case "person": return [...new Set(r.agents.map(personName).filter(Boolean))];
+      case "person": return [...new Set(r.agents.map(person).filter(Boolean))];
     }
     return [];
   };
@@ -299,8 +369,10 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     else if (s.q) { const t = new Map(hits.map((r) => [r, titleTier(r.title, s.q)])); hits.sort((a, b) => t.get(a) - t.get(b)); }
     return {
       total: hits.length, counts, fill: async () => false,
-      buffer: hits.map((r) => ({ title: r.title, url: r.url, copy: r.copy, agents: r.agents.slice(0, 4).join("; "), date: r.date, years: [r.first, r.last].filter(Boolean),
-        archive: r.archive, archiveName: r.archive.name, types: r.types.join(", "), access: r.access })),
+      buffer: hits.map((r) => ({ title: r.title, url: r.url, copy: r.copy, agents: shownPeople(r.agents, s), people: r.agents, date: r.date, years: [r.first, r.last].filter(Boolean),
+        archive: r.archive, archiveName: r.archive.name, types: r.types.join(", "), access: r.access,
+        // worked out when the page asks, since a search can have tens of thousands of hits
+        get found() { return reason(s, [r.title, shownPeople(r.agents, s), r.date, r.types.join(", "), r.archive.name].join(" ; "), "", r.text, accents); } })),
     };
   }
 
@@ -351,7 +423,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
         case "decade": return row[3].map((d) => `${d * 10}s`);
         case "genre": return row[4].map((g) => t.dict.genre[g]);
         case "type": return row[5].map((x) => t.dict.type[x]);
-        case "person": return (t.people.rows[i] || []).map((p) => t.people.names[p]);
+        case "person": return [...new Set((t.people.rows[i] || []).map((p) => person(t.people.names[p])))];
       }
       return [];
     };
@@ -378,9 +450,10 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     return {
       total: hits.length, counts, any: false, partial: true,
       async next() {
-        const batch = hits.slice(shown, shown + PAGE);
+        const batch = hits.slice(shown, shown + PAGE), first = !shown;
         shown += batch.length;
-        return (await Promise.all(batch.map((i) => loadFragment(t.ids[i])))).map(({ meta }) => ({
+        const records = await Promise.all(batch.map((i) => loadFragment(t.ids[i])));
+        return (first && phrase ? titlesAsTypedFirst(records, q, (x) => x.meta.title) : records).map(({ meta }) => ({
           title: meta.title, url: meta.link, agents: meta.agents, date: meta.date, years: [], archive: byName.get(meta.archive), archiveName: meta.archive, types: meta.types, access: meta.access,
         }));
       },
@@ -389,6 +462,10 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
 
   return {
     preload: () => loadHarvested().catch(() => {}),
+    // The form of a name the People filter shows, for addresses that hold another.
+    personShown: (n) => shownAs.get(n) || n,
+    // How many of ARC's records have a word, to tell a rare word from a misspelled one.
+    uses: async (word) => (await arcFetch(new URLSearchParams({ "t_federations.id": config.corpora.nines_federation_id, q: arcQuery(word, accents), "page-size": "0" }))).meta.total,
     async search(s) {
       const own = searchHarvested(s).catch(() => ({ total: 0, counts: {}, buffer: [], fill: async () => false, failed: true }));
       let arc;

@@ -15,7 +15,16 @@ export function unescapeHtml(s) {
   }
   return t;
 }
-export const clean = (s) => unescapeHtml(s).replace(/\s+/g, " ").trim();
+// A few records hold UTF-8 text that was read as Latin-1 or Windows-1252 ("BrontÃ«"). Undo that, but only when every such
+// run decodes cleanly, so a real "Ã" is left alone.
+const CP1252 = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ";
+export function fixMojibake(s) {
+  return s.replace(/[\u00c2-\u00f4][\u0080-\u00bf€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]+/g, (run) => {
+    const bytes = Uint8Array.from(run, (ch) => { const i = CP1252.indexOf(ch); return i >= 0 ? 0x80 + i : ch.charCodeAt(0); });
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return run; }
+  });
+}
+export const clean = (s) => fixMojibake(unescapeHtml(s)).replace(/\s+/g, " ").trim();
 export const plural = (n, word) => `${Number(n).toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 
 const ROLES = {
@@ -139,6 +148,13 @@ export function phraseQuery(query) {
 export function phraseFirst(items, phraseIds, idOf = (x) => x.id) {
   return [...items.filter((x) => phraseIds.has(idOf(x))), ...items.filter((x) => !phraseIds.has(idOf(x)))];
 }
+// Pagefind reduces words to their stems, so "lyrical ballads" also finds every "lyrical ballad" as a phrase. On the first
+// page of results, whose titles are loaded anyway, titles with the words exactly as typed move to the front, keeping order.
+const plainWords = (t) => ` ${String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+export function titlesAsTypedFirst(items, query, titleOf) {
+  const words = plainWords(query), typed = (x) => plainWords(titleOf(x)).includes(words);
+  return words.trim() ? [...items.filter(typed), ...items.filter((x) => !typed(x))] : items;
+}
 // Both searches, merged. The site runs them separately (see search.js) so the ordinary results can show at
 // once: a phrase of very common words ("letter to") takes Pagefind over a second.
 export async function rankedSearch(pf, query) {
@@ -146,5 +162,7 @@ export async function rankedSearch(pf, query) {
   if (!pq) return pf.search(String(query || "").trim());
   const [all, phrase] = await Promise.all([pf.search(String(query).trim()), pf.search(pq)]);
   const ids = new Set(phrase.results.map((r) => r.id));
-  return { ...all, results: phraseFirst(all.results, ids), phraseMatches: ids.size };
+  const results = phraseFirst(all.results, ids);
+  const first = await Promise.all(results.slice(0, 20).map(async (r) => ({ r, title: (await r.data()).meta.title })));
+  return { ...all, results: [...titlesAsTypedFirst(first, query, (x) => x.title).map((x) => x.r), ...results.slice(20)], phraseMatches: ids.size };
 }

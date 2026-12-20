@@ -79,6 +79,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem
 .result h3 a { color: var(--ink); text-decoration: none; }
 .result h3 a:hover { color: var(--accent); text-decoration: underline; }
 .result p { margin: 0.15rem 0; }
+.suggest { margin: 0 0 0.75rem; font-size: 1.05rem; }
+.suggest:empty { margin: 0; }
+.suggest a { font-weight: 600; }
+mark { background: var(--accent-soft); color: inherit; border-radius: 2px; padding: 0 0.1em; }
+.why { overflow-wrap: anywhere; }
+.cite { margin-top: 0.15rem; font-size: 0.85rem; }
+.cite summary { color: var(--accent); cursor: pointer; width: fit-content; padding: 0.15rem 0; }
+.cite p { overflow-wrap: anywhere; }
 .free-copy { margin: 0.25rem 0 0.1rem; }
 .free-copy a { font-weight: 600; }
 .agents { font-family: var(--serif); font-style: italic; }

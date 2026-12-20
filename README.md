@@ -10,7 +10,7 @@ Humanities Research (CoDHR), used with their permission.
 
 | Part | How it works |
 |---|---|
-| **Search** | One box, one list of results and one set of filters for every archive that has records: ARC's, plus projects outside ARC whose open data is harvested (At the Circulating Library and Digital Victorian Periodical Poetry). The engine is `src/assets/sources.js`; the page around it is `src/assets/search.js`. It asks ARC's Corpora API live (the API allows cross-site requests) and searches the harvested records, `data/harvested.json`, in the browser, then merges the two with title matches first. Every word must match; quotes make a phrase; `word*` matches beginnings. If no record has every word, it shows records with any of them and says so. |
+| **Search** | One box, one list of results and one set of filters for every archive that has records: ARC's, plus projects outside ARC whose open data is harvested (At the Circulating Library and Digital Victorian Periodical Poetry). The engine is `src/assets/sources.js`; the page around it is `src/assets/search.js`. It asks ARC's Corpora API live (the API allows cross-site requests) and searches the harvested records, `data/harvested.json`, in the browser, then merges the two with title matches first. Every word must match; quotes make a phrase; `word*` matches beginnings. If no record has every word, it shows records with any of them and says so. `author:` and `title:` in the box search those fields. The search's words are marked in each result; a word that doesn't show comes with a short passage from the record's full text, or a note. A search that finds fewer than 20 records gets a "did you mean" (`src/assets/spell.js`) when the catalog uses a similar word far more often and the corrected search finds more. Each result can be cited (text, RIS, BibTeX) and carries tags Zotero can read: `src/assets/cite.js`. |
 | **Matching archives** | Up to three archives whose own name or description has every word of the search, shown above the records with a "show all" button (`matchArchives` in `sources.js`). Archives that supply no records come first, since they can't appear any other way. |
 | **More options** | Title, person, full text, years, genre, type, archive and open access, under the search box. Genre, type, archive and open access are the same settings as the filters beside the results. The genre and type menus come from `data/arc-vocab.json`, fetched from ARC at build time with its misspelled and differently capitalized variants merged (the last good copy is kept in `cache/arc-vocab.json`). |
 | **Fallback** | If ARC can't be reached, the site's own [Pagefind](https://pagefind.app/) index of the core archives (about 143k records) answers instead, with a note that the results are partial. Filter counts then come from `data/facets.json` and `data/people.json`. |
@@ -96,6 +96,11 @@ harvest:
   license_url: https://creativecommons.org/licenses/by/4.0/
   credit: Troy J. Bassett, At the Circulating Library, a Database of Victorian Fiction, 1837–1901
 ```
+
+`npm run names` finds people whose names are written several ways in the catalog ("H. Rider Haggard", "Haggard, H. Rider,
+1856-1925") and writes `data/names.json`, so the People filter lists and searches them as one. It joins names only when they
+are unlikely to belong to different people; `data/names-by-hand.yaml` adds the ones it can't work out. It also
+writes `data/known-names.json`, the names suggested in the Person box. Run it after new sources are added. It needs a build in `dist/`.
 
 `npm run harvest` fetches any source not yet in `cache/records/` (`--refresh` refetches all of them; naming a
 handle refetches just that one) and logs the data version in `cache/harvest.json`. The build then adds it
@@ -193,9 +198,12 @@ npm run test:search
 runs them against the built index in Node (no browser needed) and prints each search's result count, where the
 expected record ranked and how long it took. Checks marked `known: true` are problems already recorded: they are reported but
 don't fail the run. (The first two, *Lyrical Ballads* ranking 6th for "lyrical ballads" and the pseudonym "ross
-neil" ranking 38th, were fixed by ranking phrase matches first.) The checks use the same ranking as the site. Add a check before
+neil" ranking 38th, were fixed by ranking phrase matches first, and on the first page titles with the words exactly as typed.) The checks use the same ranking as the site. Add a check before
 changing how results are ranked, and remove `known` once a fix makes it pass. The deploy workflow runs the same
 checks and puts the table on the run's summary page; a failure marks the run but doesn't stop the deploy.
+
+`npm run test:units` checks the parts of the search page that need neither an index nor a connection: citations, marked words and
+`author:`/`title:` in the search box.
 
 These checks cover the fallback index. The main search has its own, which need a build in `dist/` and a connection to ARC:
 

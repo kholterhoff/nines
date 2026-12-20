@@ -12,7 +12,7 @@ const json = async (p) => JSON.parse(fs.readFileSync(path.join(dist, p), "utf8")
 const { createSources, matchArchives } = await import(pathToFileURL(path.join(dist, "sources.js")).href);
 const opts = {
   config: await json("data/config.json"), archives: await json("data/archives.json"), rules: await json("data/rewrites.json"),
-  vocab: await json("data/arc-vocab.json"), accents: await json("data/accents.json"), copies: await json("data/copies.json"), loadJson: json,
+  vocab: await json("data/arc-vocab.json"), accents: await json("data/accents.json"), copies: await json("data/copies.json"), names: await json("data/names.json"), loadJson: json,
 };
 const S = createSources(opts);
 const ask = (o) => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", filters: {}, ...o });
@@ -72,9 +72,15 @@ const checks = [
   ["decade filter", { q: "swinburne", filters: { decade: ["1860s"] } }, (r) => r.items.every((x) => x.years.some((y) => y >= 1860 && y < 1870)) && r.counts.decade["1870s"] > 0],
   ["genre filter, both sources", { q: "love", filters: { genre: ["Fiction"] } }, (r) => r.total > 100 && r.counts.archive[ATCL] > 0],
   ["person filter", { q: "goblin", filters: { person: ["Rossetti, Dante Gabriel"] } }, (r) => r.total > 0 && r.items.every((x) => /rossetti/i.test(x.agents))],
+  ["one entry for a name written several ways", { q: "haggard" }, (r) => { const n = Object.keys(r.counts.person).filter((x) => /^Haggard, H\. Rider|^H\. Rider Haggard/.test(x)); return n.length === 1 && n[0] === "Haggard, H. Rider, 1856-1925"; }],
+  ["and choosing it finds every form", { filters: { person: ["Haggard, H. Rider, 1856-1925"] } }, (r) => r.total > 1500 && r.counts.archive["Visual Haggard"] > 0 && r.items.every((x) => /Haggard, H\. Rider|H\. Rider Haggard/.test((x.people || [x.agents]).join(";")))],
+  ["different people with one name stay apart", { q: "dumas", broken: "show" }, (r) => Object.keys(r.counts.person).filter((x) => /^Dumas, Alexandre/.test(x)).length > 1],
+  ["a misspelling is far rarer than the right spelling, a rare word is not", { q: "wuthering heights" }, async () => { const [bad, good, rare, common] = await Promise.all(["tenyson", "tennyson", "wuthering", "gathering"].map(S.uses)); return good > bad * 10 && common < rare * 10; }],
   ["archive counts add up to the total", { q: "swinburne" }, (r) => Math.abs(sum(r.counts.archive) - r.total) <= r.total * 0.01],
   ["a filter count matches what the filter gives", { q: "swinburne" }, async (r) => (await S.search(ask({ q: "swinburne", filters: { genre: ["Poetry"] } }))).total === r.counts.genre.Poetry],
   ["no record has every word: any word, and it says so", { q: "xyzzyq swinburne" }, (r) => r.any && r.total > 100],
+  ["a word found only in the full text comes with the passage", { q: "omnibus umbrella" }, (r) => r.total > 5 && r.items.some((x) => x.found?.kind === "full" && /omnibus|umbrella/i.test(x.found.text) && x.found.text.length < 400)],
+  ["a pseudonym is shown where the author's real name is listed", { q: "ross neil cleve" }, (r) => r.items.some((x) => /Harwood/.test(x.agents) && /Ross Neil \(pseudonym\)/.test(x.found?.text))],
   ["nothing at all", { q: "xyzzyqq" }, (r) => r.total === 0],
   ["second page continues without repeats", { q: "keats" }, async (r) => { const two = [...(await r.next()), ...(await r.next())], all = [...r.items, ...two].map((x) => x.id).filter(Boolean); return two.length === 40 && new Set(all).size === all.length; }],
   ["punctuation is harmless", { q: "what? (is) +this: \"" }, (r) => r.total > 0],
@@ -117,6 +123,7 @@ const down = createSources({
 });
 await run(down, [
   ["ARC down: goblin market", { q: "goblin market" }, (r) => r.partial && titles(r).some((t) => t.includes("goblin market"))],
+  ["ARC down: lyrical ballads, the edition before single ballads", { q: "lyrical ballads" }, (r) => r.partial && titles(r, 3).some((t) => t.startsWith("lyrical ballads: an electronic"))],
   ["ARC down: mostly broken links are left out, and counted", { q: "canto" }, async (r) => { const all = await down.search(ask({ q: "canto", broken: "show" })); return r.partial && sum(r.counts.hidden) > 0 && all.total === r.total + sum(r.counts.hidden); }],
   ["ARC down: filters and counts", { q: "love", filters: { decade: ["1860s"] } }, (r) => r.partial && r.total > 0 && r.counts.decade["1870s"] > 0],
 ]);
