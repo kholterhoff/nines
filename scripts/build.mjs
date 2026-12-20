@@ -224,7 +224,10 @@ const harvested = archives.filter((a) => a.core && a.harvest && perArchive[a.fil
   a.harvest.version = harvestManifest[a.handle]?.version || null;
   return { file: a.file, short: a.name.split(":")[0], credit: a.harvest.credit, license: a.harvest.license, license_url: a.harvest.license_url, version: a.harvest.version };
 });
+const hash = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 10);
 const ctx = {
+  // Goes after a file's address (?v=), so that a browser never uses an old copy of it with a new page.
+  version: (f) => hash(path.join(ROOT, "src", "assets", f)),
   site: { ...config.site, tagline: config.site.tagline.replace("{archives}", lean.length) }, base, archives: lean, indexed, harvested,
   coreCount: archives.filter((a) => a.core).length,
   arcCount: archives.filter((a) => a.corpora_archive_id).length,
@@ -239,7 +242,7 @@ write("404.html", T.notFoundPage(ctx));
 for (const f of fs.readdirSync(path.join(ROOT, "src", "assets"))) fs.copyFileSync(path.join(ROOT, "src", "assets", f), path.join(DIST, f));
 fs.copyFileSync(path.join(ROOT, "src", "shared.mjs"), path.join(DIST, "shared.mjs"));
 // The search page comes last: it names the version of every file it loads.
-const fingerprint = (f) => createHash("sha256").update(fs.readFileSync(path.join(DIST, f))).digest("hex").slice(0, 10);
+const fingerprint = (f) => hash(path.join(DIST, f));
 const loaded = ["search.js", "sources.js", "shared.mjs", "pack.js", "cite.js", "spell.js", ...fs.readdirSync(path.join(DIST, "data")).filter((f) => f.endsWith(".json")).map((f) => `data/${f}`)];
 ctx.load = {
   files: Object.fromEntries(loaded.map((f) => [f, fingerprint(f)])), arc: config.corpora.host,

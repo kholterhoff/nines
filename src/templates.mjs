@@ -17,7 +17,7 @@ function layout(ctx, { title, body, active, scripts = [], head = "" }) {
 <meta name="theme-color" content="#3a160a" media="(prefers-color-scheme: dark)">
 <title>${esc(title ? `${title} · ${ctx.site.title}` : `${ctx.site.title}: ${ctx.site.subtitle}`)}</title>
 <meta name="description" content="${esc(ctx.site.tagline)}">
-<link rel="stylesheet" href="${b}style.css">
+<link rel="stylesheet" href="${b}style.css?v=${ctx.version("style.css")}">
 ${head}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -186,7 +186,7 @@ ${group("search", "Where do I search it?")}
 <ul class="archive-list" id="archive-list">
 ${rows}
 </ul>`;
-  return layout(ctx, { title: "Archives", body, active: "Archives", scripts: ["directory.js"] });
+  return layout(ctx, { title: "Archives", body, active: "Archives", scripts: [`directory.js?v=${ctx.version("directory.js")}`] });
 }
 
 export function archivePage(ctx, a, indexedCount) {
