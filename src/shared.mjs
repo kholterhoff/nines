@@ -167,32 +167,32 @@ export async function rankedSearch(pf, query) {
   return { ...all, results: [...titlesAsTypedFirst(first, query, (x) => x.title).map((x) => x.r), ...results.slice(20)], phraseMatches: ids.size };
 }
 
-// The labels on each archive: whether it is free, whether its links work, and where it is searched. `tone` is the colour:
-// good (green), limited (amber), bad (red) or plain. `about` is the explanation in the key.
+// The labels on each archive: whether it is free, what is wrong with its links if anything, and where it is searched.
+// `tone` is the colour: good (green), limited (amber), bad (red) or plain. A `note` is marked by an asterisk.
 export const LABELS = {
   access: {
-    free: { text: "Free to read", tone: "good", icon: "unlock", about: "All its records are open to everyone." },
-    part: { text: "Partly free", tone: "limited", icon: "lock", about: "Some records are open; the rest need a subscription." },
-    subscription: { text: "Subscription", tone: "limited", icon: "lock", about: "You need to log in to read it, often through a library." },
+    free: { text: "Free to read", tone: "good", icon: "unlock" },
+    part: { text: "Partly free", tone: "limited", icon: "lock" },
+    subscription: { text: "Subscription", tone: "limited", icon: "lock" },
   },
   links: {
-    good: { text: LINK_LABELS.good, tone: "good", icon: "check", about: "Most links tested lead to the record." },
-    mixed: { text: LINK_LABELS.mixed, tone: "limited", icon: "warn", about: "Some links tested lead to the record, but many don't." },
-    unverified: { text: LINK_LABELS.unverified, tone: "limited", icon: "warn", about: "Most links couldn't be checked." },
-    broken: { text: LINK_LABELS.broken, tone: "bad", icon: "cross", about: "At least half the links tested no longer work." },
-    site_down: { text: LINK_LABELS.site_down, tone: "bad", icon: "cross", about: "Its website didn't answer when last checked." },
-    unknown: { text: LINK_LABELS.unknown, tone: "plain", icon: "warn", about: "Its links haven't been tested." },
+    offline: { text: "Site offline", tone: "bad", icon: "cross" },
+    broken: { text: "Record links broken", tone: "bad", icon: "cross",
+      note: "This archive’s site is online, but most of NINES’s links to its individual items are out of date. To find an item, search on the archive’s own site." },
   },
   search: {
-    here: { text: "Searchable on NINES", tone: "plain", icon: "search", about: "Its records appear in NINES search results." },
-    there: { text: "Searchable on its own site", tone: "plain", icon: "search", about: "You search it there; NINES links to it." },
+    here: { text: "Searchable on NINES", tone: "plain", icon: "search" },
+    there: { text: "Searchable on its own site", tone: "plain", icon: "search" },
   },
 };
-// Which label of each kind an archive has; access is null when nobody has recorded it, and links
-// when they stop at a login (the access label says that already) or there are none to test (a site that is merely online gets no label: it would suggest that the others are not). Takes the browser's short form
-// of an archive (data/archives.json).
-export const archiveLabels = (a) => ({
-  access: a.open_access_pct === 100 || (a.open_access_pct == null && a.core) ? "free" : a.open_access_pct == null ? null : a.open_access_pct > 0 ? "part" : "subscription",
-  links: LABELS.links[a.health.links] ? a.health.links : null,
-  search: a.corpora_id || a.core ? "here" : "there",
-});
+// Which label of each kind an archive has. Access is null when nobody has recorded it; links are mentioned only when most are
+// broken, which is either because the whole site is gone (perhaps with a copy at the Internet Archive) or because its
+// items have moved. Takes the browser's short form of an archive (data/archives.json).
+export const archiveLabels = (a) => {
+  const { links, homepage } = a.health, gone = ["unreachable", "error"].includes(homepage) || isArchivedCopy(a.homepage);
+  return {
+    access: a.open_access_pct === 100 || (a.open_access_pct == null && a.core) ? "free" : a.open_access_pct == null ? null : a.open_access_pct > 0 ? "part" : "subscription",
+    links: links === "site_down" || (links === "broken" && gone) ? "offline" : links === "broken" ? "broken" : null,
+    search: a.corpora_id || a.core ? "here" : "there",
+  };
+};

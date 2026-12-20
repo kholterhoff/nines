@@ -123,23 +123,15 @@ button.link { font: inherit; font-size: 0.85rem; background: none; border: 0; co
 .labels { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.82rem; }
 .labels li { display: inline-flex; align-items: center; gap: 0.35rem; }
 
-/* The key above the archives: each label can be pressed, and looks it */
-.key { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.7rem 1.1rem; margin-bottom: 1.25rem; }
-.key > summary { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; cursor: pointer; }
-.key-note { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0; }
-.key-note span { font-weight: 600; }
-.key-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.5rem 2rem; }
-@media (min-width: 900px) { .key-groups { grid-template-columns: 1fr 1.8fr 1.2fr; } .key-groups .key-group:nth-child(2) ul { columns: 2; column-gap: 2rem; } }
-.key-group h3 { font-size: 1rem; margin: 0.5rem 0; }
-.key-group ul { list-style: none; margin: 0; padding: 0; }
-.key-group li { margin-bottom: 0.55rem; break-inside: avoid; }
-.key-group li p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
-.key-label { font: inherit; white-space: nowrap; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; min-height: 28px; cursor: pointer;
-  border: 1px solid var(--muted); border-radius: 999px; background: var(--paper); color: var(--ink); }
-.key-label:hover { border-color: var(--accent); background: var(--accent-soft); }
-.key-label[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.key-label[aria-pressed="true"] * { color: inherit; }
-@media (prefers-color-scheme: dark) { .key-label[aria-pressed="true"] { color: var(--paper); } }
+/* A label with an asterisk, and the note it opens. The pointer stays as it is on the rest of the card. */
+.labels { position: relative; pointer-events: none; }
+.has-note { pointer-events: auto; }
+.has-note button { font: inherit; color: inherit; background: none; border: 0; padding: 0; display: inline-flex; align-items: center; gap: 0.35rem; cursor: default; }
+.archive-card .has-note button { cursor: pointer; }
+.note { display: none; position: absolute; left: 0; bottom: 100%; max-width: min(100%, 24rem); z-index: 5; background: var(--ink); color: var(--paper);
+  border-radius: 4px; padding: 0.5rem 0.7rem; line-height: 1.4; }
+.has-note:hover .note, .has-note:focus-within .note { display: block; }
+.notes-off .has-note .note { display: none; }
 
 /* launcher */
 .launcher { list-style: none; padding: 0; columns: 2 320px; column-gap: 2rem; }

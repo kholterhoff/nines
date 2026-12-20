@@ -113,8 +113,6 @@ ${modules.map((f) => `<link rel="modulepreload" href="${v(f)}">`).join("\n")}
 
 // Small pictures beside the labels, drawn once per page and reused.
 const ICONS = {
-  check: '<circle cx="8" cy="8" r="6.5"/><path d="m5 8.2 2.1 2.1L11 6"/>',
-  warn: '<path d="M8 1.8 14.6 13.6H1.4Z"/><path d="M8 6.2v3.4M8 11.4v.4"/>',
   cross: '<circle cx="8" cy="8" r="6.5"/><path d="m5.7 5.7 4.6 4.6m0-4.6-4.6 4.6"/>',
   lock: '<rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.2 7V4.8a2.8 2.8 0 0 1 5.6 0V7"/>',
   unlock: '<rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.2 7V4.3a2.8 2.8 0 0 1 5.4-1"/>',
@@ -122,28 +120,28 @@ const ICONS = {
 };
 const iconSheet = () => `<svg class="icon-sheet" aria-hidden="true">${Object.entries(ICONS).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 16 16">${d}</symbol>`).join("")}</svg>`;
 const icon = (l) => `<svg class="icon tone-${l.tone}" aria-hidden="true"><use href="#i-${l.icon}"/></svg>`;
-// The facts about an archive, always in the same order. The key on the Archives page explains them.
+// The facts about an archive, always in the same order.
 const labelList = (a) => {
   const mine = archiveLabels(a);
   return `<ul class="labels">${Object.entries(mine).filter(([, v]) => v).map(([kind, v]) => {
     const l = LABELS[kind][v];
-    return `<li>${icon(l)}${esc(l.text)}</li>`;
+    const id = `note-${kind}-${esc(a.file)}`;
+    return l.note ? `<li class="has-note"><button type="button" aria-describedby="${id}">${icon(l)}<span>${esc(l.text)}<span aria-hidden="true">*</span></span></button><span class="note" role="tooltip" id="${id}">${esc(l.note)}</span></li>`
+      : `<li>${icon(l)}${esc(l.text)}</li>`;
   }).join("")}</ul>`;
 };
 // "Visit eapoe.org": the project's own site.
 const siteLink = (a) => {
-  const copy = /^https?:\/\/web\.archive\.org\//.test(a.homepage), gone = ["unreachable", "error"].includes(a.health.homepage) && !copy;
+  const copy = /^https?:\/\/web\.archive\.org\//.test(a.homepage), gone = ["unreachable", "error"].includes(a.health.homepage) && !copy && !archiveLabels(a).links;
   const text = copy ? "Visit the Internet Archive’s copy" : `Visit ${new URL(a.homepage).hostname.replace(/^www\./, "")}`;
   return `<p class="visit"><a class="ext" href="${esc(a.homepage)}" aria-label="${esc(`${text}: ${a.name}`)}">${esc(text)}</a>${gone ? ' <span class="small">Not responding when last checked</span>' : ""}</p>`;
 };
 
 export function directoryPage(ctx) {
   const cats = [...new Set(ctx.archives.map((a) => a.category))].sort();
-  const counts = { access: {}, links: {}, search: {} };
-  for (const a of ctx.archives) for (const [kind, v] of Object.entries(archiveLabels(a))) if (v) counts[kind][v] = (counts[kind][v] || 0) + 1;
   const rows = ctx.archives
     .map((a) => { const mine = archiveLabels(a); return `<li class="archive-card" data-name="${esc(`${a.name} ${a.description || ""}`.toLowerCase())}" data-category="${esc(a.category)}"
-      data-access="${mine.access || ""}" data-links="${mine.links || ""}" data-search="${mine.search}">
+      data-access="${mine.access || ""}">
   <h2><a href="${ctx.base}archives/${esc(a.file)}/">${esc(a.name)}</a></h2>
   ${a.homepage ? siteLink(a) : ""}
   <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${[...new Set(a.years)].join("–")}` : ""}${a.records != null ? ` · ${fmt(a.records)} ${a.records === 1 ? "record" : "records"}` : ""}</p>
@@ -151,42 +149,23 @@ export function directoryPage(ctx) {
   ${labelList(a)}
 </li>`; })
     .join("\n");
-  // Only the labels in use are listed, so the key always matches the cards.
-  const group = (kind, title) => `<div class="key-group" role="group" aria-label="${esc(title)}">
-    <h3>${esc(title)}</h3>
-    <ul>${Object.entries(LABELS[kind]).filter(([v]) => counts[kind][v]).map(([v, l]) => `<li><button type="button" class="key-label" data-kind="${kind}" data-value="${v}" aria-pressed="false" aria-describedby="key-${kind}-${v}">${icon(l)}${esc(l.text)} <span class="n">${counts[kind][v]}</span></button>
-      <p id="key-${kind}-${v}">${esc(l.about)}</p></li>`).join("\n")}</ul>
-  </div>`;
-  const unrecorded = ctx.archives.length - Object.values(counts.access).reduce((x, y) => x + y, 0);
-  const locked = ctx.archives.filter((a) => a.health.links === "subscription").length;
   const body = `
 ${iconSheet()}
 <section class="page-head">
   <h1>Archives</h1>
   <p>${ctx.archives.length} archives. ${ctx.searchable} can be searched together <a href="${ctx.base}">here on NINES</a>; the other ${ctx.archives.length - ctx.searchable} are searched on their own sites.</p>
 </section>
-<details class="key" id="key" open>
-  <summary>What the labels mean</summary>
-  <p class="key-note">Choose a label to show only those archives. <span class="tone-good">Green</span> means open or working, <span class="tone-limited">amber</span> means
-  limited, and <span class="tone-bad">red</span> means mostly broken.</p>
-  <div class="key-groups">
-${group("access", "Can I read it?")}
-${group("links", "Do its links work?")}
-${group("search", "Where do I search it?")}
-  </div>
-  ${unrecorded ? `<p class="key-note">${unrecorded} archives have neither a reading nor a links label. They share no records with NINES, so neither has been checked.</p>` : ""}
-  ${locked ? `<p class="key-note">${locked} more have no links label because the links tested stopped at a login page.</p>` : ""}
-</details>
 <form class="filters" id="dir-filters">
   <input type="search" id="dir-q" placeholder="Filter by name or subject" aria-label="Filter archives by name or description">
   <select id="dir-cat" aria-label="Category"><option value="">All categories</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
+  <select id="dir-access" aria-label="Access"><option value="">Free and subscription</option>${Object.entries(LABELS.access).map(([v, l]) => `<option value="${v}">${esc(l.text)}</option>`).join("")}</select>
   <span id="dir-count" aria-live="polite"></span>
   <button type="button" class="link" id="dir-clear" hidden>Clear filters</button>
 </form>
 <ul class="archive-list" id="archive-list">
 ${rows}
 </ul>`;
-  return layout(ctx, { title: "Archives", body, active: "Archives", scripts: [`directory.js?v=${ctx.version("directory.js")}`] });
+  return layout(ctx, { title: "Archives", body, active: "Archives", scripts: ["directory.js", "notes.js"].map((f) => `${f}?v=${ctx.version(f)}`) });
 }
 
 export function archivePage(ctx, a, indexedCount) {
@@ -250,7 +229,7 @@ ${iconSheet()}
     <p class="small">Details come from <code>data/archives/${esc(a.file)}.yaml</code>.</p>
   </aside>
 </div>`;
-  return layout(ctx, { title: a.name, body, active: "Archives" });
+  return layout(ctx, { title: a.name, body, active: "Archives", scripts: body.includes("has-note") ? [`notes.js?v=${ctx.version("notes.js")}`] : [] });
 }
 
 export function aboutPage(ctx) {
