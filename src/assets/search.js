@@ -99,7 +99,7 @@ function copyLinks(record) {
   const { url, archive } = record, copy = copyPlace(record.copy), found = copy ? [] : copySearches(record);
   const other = [archive.archived_copies && `<a href="${esc(waybackUrl(url))}">Archived copy</a> (if one was saved)`, `<a href="${esc(url)}">Original link</a> (probably broken)`];
   // The title stays unlinked: this is the same work, but not the scan the collection holds, and the reader is told so.
-  return `${copy ? `<p class="free-copy"><a href="${esc(copy.url)}">Free copy at the ${esc(copy.name)}</a> (a different scan, not the one in this collection)</p>` : ""}
+  return `${copy ? `<p class="free-copy"><a href="${esc(copy.url)}">Free copy at the ${esc(copy.name)}</a> (a different scan, not the one in this collection${archive.copy_note ? `; ${esc(archive.copy_note)}` : ""})</p>` : ""}
   <p class="small">${[found.length && `Find a copy: ${found.map(([name, u]) => `<a href="${esc(u)}">${name}</a>`).join(", ")}`, ...other].filter(Boolean).join(" · ")}</p>`;
 }
 function resultItem(record) {

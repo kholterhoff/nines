@@ -30,5 +30,5 @@ health:
     generic_page: 0
     unverified: 0
     dead: 100
-  note: The old site does not answer, and no new address was found
+  note: The old site does not answer, and no new address was found. For 169 of its records, search results link to a free copy elsewhere
 include: true

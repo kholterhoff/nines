@@ -143,7 +143,9 @@ title still isn't a link; a line under it reads "Free copy at the Internet Archi
 collection)", so nobody takes the copy for the original. These records appear in ordinary searches while the rest of their
 archive stays hidden. List a copy only when title, year and any named author agree and the scan's opening pages show the
 same work: reprints, replies and other editions often have nearly the same title. `copy` is `ia:` or `wc:` plus the
-item's code at the Internet Archive or the Wellcome Collection.
+item's code at the Internet Archive or the Wellcome Collection. Eighteenth Century Journals gives the years a journal ran,
+not the year of the printing it holds, so its copies are matched by title and volume and `copy_note` in its archive file adds
+"it may be a different printing" to the line.
 
 A few ARC records don't say which archive they belong to (1,364 Visual Haggard illustrations). `corpora.unattached` in
 `data/config.yaml` says how to find them; `npm run fetch` files them under their archive and the search page reads them

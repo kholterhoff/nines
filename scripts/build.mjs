@@ -40,7 +40,7 @@ const lean = archives.map((a) => ({
   file: a.file, name: a.name, handle: a.handle, corpora_id: a.corpora_archive_id, category: a.category,
   collection: a.collection, description: a.description || null, homepage: a.homepage, search_url: a.search_url, core: a.core,
   records: a.stats?.records_in_arc ?? (a.harvest ? harvestManifest[a.handle]?.records ?? null : null), years: a.stats?.years ?? null, open_access_pct: a.stats?.open_access_pct ?? null,
-  health: a.health_summary, archived_copies: a.archived_copies || undefined,
+  health: a.health_summary, archived_copies: a.archived_copies || undefined, copy_note: a.copy_note || undefined,
 }));
 fs.writeFileSync(path.join(DIST, "data", "archives.json"), JSON.stringify(lean));
 // Genre and type menus for the ARC advanced search; the last good copy is kept in cache/ for offline builds.
