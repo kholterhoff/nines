@@ -24,6 +24,7 @@ data/
   config.yaml          site settings, Corpora endpoint, which archives form the core index
   archives/*.yaml      one file per archive: the curated directory (edit these by hand or by pull request)
   rewrites.yaml        URL rules that repair links for archives that moved
+  copies/*.json        free copies found elsewhere for records of archives that can't be repaired
 scripts/
   fetch-records.mjs    downloads core records from Corpora into cache/records/ (works around the API's 10k-hit cap)
   harvest.mjs          downloads open data from projects outside ARC into cache/records/ (adapters in harvesters/)
@@ -135,6 +136,14 @@ those archives; the results say how many records were left out. When shown, thei
 searches for a copy (WorldCat, HathiTrust, Google Books) and the original link. Add `archived_copies: true` to an archive
 file to offer an Internet Archive link too; do that only after finding that most of a sample of its records were saved.
 Once a rule fixes an archive's links, run the link checker on it: the new label brings its records back.
+
+When a collection can't be repaired but the works in it are old enough to have been scanned elsewhere, a list in
+`data/copies/` (named after the archive file, e.g. `AM_Poverty.json`) can give a free copy for single records. The record's
+title still isn't a link; a line under it reads "Free copy at the Internet Archive (a different scan, not the one in this
+collection)", so nobody takes the copy for the original. These records appear in ordinary searches while the rest of their
+archive stays hidden. List a copy only when title, year and any named author agree and the scan's opening pages show the
+same work: reprints, replies and other editions often have nearly the same title. `copy` is `ia:` or `wc:` plus the
+item's code at the Internet Archive or the Wellcome Collection.
 
 A few ARC records don't say which archive they belong to (1,364 Visual Haggard illustrations). `corpora.unattached` in
 `data/config.yaml` says how to find them; `npm run fetch` files them under their archive and the search page reads them

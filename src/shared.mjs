@@ -81,6 +81,17 @@ function applyRules(url, handle, rules) {
 export const rewriteUrl = (url, handle, rules) => (url ? applyRules(url, handle, rules).url : url);
 export const isLostLink = (url, handle, rules) => !!url && !!applyRules(url, handle, rules).lost;
 
+// Free copies of works whose own link doesn't open (data/copies/*.json): where each is kept, by the short code in its address there.
+export const COPY_SITES = {
+  ia: { name: "Internet Archive", url: "https://archive.org/details/" },
+  wc: { name: "Wellcome Collection", url: "https://wellcomecollection.org/works/" },
+};
+// "ia:ourunemployedatt00hill" -> { name: "Internet Archive", url: "https://archive.org/details/ourunemployedatt00hill" }
+export function copyPlace(copy) {
+  const [, site, id] = String(copy || "").match(/^(\w+):(.+)$/) || [];
+  return COPY_SITES[site] ? { name: COPY_SITES[site].name, url: COPY_SITES[site].url + encodeURIComponent(id) } : null;
+}
+
 export const isTitleSearch = (url) => /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:MediaSearch\?/.test(url || "");
 export const isArchivedCopy = (url) => /^https:\/\/web\.archive\.org\//.test(url || "");
 export const waybackUrl = (url) => `https://web.archive.org/web/2016/${url}`;

@@ -5,19 +5,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, loadRewrites } from "./lib.mjs";
-import { isLostLink } from "../src/shared.mjs";
+import { isLostLink, copyPlace } from "../src/shared.mjs";
 
 const dist = path.join(ROOT, "dist");
 const json = async (p) => JSON.parse(fs.readFileSync(path.join(dist, p), "utf8"));
 const { createSources, matchArchives } = await import(pathToFileURL(path.join(dist, "sources.js")).href);
 const opts = {
   config: await json("data/config.json"), archives: await json("data/archives.json"), rules: await json("data/rewrites.json"),
-  vocab: await json("data/arc-vocab.json"), accents: await json("data/accents.json"), loadJson: json,
+  vocab: await json("data/arc-vocab.json"), accents: await json("data/accents.json"), copies: await json("data/copies.json"), loadJson: json,
 };
 const S = createSources(opts);
 const ask = (o) => ({ q: "", title: "", by: "", text: "", from: "", to: "", sort: "", filters: {}, ...o });
 const ATCL = "At the Circulating Library: A Database of Victorian Fiction, 1837–1901";
 const DVPP = "Digital Victorian Periodical Poetry";
+const POVERTY = "Poverty, Philanthropy and Social Conditions in Victorian Britain";
 const RULES = loadRewrites();
 const lost = (x) => isLostLink(x.url, x.archive.handle, RULES);
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
@@ -51,6 +52,8 @@ const checks = [
   ["Irish and Scottish women poets go through the publisher's link service", { q: "song", filters: { archive: ["Irish Women Poets of the Romantic Period", "Scottish Women Poets of the Romantic Period"] } }, (r) => r.total > 20 && r.items.every((x) => /^https:\/\/www\.aspresolver\.com\/aspresolver\.asp\?(IWRP|SWRP);\d+$/.test(x.url))],
   ["Caribbean Literature: poems keep their links, dictionary entries are lost", { q: "soccer", filters: { archive: ["Caribbean Literature"] } }, async (r) => { const s = await S.search(ask({ title: "danse chabine", filters: { archive: ["Caribbean Literature"] } })), poems = await s.next(); return r.items.some(lost) && poems.length > 0 && poems.every((x) => !lost(x)); }],
   ["Virginia's Victorian series opens on the press's new site", { filters: { archive: ["Victorian Literature and Culture Series, U of Virginia Press"] } }, (r) => r.total === 50 && r.items.every((x) => !lost(x) && /upress\.virginia\.edu\/(title\/\d+|series\/vlcs)\/$|books\.google/.test(x.url))],
+  ["Poverty collection: a record with a free copy shows in an ordinary search, its neighbours stay hidden", { q: "our unemployed attempt occupation distressed labourers" }, async (r) => { const mine = (x) => x.archiveName === POVERTY, all = await S.search(ask({ q: "our unemployed attempt occupation distressed labourers", broken: "show" })), every = await all.next(); return r.items.some((x) => mine(x) && copyPlace(x.copy)?.url === "https://archive.org/details/ourunemployedatt00hill") && r.items.every((x) => !mine(x) || x.copy) && every.filter((x) => mine(x) && x.copy).length === r.items.filter(mine).length && all.total === r.total + sum(r.counts.hidden); }],
+  ["Poverty collection: choosing it shows everything, each record once", { filters: { archive: ["Poverty, Philanthropy and Social Conditions in Victorian Britain"] } }, (r) => r.total === 3139],
   ["years", { q: "london", from: "1860", to: "1861" }, (r) => r.items.every((x) => year(x).some((y) => y >= 1860 && y <= 1861))],
   ["oldest first stays in order across both sources", { q: "braddon", sort: "asc" }, (r) => r.items.every((x, i, a) => !i || Math.min(...year(a[i - 1])) <= Math.min(...year(x)))],
   ["newest first", { q: "tinsley", sort: "desc" }, (r) => r.items.every((x, i, a) => !i || Math.max(...year(a[i - 1])) >= Math.max(...year(x)))],

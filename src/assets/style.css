@@ -79,6 +79,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem
 .result h3 a { color: var(--ink); text-decoration: none; }
 .result h3 a:hover { color: var(--accent); text-decoration: underline; }
 .result p { margin: 0.15rem 0; }
+.free-copy { margin: 0.25rem 0 0.1rem; }
+.free-copy a { font-weight: 600; }
 .agents { font-family: var(--serif); font-style: italic; }
 .meta { color: var(--muted); font-size: 0.9rem; }
 .excerpt { font-size: 0.9rem; }

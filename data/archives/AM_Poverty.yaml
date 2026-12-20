@@ -30,5 +30,5 @@ health:
     generic_page: 0
     unverified: 0
     dead: 100
-  note: The collection moved and needs a login, so it could not be checked whether the old document names still work
+  note: The collection moved and needs a login, so it could not be checked whether the old document names still work. For 224 of its records, search results link to a free copy elsewhere
 include: true

@@ -148,6 +148,24 @@ for (const a of archives.filter((x) => x.core)) {
     indexed++; perArchive[a.file]++;
   }
 }
+// Free copies found elsewhere for records whose own archive is mostly broken (data/copies/<archive file>.json): the search
+// page shows these records even though it leaves out the rest of the archive.
+const copies = {};
+const copyDir = path.join(ROOT, "data", "copies");
+for (const f of fs.existsSync(copyDir) ? fs.readdirSync(copyDir).filter((x) => x.endsWith(".json")) : []) {
+  const a = archives.find((x) => x.file === f.replace(/\.json$/, ""));
+  if (!a) { console.warn(`data/copies/${f} is for no known archive`); continue; }
+  const rows = JSON.parse(fs.readFileSync(path.join(copyDir, f), "utf8"));
+  let prefix = rows[0]?.url || "";
+  for (const r of rows) while (!r.url.startsWith(prefix)) prefix = prefix.slice(0, -1);
+  harvest.archives.push({ name: a.name, prefix });
+  for (const r of rows) {
+    copies[r.url] = r.copy;
+    harvest.rows.push([harvest.archives.length - 1, clean(r.title), r.agents.map((x) => hcode("agents", cleanAgent(x))), clean(r.date), r.years.length ? Math.min(...r.years) : 0,
+      r.years.length ? Math.max(...r.years) : 0, r.url, r.genres.map((g) => hcode("genres", g)), r.types.map((t) => hcode("types", t)), "", r.copy, r.free ? 1 : 0]);
+  }
+}
+fs.writeFileSync(path.join(DIST, "data", "copies.json"), JSON.stringify(copies));
 for (const row of harvest.rows) row[6] = row[6].slice(harvest.archives[row[0]].prefix.length);
 fs.writeFileSync(path.join(DIST, "data", "harvested.json"), JSON.stringify(harvest));
 const accents = {};

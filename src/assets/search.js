@@ -1,17 +1,17 @@
 // Search page: one box, one list of results, one set of filters. Where the results come from is in sources.js.
-import { esc, clean, plural, waybackUrl, copySearches, isLostLink, isArchivedCopy, isTitleSearch, launcherUrl, LINK_LABELS } from "./shared.mjs";
+import { esc, clean, plural, waybackUrl, copySearches, isLostLink, isArchivedCopy, isTitleSearch, copyPlace, launcherUrl, LINK_LABELS } from "./shared.mjs";
 import { createSources, FACETS, PAGE, fold, hidesBroken, isEmpty, matchArchives, parseQuery } from "./sources.js";
 
 const here = new URL(".", import.meta.url);
 const loadJson = (p) => fetch(new URL(p, here)).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
-const [config, archives, rules, vocab, accents] = await Promise.all(
-  ["data/config.json", "data/archives.json", "data/rewrites.json", "data/arc-vocab.json", "data/accents.json"].map(loadJson));
+const [config, archives, rules, vocab, accents, copies] = await Promise.all(
+  ["data/config.json", "data/archives.json", "data/rewrites.json", "data/arc-vocab.json", "data/accents.json", "data/copies.json"].map(loadJson));
 const base = config.base;
 const $ = (id) => document.getElementById(id);
 
 let pagefind;
 const sources = createSources({
-  config, archives, rules, vocab, accents, loadJson,
+  config, archives, rules, vocab, accents, copies, loadJson,
   loadPagefind: () => (pagefind ||= (async () => {
     const pf = await import(new URL("pagefind/pagefind.js", here).href);
     await pf.options({ basePath: new URL("pagefind/", here).pathname });
@@ -96,9 +96,11 @@ $("clear-form").addEventListener("click", () => { state = blank(); writeUrl(); r
 // `marked` means an archive's lost records are known one by one, so its other links can be trusted.
 // A record whose link is probably broken gets no link on its title; it offers places to look for a copy instead.
 function copyLinks(record) {
-  const { url, archive } = record, found = copySearches(record);
+  const { url, archive } = record, copy = copyPlace(record.copy), found = copy ? [] : copySearches(record);
   const other = [archive.archived_copies && `<a href="${esc(waybackUrl(url))}">Archived copy</a> (if one was saved)`, `<a href="${esc(url)}">Original link</a> (probably broken)`];
-  return `<p class="small">${[found.length && `Find a copy: ${found.map(([name, u]) => `<a href="${esc(u)}">${name}</a>`).join(", ")}`, ...other].filter(Boolean).join(" · ")}</p>`;
+  // The title stays unlinked: this is the same work, but not the scan the collection holds, and the reader is told so.
+  return `${copy ? `<p class="free-copy"><a href="${esc(copy.url)}">Free copy at the ${esc(copy.name)}</a> (a different scan, not the one in this collection)</p>` : ""}
+  <p class="small">${[found.length && `Find a copy: ${found.map(([name, u]) => `<a href="${esc(u)}">${name}</a>`).join(", ")}`, ...other].filter(Boolean).join(" · ")}</p>`;
 }
 function resultItem(record) {
   const { title, url, agents, date, archive, archiveName, types, access } = record;

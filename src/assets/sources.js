@@ -100,7 +100,8 @@ export function matchArchives(archives, text) {
   }).filter(Boolean).sort((x, y) => y.score - x.score || x.a.name.localeCompare(y.a.name)).map((x) => x.a);
 }
 
-export function createSources({ config, archives, rules, vocab, accents, loadJson, loadPagefind, loadFragment, fetchFn = fetch }) {
+export function createSources({ config, archives, rules, vocab, accents, loadJson, loadPagefind, loadFragment, copies: copyList = {}, fetchFn = fetch }) {
+  const copies = new Map(Object.entries(copyList)); // record address -> its free copy elsewhere
   const byCorpora = new Map(archives.filter((a) => a.corpora_id).map((a) => [a.corpora_id, a]));
   const byName = new Map(archives.map((a) => [a.name, a]));
   const linkLabel = (a) => LINK_LABELS[a?.health.links || "unknown"];
@@ -172,7 +173,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
   const arcItem = (r) => {
     const a = byCorpora.get(r.archive?.id);
     return {
-      id: r.id, title: clean(r.title) || "Untitled", url: rewriteUrl(r.url || r.external_uri, a?.handle || r.archive?.handle, rules),
+      copy: copies.get(r.url || r.external_uri), id: r.id, title: clean(r.title) || "Untitled", url: rewriteUrl(r.url || r.external_uri, a?.handle || r.archive?.handle, rules),
       agents: (r.agents || []).slice(0, 4).map((x) => cleanAgent(x.label)).join("; "),
       date: clean(r.date_label) || (r.years?.[0] ? String(r.years[0]) : ""), years: r.years || [],
       archive: a || null, archiveName: clean(r.archive?.name || r.archive?.label),
@@ -241,14 +242,17 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
   }
 
   // ---- 2. harvested projects -------------------------------------------------------------------
+  // Also here: records of mostly broken archives for which a free copy was found elsewhere (data/copies). ARC is asked
+  // to leave those archives out, so these are added from the list, and taken off the number hidden. When the
+  // archives are not left out, ARC supplies the records itself and the list is not used.
   let harvested = null;
   function loadHarvested() {
     harvested ||= loadJson("data/harvested.json").then((h) => ({
       ...h,
-      rows: h.rows.map(([arch, title, agents, date, first, last, url, genres, types, text]) => {
+      rows: h.rows.map(([arch, title, agents, date, first, last, url, genres, types, text, copy, free]) => {
         const src = h.archives[arch], a = byName.get(src.name), names = agents.map((i) => h.agents[i]);
         return {
-          archive: a, title, agents: names, date, first, last: last || first, url: src.prefix + url,
+          archive: a, title, agents: names, date, first, last: last || first, url: src.prefix + url, copy, access: copy && !free ? "subscription" : "open",
           genres: genres.map((g) => h.genres[g]), types: types.map((t) => h.types[t]),
           hayTitle: padded(title), hayBy: padded(names.join(" ; ")), hay: padded([title, ...names, text, src.name].filter(Boolean).join(" ; ")),
         };
@@ -260,7 +264,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     switch (key) {
       case "archive": return [r.archive.name];
       case "links": return [linkLabel(r.archive)];
-      case "access": return ["Open access"];
+      case "access": return [r.access === "open" ? "Open access" : "Subscription"];
       case "decade": { const out = []; if (r.first) for (let d = Math.floor(r.first / 10); d <= Math.floor(r.last / 10); d++) out.push(`${d * 10}s`); return out; }
       case "genre": return r.genres;
       case "type": return r.types;
@@ -276,15 +280,18 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     const sel = Object.entries(s.filters).map(([k, v]) => [k, new Set(v)]);
     const hide = hidesBroken(s), dated = s.from || s.to || s.sort, counts = {}, hits = [];
     for (const r of rows) {
+      if (r.copy && !hide) continue;
       if (!q(r.hay) || !title(r.hayTitle) || !by(r.hayBy)) continue;
       if (dated && (!r.first || r.last < (+s.from || 0) || r.first > (+s.to || 9999))) continue;
       const failed = sel.filter(([k, set]) => !harvestedValues(r, k).some((v) => set.has(v))).map(([k]) => k);
-      if (hide && isBroken(r.archive)) failed.push("links");
+      if (hide && isBroken(r.archive) && !r.copy) failed.push("links");
       if (failed.length > 1) continue;
       for (const [key] of FACETS) {
         if (failed.length && failed[0] !== key) continue; // a row only one filter excludes still counts for that filter
+        if (r.copy && key === "links") continue; // ARC has counted these
         for (const v of harvestedValues(r, key)) add(counts, key, v, 1);
       }
+      if (r.copy && !failed.length) add(counts, "hidden", r.archive.name, -1);
       if (hide && failed[0] === "links") add(counts, "hidden", r.archive.name, 1);
       if (!failed.length) hits.push(r);
     }
@@ -292,8 +299,8 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     else if (s.q) { const t = new Map(hits.map((r) => [r, titleTier(r.title, s.q)])); hits.sort((a, b) => t.get(a) - t.get(b)); }
     return {
       total: hits.length, counts, fill: async () => false,
-      buffer: hits.map((r) => ({ title: r.title, url: r.url, agents: r.agents.slice(0, 4).join("; "), date: r.date, years: [r.first, r.last].filter(Boolean),
-        archive: r.archive, archiveName: r.archive.name, types: r.types.join(", "), access: "open" })),
+      buffer: hits.map((r) => ({ title: r.title, url: r.url, copy: r.copy, agents: r.agents.slice(0, 4).join("; "), date: r.date, years: [r.first, r.last].filter(Boolean),
+        archive: r.archive, archiveName: r.archive.name, types: r.types.join(", "), access: r.access })),
     };
   }
 
@@ -301,6 +308,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
   function merge(arc, own, s) {
     const counts = {};
     for (const c of [arc.counts, own.counts]) for (const [key, values] of Object.entries(c)) for (const [v, n] of Object.entries(values)) add(counts, key, v, n);
+    for (const [name, n] of Object.entries(counts.hidden || {})) if (n <= 0) delete counts.hidden[name];
     let sinceOwn = 0, ownRun = 0;
     const takeOwn = () => {
       const a = arc.buffer[0], b = own.buffer[0];
