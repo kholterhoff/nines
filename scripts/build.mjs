@@ -5,9 +5,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { createHash } from "node:crypto";
 import * as pagefind from "pagefind";
 import { ROOT, loadConfig, loadArchives, loadRewrites, rewriteUrl, isCore, fetchArcVocab } from "./lib.mjs";
 import { cleanAgent, clean, healthSummary } from "../src/shared.mjs";
+import { packFacets, packHarvest } from "../src/assets/pack.js";
 import * as T from "../src/templates.mjs";
 
 const config = loadConfig();
@@ -169,7 +171,7 @@ fs.writeFileSync(path.join(DIST, "data", "copies.json"), JSON.stringify(copies))
 // Names of one person written several ways, made by collect-names.mjs.
 fs.writeFileSync(path.join(DIST, "data", "names.json"), JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "names.json"), "utf8"))));
 for (const row of harvest.rows) row[6] = row[6].slice(harvest.archives[row[0]].prefix.length);
-fs.writeFileSync(path.join(DIST, "data", "harvested.json"), JSON.stringify(harvest));
+fs.writeFileSync(path.join(DIST, "data", "harvested.json"), JSON.stringify(packHarvest(harvest)));
 const accents = {};
 for (const [w, n] of wordCount) {
   const plain = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -205,7 +207,7 @@ for (const f of fs.existsSync(fragDir) ? fs.readdirSync(fragDir) : []) { // empt
 }
 found.sort((a, b) => a[0] - b[0]);
 const ids = found.map((x) => x[1]), rids = found.map((x) => x[2]), rows = rids.map((rid) => rowsByRid.get(rid));
-fs.writeFileSync(path.join(DIST, "data", "facets.json"), JSON.stringify({ dict, ids, rows }));
+fs.writeFileSync(path.join(DIST, "data", "facets.json"), JSON.stringify(packFacets({ dict, ids, rows })));
 // People table, row for row with facets.json; loaded separately so it never delays the first results.
 const names = [...peopleCount].filter(([, n]) => n >= PEOPLE_MIN).sort((a, b) => b[1] - a[1]).map(([p]) => p);
 const nameCode = new Map(names.map((p, i) => [p, i]));
@@ -230,13 +232,20 @@ const ctx = {
   // Archives whose records the search covers: those in ARC's catalog and those harvested here.
   searchable: archives.filter((a) => a.corpora_archive_id || (a.core && a.harvest)).length,
 };
-write("index.html", T.searchPage(ctx));
 write("archives/index.html", T.directoryPage(ctx));
 for (const a of archives) write(`archives/${a.file}/index.html`, T.archivePage(ctx, a, perArchive[a.file] ?? null));
 write("about/index.html", T.aboutPage(ctx));
 write("404.html", T.notFoundPage(ctx));
 for (const f of fs.readdirSync(path.join(ROOT, "src", "assets"))) fs.copyFileSync(path.join(ROOT, "src", "assets", f), path.join(DIST, f));
 fs.copyFileSync(path.join(ROOT, "src", "shared.mjs"), path.join(DIST, "shared.mjs"));
+// The search page comes last: it names the version of every file it loads.
+const fingerprint = (f) => createHash("sha256").update(fs.readFileSync(path.join(DIST, f))).digest("hex").slice(0, 10);
+const loaded = ["search.js", "sources.js", "shared.mjs", "pack.js", "cite.js", "spell.js", ...fs.readdirSync(path.join(DIST, "data")).filter((f) => f.endsWith(".json")).map((f) => `data/${f}`)];
+ctx.load = {
+  files: Object.fromEntries(loaded.map((f) => [f, fingerprint(f)])), arc: config.corpora.host,
+  early: fs.readFileSync(path.join(ROOT, "src", "early.js"), "utf8").replace(/^\s*\/\/.*\n/gm, "").replace(/\n\s*/g, "\n").trim(),
+};
+write("index.html", T.searchPage(ctx));
 fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
 if (config.site.domain) fs.writeFileSync(path.join(DIST, "CNAME"), config.site.domain + "\n");
 

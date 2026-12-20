@@ -5,9 +5,8 @@ import { speller } from "./spell.js";
 import { bibtex, citeText, coins, ris } from "./cite.js";
 
 const here = new URL(".", import.meta.url);
-const loadJson = (p) => fetch(new URL(p, here)).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
-const [config, archives, rules, vocab, accents, copies, names] = await Promise.all(
-  ["data/config.json", "data/archives.json", "data/rewrites.json", "data/arc-vocab.json", "data/accents.json", "data/copies.json", "data/names.json"].map(loadJson));
+const { load: loadJson, tidy, first } = window.NINES; // src/early.js, in the page's head
+const [config, archives, rules, vocab, accents, copies, names] = await Promise.all(first.map((p) => loadJson(p)));
 const base = config.base;
 const $ = (id) => document.getElementById(id);
 
@@ -435,4 +434,4 @@ window.addEventListener("popstate", () => { readUrl(); run(); });
 readUrl();
 if (["title", "by", "text", "from", "to"].some((k) => state[k])) $("more-options").open = true;
 run();
-sources.preload();
+sources.preload().then(tidy).catch(() => {});

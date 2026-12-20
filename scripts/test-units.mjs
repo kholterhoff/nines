@@ -9,10 +9,10 @@ import { ROOT } from "./lib.mjs";
 
 // The browser finds shared.mjs beside the other files, so lay them out that way.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nines-"));
-for (const f of ["assets/sources.js", "assets/cite.js", "assets/spell.js", "shared.mjs"]) fs.copyFileSync(path.join(ROOT, "src", f), path.join(dir, path.basename(f)));
+for (const f of ["assets/sources.js", "assets/cite.js", "assets/spell.js", "assets/pack.js", "shared.mjs"]) fs.copyFileSync(path.join(ROOT, "src", f), path.join(dir, path.basename(f)));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const load = (f) => import(pathToFileURL(path.join(dir, f)).href);
-const { splitFields, matchPieces } = await load("sources.js"), { citeText, ris, bibtex, coins } = await load("cite.js"), { clean } = await load("shared.mjs"), { speller, distance } = await load("spell.js");
+const { splitFields, matchPieces } = await load("sources.js"), { citeText, ris, bibtex, coins } = await load("cite.js"), { clean } = await load("shared.mjs"), { speller, distance } = await load("spell.js"), pack = await load("pack.js");
 fs.rmSync(dir, { recursive: true });
 
 const marked = (t, ...q) => matchPieces(t, q).filter(([, hit]) => hit).map(([w]) => w);
@@ -43,6 +43,20 @@ const tests = {
     assert.equal(fix("tennyson letters, walter pater"), "tennyson letters, walter pater");
     assert.equal(fix("zzzzzz of 1860 tenyso*"), "zzzzzz of 1860 tenyso*");
     assert.equal(distance("teh", "the"), 1);
+  },
+  "packed tables keep everything": () => {
+    const rows = [
+      [0, "Trade Songs: The Law-Writer", [1], "1859", 1859, 1859, "x/1859/pom_1_trade_songs_the_law_writer.html", [0], [], "", undefined, undefined],
+      [0, "Été", [], "May 1860", 1860, 1862, "x/2", [], [0], "a note", undefined, undefined],
+      [1, "Undated", [0, 1], "", 0, 0, "z", [], [], "", "ia:abc", 0],
+      [1, "Dateless label", [], "", 1870, 1870, "y", [], [], "", undefined, undefined],
+    ];
+    const h = JSON.parse(JSON.stringify(pack.packHarvest({ archives: ["A", "B"], rows })));
+    rows.forEach((r, i) => { const x = pack.harvestRow(h, i); assert.deepEqual([x.archive, x.title, x.agents, x.date, x.first, x.last, pack.harvestUrl(h, i), x.genres, x.types, x.text, x.copy, x.freeCopy], r); });
+    const f = { dict: {}, ids: ["abcde12", "abcde34", "fffff00", "abcde345"], rows: [[0, 1, 1859, [185], [1], []], [0, 1, 1859, [185, 186], [1], [], 1861], [1, 0, 0, [], [], [2]], [1, 0, 1850, [185, 187], [], [], 1871]] };
+    const u = pack.unpackFacets(JSON.parse(JSON.stringify(pack.packFacets(f))));
+    assert.deepEqual(u.rows, f.rows);
+    assert.deepEqual(f.ids.map(u.index), [0, 1, 2, 3]);
   },
   "citation text": () => assert.equal(citeText(book), "Brontë, Charlotte, 1816-1855. “Jane Eyre: 'an' Autobiography & more.” Smith, Elder & Co., Oct 1847. An Archive. https://example.org/a?b=1&c=2"),
   "a bare record still cites": () => { assert.equal(citeText({ title: "", agents: "", date: "", archiveName: "X", url: "", types: "" }), "“Untitled.” X."); assert.match(ris([{ title: "T" }]), /^TY  - GEN\r\nTI  - T\r\n/); },

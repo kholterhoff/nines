@@ -97,6 +97,10 @@ harvest:
   credit: Troy J. Bassett, At the Circulating Library, a Database of Victorian Fiction, 1837–1901
 ```
 
+The search page starts all its downloads at once (`src/early.js`, written into its head) and keeps the data files in the
+browser until a new version of the site changes them. The two largest, `data/harvested.json` and `data/facets.json`, are
+packed and unpacked by `src/assets/pack.js`. If ARC is slow to answer, the backup index is fetched in the meantime.
+
 `npm run names` finds people whose names are written several ways in the catalog ("H. Rider Haggard", "Haggard, H. Rider,
 1856-1925") and writes `data/names.json`, so the People filter lists and searches them as one. It joins names only when they
 are unlikely to belong to different people; `data/names-by-hand.yaml` adds the ones it can't work out. It also

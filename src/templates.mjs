@@ -3,7 +3,7 @@ import { esc, LINK_LABELS, searchTemplate } from "./shared.mjs";
 
 const fmt = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
 
-function layout(ctx, { title, body, active, scripts = [] }) {
+function layout(ctx, { title, body, active, scripts = [], head = "" }) {
   const b = ctx.base;
   const nav = [["", "Search"], ["archives/", "Archives"], ["about/", "About"]]
     .map(([href, label]) => `<a href="${b}${href}"${active === label ? ' aria-current="page"' : ""}>${label}</a>`)
@@ -18,7 +18,7 @@ function layout(ctx, { title, body, active, scripts = [] }) {
 <title>${esc(title ? `${title} · ${ctx.site.title}` : `${ctx.site.title}: ${ctx.site.subtitle}`)}</title>
 <meta name="description" content="${esc(ctx.site.tagline)}">
 <link rel="stylesheet" href="${b}style.css">
-</head>
+${head}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
@@ -98,7 +98,17 @@ export function searchPage(ctx) {
     </div>
   </div>
 </section>`;
-  return layout(ctx, { body, active: "Search", scripts: ["search.js"] });
+  // Everything the search needs is asked for at once. The fingerprints (?v=) keep scripts and data from different versions
+  // of the site from being mixed.
+  const { files, early, arc } = ctx.load, v = (f) => `${ctx.base}${f}?v=${files[f]}`, modules = Object.keys(files).filter((f) => !f.startsWith("data/"));
+  const data = Object.fromEntries(Object.entries(files).filter(([f]) => f.startsWith("data/")));
+  const json = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
+  const head = `<script type="importmap">${json({ imports: Object.fromEntries(modules.map((f) => [ctx.base + f, v(f)])) })}</script>
+<link rel="preconnect" href="${esc(arc)}" crossorigin>
+<script>${early.replace("BASE, FILES", () => `${json(ctx.base)}, ${json(data)}`)}</script>
+${modules.map((f) => `<link rel="modulepreload" href="${v(f)}">`).join("\n")}
+`;
+  return layout(ctx, { body, active: "Search", scripts: [`search.js?v=${files["search.js"]}`], head });
 }
 
 export function directoryPage(ctx) {

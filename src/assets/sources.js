@@ -6,12 +6,14 @@
 // 1 and 2 are merged into one ranked list. No page elements are touched here, so Node can test it
 // (scripts/test-live.mjs).
 import { clean, cleanAgent, rewriteUrl, LINK_LABELS, phraseQuery, phraseFirst, titlesAsTypedFirst } from "./shared.mjs";
+import { harvestRow, harvestUrl, unpackFacets } from "./pack.js";
 
 export const PAGE = 20;
 // Filters, in the order the page shows them.
 export const FACETS = [["links", "Record links"], ["archive", "Archive"], ["access", "Access"], ["decade", "Decade"],
   ["genre", "Genre"], ["type", "Type"], ["person", "People"]];
-const ARC_TIMEOUT = 12000;
+const ARC_TIMEOUT = 12000, ARC_RETRY = 4000; // once ARC has failed to answer, later searches wait less for it
+const BACKUP_AFTER = 4000; // get the backup index ready when ARC is this slow
 
 // ---- text --------------------------------------------------------------------------------------
 export const fold = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -124,6 +126,13 @@ function titleTier(title, q) {
   return want.trim().split(" ").every((w) => full.includes(` ${w} `)) ? 2 : 3;
 }
 
+// A moment for the page to answer the reader. Not a timer: browsers hold those back for seconds in a tab that isn't showing.
+const breather = () => new Promise((ok) => {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => { port1.close(); ok(); };
+  port2.postMessage(0);
+});
+
 // ---- search request ----------------------------------------------------------------------------
 // { q, title, by, text, from, to, sort: ""|"asc"|"desc", broken: ""|"show", filters: { archive: [names], genre: [...], ... } }
 // Records of archives whose links are mostly broken are left out unless the reader asks for them, by broken: "show"
@@ -205,8 +214,9 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     if (s.sort) p.set("s_years", s.sort);
     return p;
   }
+  let arcDown = false;
   async function arcFetch(params) {
-    const res = await fetchFn(`${API}?${params}`, { signal: AbortSignal.timeout(ARC_TIMEOUT) });
+    const res = await fetchFn(`${API}?${params}`, { signal: AbortSignal.timeout(arcDown ? ARC_RETRY : ARC_TIMEOUT) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (typeof data?.meta?.total !== "number") throw new Error("unexpected reply");
@@ -317,17 +327,25 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
   // archives are not left out, ARC supplies the records itself and the list is not used.
   let harvested = null;
   function loadHarvested() {
-    harvested ||= loadJson("data/harvested.json").then((h) => ({
-      ...h,
-      rows: h.rows.map(([arch, title, agents, date, first, last, url, genres, types, text, copy, free]) => {
-        const src = h.archives[arch], a = byName.get(src.name), names = agents.map((i) => h.agents[i]);
-        return {
-          archive: a, title, text, agents: names, date, first, last: last || first, url: src.prefix + url, copy, access: copy && !free ? "subscription" : "open",
-          genres: genres.map((g) => h.genres[g]), types: types.map((t) => h.types[t]),
-          hayTitle: padded(title), hayBy: padded(names.join(" ; ")), hay: padded([title, ...names, text, src.name].filter(Boolean).join(" ; ")),
-        };
-      }),
-    })).catch((e) => { harvested = null; throw e; });
+    harvested ||= loadJson("data/harvested.json").then(async (h) => {
+      // The searchable form of the text: one piece each for the title, the names and the rest, so each is worked out once.
+      const join = (...parts) => ` ${parts.map((p) => p.trim()).filter(Boolean).join(" ")} `;
+      const agentWords = h.agents.map(padded), from = h.archives.map((x) => ({ a: byName.get(x.name), words: padded(x.name), prefix: x.prefix }));
+      const rows = [];
+      let since = performance.now();
+      for (let i = 0; i < h.title.length; i++) {
+        const r = harvestRow(h, i), { a, words, prefix } = from[r.archive], hayTitle = padded(r.title), hayBy = join(...r.agents.map((x) => agentWords[x]));
+        rows.push({
+          archive: a, title: r.title, text: r.text, agents: r.agents.map((x) => h.agents[x]), date: r.date, first: r.first, last: r.last, copy: r.copy,
+          url: () => prefix + harvestUrl(h, i), // worked out when shown
+          access: r.copy && !r.freeCopy ? "subscription" : "open", genres: r.genres.map((g) => h.genres[g]), types: r.types.map((t) => h.types[t]),
+          hayTitle, hayBy, hay: join(hayTitle, hayBy, r.text ? padded(r.text) : "", words),
+        });
+        // Let the page answer the reader every so often: this takes a second or more on a phone.
+        if (i % 500 === 0 && performance.now() - since > 25) { await breather(); since = performance.now(); }
+      }
+      return { rows };
+    }).catch((e) => { harvested = null; throw e; });
     return harvested;
   }
   const harvestedValues = (r, key) => {
@@ -369,7 +387,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     else if (s.q) { const t = new Map(hits.map((r) => [r, titleTier(r.title, s.q)])); hits.sort((a, b) => t.get(a) - t.get(b)); }
     return {
       total: hits.length, counts, fill: async () => false,
-      buffer: hits.map((r) => ({ title: r.title, url: r.url, copy: r.copy, agents: shownPeople(r.agents, s), people: r.agents, date: r.date, years: [r.first, r.last].filter(Boolean),
+      buffer: hits.map((r) => ({ title: r.title, get url() { return r.url(); }, copy: r.copy, agents: shownPeople(r.agents, s), people: r.agents, date: r.date, years: [r.first, r.last].filter(Boolean),
         archive: r.archive, archiveName: r.archive.name, types: r.types.join(", "), access: r.access,
         // worked out when the page asks, since a search can have tens of thousands of hits
         get found() { return reason(s, [r.title, shownPeople(r.agents, s), r.date, r.types.join(", "), r.archive.name].join(" ; "), "", r.text, accents); } })),
@@ -409,9 +427,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
   // Pagefind matches the text; filters and counts come from data/facets.json (one row per record, keyed by
   // Pagefind's fragment id), because Pagefind's own facet counting takes seconds at this size.
   let table = null;
-  const loadTable = () => (table ||= Promise.all([loadJson("data/facets.json"), loadJson("data/people.json")]).then(([f, people]) => {
-    f.index = new Map(f.ids.map((id, i) => [id, i])); f.people = people; return f;
-  }).catch((e) => { table = null; throw e; }));
+  const loadTable = () => (table ||= Promise.all([loadJson("data/facets.json"), loadJson("data/people.json")]).then(([f, people]) => ({ ...unpackFacets(f), people })).catch((e) => { table = null; throw e; }));
   async function searchOwnIndex(s) {
     const [pf, t] = await Promise.all([loadPagefind(), loadTable()]);
     const values = (i, key) => {
@@ -427,10 +443,12 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
       }
       return [];
     };
-    const rowsFor = async (q) => (await pf.search(q)).results.map((r) => t.index.get(r.id.replace(/^en_/, ""))).filter((i) => i !== undefined);
+    const idOf = new Map();
+    const rowsFor = async (q) => (await pf.search(q)).results.map((r) => { const id = r.id.replace(/^en_/, ""), i = t.index(id); if (i !== undefined) idOf.set(i, id); return i; }).filter((i) => i !== undefined);
     // This index can't search a title or a name by itself, so those words are looked for anywhere in the record.
     const q = [s.q, s.title, s.by, s.text].filter(Boolean).join(" ").replace(/\*/g, "");
-    let rows = q ? await rowsFor(q) : t.rows.map((_, i) => i);
+    let rows = await rowsFor(q || null); // null: every record
+    if (!q) rows.sort((a, b) => a - b);
     const phrase = s.sort ? null : phraseQuery(q);
     if (phrase) rows = phraseFirst(rows, new Set(await rowsFor(phrase)), (i) => i);
     if (s.from || s.to || s.sort) rows = rows.filter((i) => { const [, , first] = t.rows[i], last = t.rows[i][6] || first; return first && last >= (+s.from || 0) && first <= (+s.to || 9999); });
@@ -452,7 +470,7 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
       async next() {
         const batch = hits.slice(shown, shown + PAGE), first = !shown;
         shown += batch.length;
-        const records = await Promise.all(batch.map((i) => loadFragment(t.ids[i])));
+        const records = await Promise.all(batch.map((i) => loadFragment(idOf.get(i))));
         return (first && phrase ? titlesAsTypedFirst(records, q, (x) => x.meta.title) : records).map(({ meta }) => ({
           title: meta.title, url: meta.link, agents: meta.agents, date: meta.date, years: [], archive: byName.get(meta.archive), archiveName: meta.archive, types: meta.types, access: meta.access,
         }));
@@ -469,7 +487,8 @@ export function createSources({ config, archives, rules, vocab, accents, loadJso
     async search(s) {
       const own = searchHarvested(s).catch(() => ({ total: 0, counts: {}, buffer: [], fill: async () => false, failed: true }));
       let arc;
-      try { arc = await searchArc(s); } catch { return searchOwnIndex(s); }
+      const slow = setTimeout(() => { loadTable().catch(() => {}); loadPagefind?.().catch(() => {}); }, BACKUP_AFTER);
+      try { arc = await searchArc(s); arcDown = false; } catch { arcDown = true; return searchOwnIndex(s); } finally { clearTimeout(slow); }
       const local = await own;
       // A loose ("any word") ARC search gives way to harvested records that do have every word.
       if (arc.any && local.total) arc = { total: 0, counts: {}, buffer: [], fill: async () => false, any: false };
