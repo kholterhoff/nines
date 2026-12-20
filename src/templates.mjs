@@ -119,16 +119,15 @@ const ICONS = {
   lock: '<rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.2 7V4.8a2.8 2.8 0 0 1 5.6 0V7"/>',
   unlock: '<rect x="3" y="7" width="10" height="7" rx="1.2"/><path d="M5.2 7V4.3a2.8 2.8 0 0 1 5.4-1"/>',
   search: '<circle cx="7" cy="7" r="4.7"/><path d="m10.6 10.6 3.6 3.6"/>',
-  out: '<path d="M6.5 3H3v10h10V9.5M9.5 2.5h4v4M13.2 2.8 7.5 8.5"/>',
 };
 const iconSheet = () => `<svg class="icon-sheet" aria-hidden="true">${Object.entries(ICONS).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 16 16">${d}</symbol>`).join("")}</svg>`;
 const icon = (l) => `<svg class="icon tone-${l.tone}" aria-hidden="true"><use href="#i-${l.icon}"/></svg>`;
-// The facts about an archive, always in the same order. Pointing at one explains it; the key says the same in full.
+// The facts about an archive, always in the same order. The key on the Archives page explains them.
 const labelList = (a) => {
   const mine = archiveLabels(a);
   return `<ul class="labels">${Object.entries(mine).filter(([, v]) => v).map(([kind, v]) => {
     const l = LABELS[kind][v];
-    return `<li data-tip="${esc(l.about)}">${icon(l)}${esc(l.text)}</li>`;
+    return `<li>${icon(l)}${esc(l.text)}</li>`;
   }).join("")}</ul>`;
 };
 // "Visit eapoe.org": the project's own site.
@@ -144,7 +143,7 @@ export function directoryPage(ctx) {
   for (const a of ctx.archives) for (const [kind, v] of Object.entries(archiveLabels(a))) if (v) counts[kind][v] = (counts[kind][v] || 0) + 1;
   const rows = ctx.archives
     .map((a) => { const mine = archiveLabels(a); return `<li class="archive-card" data-name="${esc(`${a.name} ${a.description || ""}`.toLowerCase())}" data-category="${esc(a.category)}"
-      data-access="${mine.access || ""}" data-links="${mine.links}" data-search="${mine.search}">
+      data-access="${mine.access || ""}" data-links="${mine.links || ""}" data-search="${mine.search}">
   <h2><a href="${ctx.base}archives/${esc(a.file)}/">${esc(a.name)}</a></h2>
   ${a.homepage ? siteLink(a) : ""}
   <p class="meta">${esc(a.collection || a.category)}${a.years ? ` · ${[...new Set(a.years)].join("–")}` : ""}${a.records != null ? ` · ${fmt(a.records)} ${a.records === 1 ? "record" : "records"}` : ""}</p>
@@ -159,6 +158,7 @@ export function directoryPage(ctx) {
       <p id="key-${kind}-${v}">${esc(l.about)}</p></li>`).join("\n")}</ul>
   </div>`;
   const unrecorded = ctx.archives.length - Object.values(counts.access).reduce((x, y) => x + y, 0);
+  const locked = ctx.archives.filter((a) => a.health.links === "subscription").length;
   const body = `
 ${iconSheet()}
 <section class="page-head">
@@ -174,7 +174,8 @@ ${group("access", "Can I read it?")}
 ${group("links", "Do its links work?")}
 ${group("search", "Where do I search it?")}
   </div>
-  ${unrecorded ? `<p class="key-note">${unrecorded} archives have no reading label because it hasn't been checked whether they are free.</p>` : ""}
+  ${unrecorded ? `<p class="key-note">${unrecorded} archives have neither a reading nor a links label. They share no records with NINES, so neither has been checked.</p>` : ""}
+  ${locked ? `<p class="key-note">${locked} more have no links label because the links tested stopped at a login page.</p>` : ""}
 </details>
 <form class="filters" id="dir-filters">
   <input type="search" id="dir-q" placeholder="Filter by name or subject" aria-label="Filter archives by name or description">

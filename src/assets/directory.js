@@ -41,13 +41,4 @@ $("dir-clear").addEventListener("click", () => {
   apply();
   $("dir-q").focus();
 });
-// The labels lie above the card's link so that they can be pointed at; a click on one still opens the card.
-$("archive-list").addEventListener("click", (e) => {
-  if (!e.target.closest(".labels")) return;
-  const link = e.target.closest(".archive-card").querySelector("h2 a");
-  link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey }));
-});
-// Escape puts an explanation away until the pointer moves to another label.
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.add("tips-off"); });
-document.addEventListener("pointerover", (e) => { if (e.target.closest(".labels li")) document.body.classList.remove("tips-off"); });
 apply();
