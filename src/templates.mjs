@@ -230,12 +230,14 @@ export function aboutPage(ctx) {
   <p><strong>One search.</strong> The search box covers the records of ${ctx.searchable} archives at once, and puts the results in a single list. You can
   narrow it by archive, date, person, genre, type, open access and whether an archive's links still work. Under <em>More options</em> you can search
   by title, person or full text.</p>
-  <p><strong>Where the records come from.</strong> Most come live from the Advanced Research Consortium's catalog at Texas A&amp;M, which holds about
+  <p><strong>Where the records come from.</strong> Most come live from the Advanced Research Consortium's (ARC) catalog at Texas A&amp;M, which holds about
   ${fmt(Math.round(ctx.arcRecords / 1000) * 1000)} records from ${ctx.arcCount} archives, including library catalogs, journal indexes and subscription collections.
   If that catalog can't be reached, the site falls back on its own copy of ${fmt(ctx.indexed)} records from ${ctx.coreCount} archives, searched
   with <a href="https://pagefind.app/">Pagefind</a>, and tells you so.</p>
-  <p>The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing each one's dates, size, subject,
-  licence and whether its links still work.</p>
+  <p>The <a href="${ctx.base}archives/">archive directory</a> sets the projects side by side, showing what each one covers, whether
+  it's free to read, and whether you can search it on NINES.</p>
+  <p>"Peer-Reviewed Projects" are those listed as peer reviewed in ARC's catalog. They were reviewed by NINES or a partner such as
+  18thConnect. Archives in other categories may have been reviewed elsewhere.</p>
   <h2>An experiment in reviving NINES</h2>
   <p>This site is an experiment and a working prototype. It aims to revive and expand one part of NINES (Networked Infrastructure for
   Nineteenth-Century Electronic Scholarship), which is currently on hiatus. NINES is part of the
